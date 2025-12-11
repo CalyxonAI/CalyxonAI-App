@@ -86,6 +86,20 @@ git config --global pull.rebase true
 
 ### Postgres
 
+Databases:
+
+- productionmain: admin / appuser
+- stagedb: admin / appuser
+- testdb: admin / devmain
+
+Users:
+
+- postgres:
+- admin: `admin#db001@calyxonai`
+- appuser: `appuser#db002@calyxonai`
+- readonly: `readonly#db003@calyxonai`
+- devmain: `devmain#db004@calyxonai`
+
 ```
 # check status
 sudo systemctl status postgresql
