@@ -1,0 +1,118 @@
+[
+  {
+    "name": "CoinDesk",
+    "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"
+  },
+  {
+    "name": "CoinTelegraph",
+    "url": "https://cointelegraph.com/rss"
+  },
+  {
+    "name": "CryptoSlate",
+    "url": "https://cryptoslate.com/feed/"
+  },
+  {
+    "name": "Decrypt",
+    "url": "https://decrypt.co/feed"
+  },
+  {
+    "name": "Bitcoinist",
+    "url": "https://bitcoinist.com/feed/"
+  },
+  {
+    "name": "CryptoBriefing",
+    "url": "https://cryptobriefing.com/feed/"
+  },
+  {
+    "name": "CryptoNews",
+    "url": "https://cryptonews.com/news/feed"
+  },
+  {
+    "name": "CryptoPotato",
+    "url": "https://cryptopotato.com/feed/"
+  },
+  {
+    "name": "NewsBTC",
+    "url": "https://www.newsbtc.com/feed/"
+  },
+  {
+    "name": "a16z Crypto",
+    "url": "https://a16z.com/category/crypto/feed/"
+  },
+  {
+    "name": "Pantera Capital",
+    "url": "https://panteracapital.com/feed/"
+  },
+  {
+    "name": "Paradigm",
+    "url": "https://www.paradigm.xyz/index.xml"
+  },
+  {
+    "name": "Multicoin Capital",
+    "url": "https://multicoin.capital/feed/"
+  },
+  {
+    "name": "Framework Ventures",
+    "url": "https://framework.ventures/feed/"
+  },
+  {
+    "name": "Electric Capital",
+    "url": "https://www.electriccapital.com/blog?format=rss"
+  },
+  {
+    "name": "Animoca Brands",
+    "url": "https://medium.com/feed/@animocabrands"
+  },
+  {
+    "name": "Hashed",
+    "url": "https://medium.com/feed/hashed-ventures"
+  },
+  {
+    "name": "Messari",
+    "url": "https://messari.io/rss"
+  },
+  {
+    "name": "The Block",
+    "url": "https://www.theblock.co/rss"
+  },
+  {
+    "name": "Ethereum Foundation",
+    "url": "https://blog.ethereum.org/feed.xml"
+  },
+  {
+    "name": "Polygon",
+    "url": "https://blog.polygon.technology/feed"
+  },
+  {
+    "name": "Solana",
+    "url": "https://solana.com/news/rss.xml"
+  },
+  {
+    "name": "Near Protocol",
+    "url": "https://near.org/blog/feed/"
+  },
+  {
+    "name": "Avalanche",
+    "url": "https://medium.com/feed/avalancheavax"
+  },
+  {
+    "name": "Arbitrum",
+    "url": "https://medium.com/feed/@arbitrum"
+  },
+  {
+    "name": "Optimism",
+    "url": "https://medium.com/feed/ethereum-optimism"
+  },
+ {
+    "name": "Crunchbase News",
+    "url": "https://news.crunchbase.com/feed/"
+  },
+  {
+    "name": "TechCrunch Fundings",
+    "url": "https://techcrunch.com/category/fundings/feed/"
+  },
+  {
+    "name": "VentureBeat Funding",
+    "url": "https://venturebeat.com/category/funding/feed/"
+  }
+]

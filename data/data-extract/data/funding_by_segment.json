@@ -1,0 +1,12 @@
+[
+  {
+    "protocol_segment": "Unknown",
+    "total_funding_usd": 516500000.0,
+    "deal_count": 2
+  },
+  {
+    "protocol_segment": "defi",
+    "total_funding_usd": 150000000.0,
+    "deal_count": 1
+  }
+]
