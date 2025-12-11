@@ -1,10 +1,11 @@
 // db-client.js
-require("dotenv").config(); // optional
+// require("dotenv").config(); // optional
 
 const { Client } = require("pg");
 
 const client = new Client({
-  connectionString: "postgres://admin:admin#db001@calyxonai@localhost:5432/db", // e.g. postgres://user:pass@host:5432/db
+ connectionString:
+    'postgres://admin:admin%23db001%40calyxonai@localhost:5432/testdb'
   // ssl: { rejectUnauthorized: false } // uncomment if your DB requires SSL
 });
 
