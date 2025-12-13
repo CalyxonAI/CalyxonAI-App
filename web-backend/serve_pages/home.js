@@ -4,7 +4,7 @@ const path = require("path");
 
 const app = express();
 
-const mainHomePage = "/home/webmain/htdocs/calyxonai.com/index.html";
+const mainHomePage = "/home/webmain/htdocs/calyxonai.com/index copy.html";
 const homePageComponents = "/home/webmain/htdocs/calyxonai.com/Home";
 
 function renderPage() {
