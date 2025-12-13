@@ -8,7 +8,7 @@ const mainHomePage = "/home/webmain/htdocs/calyxonai.com/index copy.html";
 const homePageComponents = "/home/webmain/htdocs/calyxonai.com/Home";
 
 function renderPage() {
-  let html = fs.readFileSync(pagePath, "utf8");
+  let html = fs.readFileSync(mainHomePage, "utf8");
 
   html = html.replace(
     "[[style]]",
