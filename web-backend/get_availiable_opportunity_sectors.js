@@ -6,7 +6,7 @@ const app = express();
 
 const pool = new Pool({
   connectionString:
-    "postgres://admin:admin%23db001%40calyxonai@localhost:5432/testdb",
+    "postgres://devmain:devmain%23db004%40calyxonai@localhost:5432/testdb",
 });
 
 // middleware
