@@ -25,15 +25,134 @@
    - Data/funding_by_segment.csv
 """
 
-import json
 import logging
-import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from collections import defaultdict
-
 from rapidfuzz import fuzz, process
 import pandas as pd
+import re, json, hashlib
+from pathlib import Path
+from datetime import datetime, timezone
+
+def _utc_now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+def _norm_text(s):
+    if not s:
+        return ""
+    return " ".join(str(s).replace("\n", " ").replace("\r", " ").split()).strip()
+
+def _safe_get(d, *keys):
+    cur = d
+    for k in keys:
+        if not isinstance(cur, dict) or k not in cur:
+            return None
+        cur = cur[k]
+    return cur
+
+def _article_id_from_url(url: str) -> str:
+    url = _norm_text(url).lower()
+    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
+
+def _load_json(p: Path):
+    with p.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+def _score_text(title, body, rule, defaults):
+    title_w = float(defaults.get("title_weight", 2.0))
+    body_w  = float(defaults.get("body_weight", 1.0))
+
+    t = (title or "").lower()
+    b = (body or "").lower()
+
+    score = 0.0
+    signals = []
+
+    for kw in rule.get("keywords", []):
+        kw = kw.lower()
+        if kw and kw in t:
+            score += 1.0 * title_w
+            signals.append(f"title_kw:{kw}")
+        if kw and kw in b:
+            score += 1.0 * body_w
+            signals.append(f"body_kw:{kw}")
+
+    for rx in rule.get("regex", []):
+        try:
+            if re.search(rx, t, flags=re.IGNORECASE):
+                score += 1.0 * title_w
+                signals.append(f"title_rx:{rx}")
+            if re.search(rx, b, flags=re.IGNORECASE):
+                score += 1.0 * body_w
+                signals.append(f"body_rx:{rx}")
+        except re.error:
+            continue
+
+    # Optional exchange name boost
+    for ex in rule.get("exchange_names", []) or []:
+        ex = ex.lower()
+        if ex and (ex in t or ex in b):
+            score += 1.0 * body_w
+            signals.append(f"exchange:{ex}")
+            break
+
+    return score, signals
+
+def _categorize_event(ev, rules_obj):
+    defaults = rules_obj.get("defaults", {}) or {}
+    threshold = float(defaults.get("threshold", 2.0))
+    max_labels = int(defaults.get("max_labels", 2))
+    tie_priority = [int(x) for x in (rules_obj.get("tie_break_priority", []) or [])]
+    pr_index = {cid: i for i, cid in enumerate(tie_priority)}
+
+    # build best-effort text from your collector fields
+    title = _norm_text(ev.get("article_title_full") or _safe_get(ev, "raw", "title") or "")
+    body_parts = [
+        _norm_text(ev.get("article_text_excerpt") or ""),
+        _norm_text(_safe_get(ev, "raw", "description") or "")
+    ]
+    body = " | ".join([p for p in body_parts if p])
+
+    scores = {}
+    signals = {}
+
+    # base scoring per category
+    cats = rules_obj.get("categories", {}) or {}
+    for cid_str, rule in cats.items():
+        cid = int(cid_str)
+        s, sig = _score_text(title, body, rule, defaults)
+        if s > 0:
+            scores[cid] = scores.get(cid, 0.0) + s
+            signals.setdefault(cid, []).extend(sig)
+
+    # event_type boosts (your pipeline already uses event_type: funding/partnership/expansion)
+    et = ev.get("event_type")
+    boosts = (rules_obj.get("event_type_boosts", {}) or {}).get(et, []) or []
+    for b in boosts:
+        try:
+            cid = int(b["category_id"])
+            sc = float(b.get("score", 0.0))
+            scores[cid] = scores.get(cid, 0.0) + sc
+            signals.setdefault(cid, []).append(f"event_type:{et}")
+        except Exception:
+            pass
+
+    # choose top-N above threshold, deterministic tie-break
+    candidates = [(cid, s) for cid, s in scores.items() if s >= threshold]
+
+    def sort_key(item):
+        cid, s = item
+        return (-s, pr_index.get(cid, 10_000), cid)
+
+    candidates.sort(key=sort_key)
+    chosen = [cid for cid, _ in candidates[:max_labels]]
+
+    chosen_scores = {str(cid): round(scores.get(cid, 0.0), 3) for cid in chosen}
+    chosen_signals = {str(cid): signals.get(cid, []) for cid in chosen}
+
+    return chosen, chosen_scores, chosen_signals
+
 
 # ---------------- Logging -----
 
