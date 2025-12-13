@@ -17,17 +17,19 @@ Analytics:
     - Partnerships by partner
     - Partnerships by sector
     - Partnerships by chain
-    - Partnerships by month (best-effort)
+    - Partnerships by month (based on announcement_date / pubDate)
     - Partnerships by protocol_segment (infra / defi / other / Unknown)
 """
 
 import json
 import logging
-from collections import Counter
-from datetime import datetime
+import re
 from pathlib import Path
 from typing import Any, Dict, List
+from collections import Counter
+from datetime import datetime
 
+import feedparser
 import pandas as pd
 
 # ---------------- Logging ----------------
@@ -47,9 +49,8 @@ ENRICHED_EVENTS_PATH = DATA_DIR / "events_enriched.json"
 OUTPUT_JSON = DATA_DIR / "partnership_summary.json"
 OUTPUT_XLSX = DATA_DIR / "partnership_summary.xlsx"
 EDGES_CSV = DATA_DIR / "partnership_edges.csv"
-
-SEGMENT_JSON_PATH = DATA_DIR / "partnership_by_segment.json"
-SEGMENT_CSV_PATH = DATA_DIR / "partnership_by_segment.csv"
+SEGMENT_JSON = DATA_DIR / "partnership_by_segment.json"
+SEGMENT_CSV = DATA_DIR / "partnership_by_segment.csv"
 
 
 # ---------------- Helpers ----------------
@@ -71,42 +72,90 @@ def normalize_name(name: str) -> str:
 
 
 def clean_project_name(raw: str) -> str:
-    """Lightly clean project side name for partnerships."""
     name = normalize_name(raw)
-
-    # Heuristic cleanups to avoid phrases like "Gunzilla Games has"
-    for token in [" has", " announced", " announces", " partners with", " partners"]:
-        if token in name:
-            name = name.split(token, 1)[0]
-
     return name or "Unknown"
 
 
 def clean_partner_name(raw: str) -> str:
-    """Lightly clean partner side name for partnerships."""
     name = normalize_name(raw)
-
-    # Similar heuristics
-    for token in [" for the launch of", " for the", " to expand", " to be", " has"]:
-        if token in name:
-            name = name.split(token, 1)[0]
-
     return name or "Unknown"
 
 
-def extract_month_key(date_str: str) -> str:
-    """Convert a date string to YYYY-MM month key. If unknown, return 'Unknown'."""
+def _month_from_date_string(date_str: str) -> str | None:
+    """
+    Try to extract YYYY-MM from a variety of date formats.
+    Designed to handle:
+      - '2025-12-11'
+      - '2025-12-11T10:05:22Z'
+      - '2025-12-11T10:05:22+00:00'
+    """
     if not date_str:
-        return "Unknown"
+        return None
+    s = date_str.strip()
 
-    # We expect something like ISO date, but be robust
-    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+    # Fast path: plain YYYY-MM-DD or YYYY-MM
+    m = re.match(r"^(\d{4})-(\d{2})", s)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+
+    # Try generic ISO parsing
+    candidate = s
+    # Trim after seconds if there is a timezone suffix we do not like
+    if "T" in candidate and len(candidate) > 19:
+        candidate = candidate[:19]
+    candidate = candidate.replace("Z", "")
+
+    for fmt in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
         try:
-            # slice to 19 to drop timezone when using formats without %z
-            dt = datetime.strptime(date_str[:19], fmt.replace("%z", "")[:19])
+            dt = datetime.strptime(candidate, fmt)
             return dt.strftime("%Y-%m")
         except Exception:
             continue
+
+    return None
+
+
+def _month_from_raw_pubdate(raw: Dict[str, Any]) -> str | None:
+    """
+    Use feedparser._parse_date on raw['pubDate'] / 'published' / 'updated'.
+    """
+    if not raw:
+        return None
+    for key in ("pubDate", "published", "updated"):
+        val = raw.get(key)
+        if not val:
+            continue
+        try:
+            dt_tuple = feedparser._parse_date(val)
+            if not dt_tuple:
+                continue
+            dt = datetime(*dt_tuple[:6])
+            return dt.strftime("%Y-%m")
+        except Exception:
+            continue
+    return None
+
+
+def get_month_key(ev: Dict[str, Any]) -> str:
+    """
+    Robust month extraction:
+
+    Priority:
+      1. announcement_date
+      2. event_date
+      3. published_at
+      4. raw.pubDate / raw.published / raw.updated (RSS-level dates)
+    """
+    for key in ("announcement_date", "event_date", "published_at"):
+        s = ev.get(key)
+        mk = _month_from_date_string(s) if s else None
+        if mk:
+            return mk
+
+    raw = ev.get("raw") or {}
+    mk = _month_from_raw_pubdate(raw)
+    if mk:
+        return mk
 
     return "Unknown"
 
@@ -114,6 +163,8 @@ def extract_month_key(date_str: str) -> str:
 def is_partnership_event(ev: Dict[str, Any]) -> bool:
     return (ev.get("event_type") or "").lower() == "partnership"
 
+
+# ---------------- Partnership collection ----------------
 
 def collect_partnership_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     partnerships: List[Dict[str, Any]] = []
@@ -127,20 +178,22 @@ def collect_partnership_events(events: List[Dict[str, Any]]) -> List[Dict[str, A
         project = clean_project_name(project_raw)
         partner = clean_partner_name(partner_raw)
 
-        # Fill some helpful defaults
         sector = ev.get("sector_category") or "Unknown"
         chain = ev.get("primary_chain") or "Unknown"
         segment = ev.get("protocol_segment") or "Unknown"
 
-# Prefer the normalized announcement_date used across the pipeline
-        date_str = (
-            ev.get("announcement_date")                      # canonical
-            or ev.get("event_date")                          # future-proof
-            or ev.get("published_at")                        # future-proof
-            or (ev.get("raw") or {}).get("pubDate")          # last resort: RSS pubDate
-            or ""
-        )
-        month_key = extract_month_key(date_str)
+        # Compute month at this stage using robust logic
+        month_key = get_month_key(ev)
+
+        # Also normalize announcement_date into something we can rely on later
+        ann_date = ev.get("announcement_date")
+        if not ann_date:
+            # Reconstruct an ISO-ish date if we can from raw.pubDate
+            raw = ev.get("raw") or {}
+            raw_month = _month_from_raw_pubdate(raw)
+            # We only know month-level in that case, so leave as None
+            # (month_key already carries the bucket)
+            ann_date = ev.get("announcement_date")  # keep None
 
         enriched = dict(ev)
         enriched.update(
@@ -151,10 +204,9 @@ def collect_partnership_events(events: List[Dict[str, Any]]) -> List[Dict[str, A
                 "primary_chain": chain,
                 "protocol_segment": segment,
                 "month_key": month_key,
-                "announcement_date": ev.get("announcement_date") or date_str,
+                "announcement_date": ann_date or ev.get("announcement_date"),
             }
         )
-
         partnerships.append(enriched)
 
     logger.info(f"Partnership events found: {len(partnerships)}")
@@ -232,72 +284,55 @@ def export_edges_csv(partnerships: List[Dict[str, Any]]):
     logger.info(f"Saved {len(rows)} partnership edge(s) → {EDGES_CSV}")
 
 
-
 def export_summary_json(analytics: Dict[str, Counter]):
-    OUTPUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    serializable = {
+        k: dict(counter) for k, counter in analytics.items()
+    }
     with OUTPUT_JSON.open("w", encoding="utf-8") as f:
-        json.dump(
-            {k: dict(v) for k, v in analytics.items()},
-            f,
-            indent=2,
-            ensure_ascii=False,
-        )
+        json.dump(serializable, f, ensure_ascii=False, indent=2)
     logger.info(f"Saved partnership summary JSON → {OUTPUT_JSON}")
 
 
 def export_summary_xlsx(analytics: Dict[str, Counter]):
-    """Export all counters as separate sheets in one XLSX (if engine is available)."""
     try:
         with pd.ExcelWriter(OUTPUT_XLSX) as writer:
             for name, counter in analytics.items():
                 df = (
                     pd.DataFrame(
-                        [
-                            {"key": k, "count": v}
-                            for k, v in sorted(counter.items(), key=lambda kv: kv[1], reverse=True)
-                        ]
+                        [{"key": k, "count": v} for k, v in counter.most_common()]
                     )
                     if counter
                     else pd.DataFrame(columns=["key", "count"])
                 )
-                sheet_name = name.replace("by_", "")[:31] or "sheet"
-                df.to_excel(writer, sheet_name=sheet_name, index=False)
+                df.to_excel(writer, sheet_name=name, index=False)
         logger.info(f"Saved partnership summary XLSX → {OUTPUT_XLSX}")
     except Exception as e:
-        logger.warning(
-            f"Could not write Excel file {OUTPUT_XLSX} (no engine installed or other error: {e}). "
-            f"JSON and CSV outputs are still available."
-        )
+        logger.warning(f"Could not write Excel summary ({OUTPUT_XLSX}): {e}")
 
 
 def export_segment_summary_csv(analytics: Dict[str, Counter]):
-    """Export the by_segment counter to JSON + CSV for quick analytics."""
     by_segment = analytics.get("by_segment", Counter())
-    rows = [
-        {"protocol_segment": k, "partnership_count": v}
-        for k, v in sorted(by_segment.items(), key=lambda kv: kv[1], reverse=True)
-    ]
+    rows = [{"segment": seg, "count": cnt} for seg, cnt in by_segment.most_common()]
 
-    # JSON
-    SEGMENT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with SEGMENT_JSON_PATH.open("w", encoding="utf-8") as f:
-        json.dump(rows, f, indent=2, ensure_ascii=False)
-    logger.info(f"Saved partnership-by-segment JSON → {SEGMENT_JSON_PATH}")
+    with SEGMENT_JSON.open("w", encoding="utf-8") as f:
+        json.dump(rows, f, ensure_ascii=False, indent=2)
 
-    # CSV
     df = pd.DataFrame(rows)
-    df.to_csv(SEGMENT_CSV_PATH, index=False)
-    logger.info(f"Saved partnership-by-segment CSV → {SEGMENT_CSV_PATH}")
+    df.to_csv(SEGMENT_CSV, index=False)
+    logger.info(f"Saved partnership-by-segment JSON → {SEGMENT_JSON}")
+    logger.info(f"Saved partnership-by-segment CSV → {SEGMENT_CSV}")
 
 
-def print_console_summary(analytics: Dict[str, Counter], top_n: int = 10):
-    print("\n=== Partnership Summary ===\n")
-
-    def print_section(title: str, counter: Counter):
-        print(f"-- {title} --")
-        for key, count in sorted(counter.items(), key=lambda kv: kv[1], reverse=True)[:top_n]:
+def print_console_summary(analytics: Dict[str, Counter]):
+    def print_section(title: str, counter: Counter, top_n: int = 20):
+        print(f"\n-- {title} --")
+        if not counter:
+            print("No data.")
+            return
+        for key, count in counter.most_common(top_n):
             print(f"{key:30} {count:5d}")
-        print()
+
+    print("\n=== Partnership Summary ===")
 
     print_section("By Project", analytics["by_project"])
     print_section("By Partner", analytics["by_partner"])

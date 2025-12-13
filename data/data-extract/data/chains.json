@@ -1,193 +1,193 @@
 [
   {
     "name": "Harmony",
-    "tvl_usd": 632231.155438315,
+    "tvl_usd": 588908.9992202126,
     "token_symbol": "ONE",
     "gecko_id": "harmony"
   },
   {
-    "name": "Etherlink",
-    "tvl_usd": 86486002.10698205,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
     "name": "Mantle",
-    "tvl_usd": 421402183.33904684,
+    "tvl_usd": 419563869.2506536,
     "token_symbol": "MNT",
     "gecko_id": "mantle"
   },
   {
+    "name": "Plasma",
+    "tvl_usd": 5356577759.03223,
+    "token_symbol": "XPL",
+    "gecko_id": "plasma"
+  },
+  {
+    "name": "Etherlink",
+    "tvl_usd": 85176375.7005568,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
+    "name": "TAC",
+    "tvl_usd": 13009219.117430514,
+    "token_symbol": "TAC",
+    "gecko_id": "tac"
+  },
+  {
+    "name": "Ink",
+    "tvl_usd": 298517429.64140767,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
     "name": "Aurora",
-    "tvl_usd": 7522445.702468711,
+    "tvl_usd": 7524650.972879425,
     "token_symbol": "AURORA",
     "gecko_id": "aurora-near"
   },
   {
     "name": "Stable",
-    "tvl_usd": 826053134.2329656,
+    "tvl_usd": 826064490.183866,
     "token_symbol": "STABLE",
     "gecko_id": "stable-2"
   },
   {
-    "name": "Ink",
-    "tvl_usd": 294038534.00790304,
+    "name": "Corn",
+    "tvl_usd": 1956752.740767806,
     "token_symbol": null,
     "gecko_id": null
   },
   {
-    "name": "Kava",
-    "tvl_usd": 68526958.32894911,
-    "token_symbol": "KAVA",
-    "gecko_id": "kava"
-  },
-  {
-    "name": "Plasma",
-    "tvl_usd": 5371869759.751922,
-    "token_symbol": "XPL",
-    "gecko_id": "plasma"
-  },
-  {
-    "name": "Celo",
-    "tvl_usd": 53139972.238790385,
-    "token_symbol": "CELO",
-    "gecko_id": "celo"
-  },
-  {
-    "name": "Monad",
-    "tvl_usd": 276629929.07411313,
-    "token_symbol": "MON",
-    "gecko_id": "monad"
-  },
-  {
-    "name": "Sonic",
-    "tvl_usd": 148051626.62556612,
-    "token_symbol": "S",
-    "gecko_id": "sonic-3"
-  },
-  {
     "name": "X Layer",
-    "tvl_usd": 22423340.246718675,
+    "tvl_usd": 22945611.09165401,
     "token_symbol": null,
     "gecko_id": "x-layer"
   },
   {
-    "name": "Corn",
-    "tvl_usd": 1947617.6580166516,
+    "name": "Kava",
+    "tvl_usd": 68687084.96905491,
+    "token_symbol": "KAVA",
+    "gecko_id": "kava"
+  },
+  {
+    "name": "Celo",
+    "tvl_usd": 57519802.39932472,
+    "token_symbol": "CELO",
+    "gecko_id": "celo"
+  },
+  {
+    "name": "Hyperliquid L1",
+    "tvl_usd": 3358232545.7694597,
+    "token_symbol": "HYPE",
+    "gecko_id": "hyperliquid"
+  },
+  {
+    "name": "Fantom",
+    "tvl_usd": 10424632.405667739,
+    "token_symbol": "FTM",
+    "gecko_id": "fantom"
+  },
+  {
+    "name": "Sonic",
+    "tvl_usd": 152552890.1766521,
+    "token_symbol": "S",
+    "gecko_id": "sonic-3"
+  },
+  {
+    "name": "Monad",
+    "tvl_usd": 289323793.9068983,
+    "token_symbol": "MON",
+    "gecko_id": "monad"
+  },
+  {
+    "name": "Base",
+    "tvl_usd": 6419685304.380775,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Unichain",
-    "tvl_usd": 193211401.94123256,
+    "tvl_usd": 196280205.57789165,
     "token_symbol": "-",
     "gecko_id": null
   },
   {
-    "name": "Fraxtal",
-    "tvl_usd": 73381154.86244152,
-    "token_symbol": "FXTL",
-    "gecko_id": "fraxtal"
-  },
-  {
     "name": "Binance",
-    "tvl_usd": 9409077802.23581,
+    "tvl_usd": 9590370516.82721,
     "token_symbol": "BNB",
     "gecko_id": "binancecoin"
   },
   {
-    "name": "Base",
-    "tvl_usd": 6302620128.0996895,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
     "name": "Taiko",
-    "tvl_usd": 8530637.808704393,
+    "tvl_usd": 8609039.513367722,
     "token_symbol": null,
     "gecko_id": null
-  },
-  {
-    "name": "Fantom",
-    "tvl_usd": 10271978.976810025,
-    "token_symbol": "FTM",
-    "gecko_id": "fantom"
-  },
-  {
-    "name": "Hyperliquid L1",
-    "tvl_usd": 3198176001.7700515,
-    "token_symbol": "HYPE",
-    "gecko_id": "hyperliquid"
-  },
-  {
-    "name": "Plume Mainnet",
-    "tvl_usd": 233021086.96607685,
-    "token_symbol": "PLUME",
-    "gecko_id": "plume"
-  },
-  {
-    "name": "Avalanche",
-    "tvl_usd": 2075102648.3673213,
-    "token_symbol": "AVAX",
-    "gecko_id": "avalanche-2"
   },
   {
     "name": "xDai",
-    "tvl_usd": 254727137.10509688,
+    "tvl_usd": 256347005.88497558,
     "token_symbol": "GNO",
     "gecko_id": "gnosis"
   },
   {
+    "name": "Plume Mainnet",
+    "tvl_usd": 235657008.37739128,
+    "token_symbol": "PLUME",
+    "gecko_id": "plume"
+  },
+  {
+    "name": "Fraxtal",
+    "tvl_usd": 73626590.93035026,
+    "token_symbol": "FXTL",
+    "gecko_id": "fraxtal"
+  },
+  {
     "name": "Optimism",
-    "tvl_usd": 462172517.0199035,
+    "tvl_usd": 472807973.6235742,
     "token_symbol": "OP",
     "gecko_id": "optimism"
   },
   {
-    "name": "Ethereum",
-    "tvl_usd": 146186795450.74106,
-    "token_symbol": "ETH",
-    "gecko_id": "ethereum"
-  },
-  {
-    "name": "Arbitrum",
-    "tvl_usd": 5067434253.966639,
-    "token_symbol": "ARB",
-    "gecko_id": "arbitrum"
-  },
-  {
     "name": "XDC",
-    "tvl_usd": 33147783.326587133,
+    "tvl_usd": 33696239.00842843,
     "token_symbol": "XDC",
     "gecko_id": "xdce-crowd-sale"
   },
   {
+    "name": "Arbitrum",
+    "tvl_usd": 5131273308.294317,
+    "token_symbol": "ARB",
+    "gecko_id": "arbitrum"
+  },
+  {
+    "name": "Avalanche",
+    "tvl_usd": 2145651456.0370848,
+    "token_symbol": "AVAX",
+    "gecko_id": "avalanche-2"
+  },
+  {
+    "name": "Ethereum",
+    "tvl_usd": 150143567102.3187,
+    "token_symbol": "ETH",
+    "gecko_id": "ethereum"
+  },
+  {
     "name": "Polygon",
-    "tvl_usd": 1244244139.3920557,
+    "tvl_usd": 1254598732.5212684,
     "token_symbol": "POL",
     "gecko_id": "polygon-ecosystem-token"
   },
   {
-    "name": "TAC",
-    "tvl_usd": 12970661.539506963,
-    "token_symbol": "TAC",
-    "gecko_id": "tac"
-  },
-  {
     "name": "Moonbeam",
-    "tvl_usd": 5820562.114729489,
+    "tvl_usd": 5804008.796567318,
     "token_symbol": "GLMR",
     "gecko_id": "moonbeam"
   },
   {
     "name": "zkSync Era",
-    "tvl_usd": 38644898.57121996,
+    "tvl_usd": 38779523.41205175,
     "token_symbol": "ZK",
     "gecko_id": "zksync"
   },
   {
     "name": "Katana",
-    "tvl_usd": 889368997.7251034,
+    "tvl_usd": 904543469.4328272,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -198,316 +198,322 @@
     "gecko_id": "huobi-token"
   },
   {
-    "name": "CORE",
-    "tvl_usd": 52055439.17420659,
-    "token_symbol": "CORE",
-    "gecko_id": "coredaoorg"
-  },
-  {
-    "name": "Linea",
-    "tvl_usd": 393611010.16891176,
-    "token_symbol": "LINEA",
-    "gecko_id": "linea"
-  },
-  {
-    "name": "Blast",
-    "tvl_usd": 60000116.2102244,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "Metis",
-    "tvl_usd": 21648783.652426604,
-    "token_symbol": "METIS",
-    "gecko_id": "metis-token"
-  },
-  {
-    "name": "Polygon zkEVM",
-    "tvl_usd": 2438723.7995205503,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
     "name": "Telos",
-    "tvl_usd": 4681315.21300768,
+    "tvl_usd": 4746686.913238471,
     "token_symbol": "TLOS",
     "gecko_id": "telos"
   },
   {
-    "name": "HAQQ",
-    "tvl_usd": 724473.7898644621,
-    "token_symbol": "ISLM",
-    "gecko_id": "islamic-coin"
+    "name": "Linea",
+    "tvl_usd": 399129128.7556192,
+    "token_symbol": "LINEA",
+    "gecko_id": "linea"
+  },
+  {
+    "name": "CORE",
+    "tvl_usd": 58211213.82804731,
+    "token_symbol": "CORE",
+    "gecko_id": "coredaoorg"
+  },
+  {
+    "name": "RSK",
+    "tvl_usd": 183715287.7916672,
+    "token_symbol": "RBTC",
+    "gecko_id": "rootstock"
   },
   {
     "name": "Boba",
-    "tvl_usd": 3048595.2077305303,
+    "tvl_usd": 3076309.233979754,
     "token_symbol": "BOBA",
     "gecko_id": "boba-network"
   },
   {
+    "name": "Europa",
+    "tvl_usd": 364248.63262863766,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
     "name": "ZetaChain",
-    "tvl_usd": 7869629.735502506,
+    "tvl_usd": 8048023.829001123,
     "token_symbol": "ZETA",
     "gecko_id": "zetachain"
   },
   {
-    "name": "Hemi",
-    "tvl_usd": 188025253.2204944,
+    "name": "ThunderCore",
+    "tvl_usd": 373749.93292173644,
+    "token_symbol": "TT",
+    "gecko_id": "thunder-token"
+  },
+  {
+    "name": "Polygon zkEVM",
+    "tvl_usd": 2446921.6109410645,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
+    "name": "Bittorrent",
+    "tvl_usd": 334110.29686162976,
+    "token_symbol": "BTT",
+    "gecko_id": "bittorrent"
+  },
+  {
+    "name": "HAQQ",
+    "tvl_usd": 697442.3234014413,
+    "token_symbol": "ISLM",
+    "gecko_id": "islamic-coin"
+  },
+  {
+    "name": "Blast",
+    "tvl_usd": 60204129.12649418,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Fuse",
-    "tvl_usd": 856089.6142909068,
+    "tvl_usd": 844909.1327770929,
     "token_symbol": "FUSE",
     "gecko_id": "fuse-network-token"
   },
   {
-    "name": "Bittorrent",
-    "tvl_usd": 333628.0208331279,
-    "token_symbol": "BTT",
-    "gecko_id": "bittorrent"
-  },
-  {
-    "name": "Scroll",
-    "tvl_usd": 478159636.3544009,
+    "name": "Hemi",
+    "tvl_usd": 191460259.39646238,
     "token_symbol": null,
     "gecko_id": null
   },
   {
-    "name": "Europa",
-    "tvl_usd": 367957.03660109505,
+    "name": "Palm",
+    "tvl_usd": 541.0069679339697,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
+    "name": "Scroll",
+    "tvl_usd": 485032907.38871187,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
+    "name": "Metis",
+    "tvl_usd": 22039153.464112505,
+    "token_symbol": "METIS",
+    "gecko_id": "metis-token"
+  },
+  {
+    "name": "OKExChain",
+    "tvl_usd": 1696076.5308850103,
+    "token_symbol": "OKT",
+    "gecko_id": "oec-token"
+  },
+  {
+    "name": "Boba_Bnb",
+    "tvl_usd": 15.002549056306304,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Moonriver",
-    "tvl_usd": 2269114.887826508,
+    "tvl_usd": 2279100.888408565,
     "token_symbol": "MOVR",
     "gecko_id": "moonriver"
   },
   {
-    "name": "OKExChain",
-    "tvl_usd": 1692342.7318848015,
-    "token_symbol": "OKT",
-    "gecko_id": "oec-token"
-  },
-  {
-    "name": "ThunderCore",
-    "tvl_usd": 370775.81474969175,
-    "token_symbol": "TT",
-    "gecko_id": "thunder-token"
-  },
-  {
-    "name": "Palm",
-    "tvl_usd": 540.2076229121809,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "Boba_Bnb",
-    "tvl_usd": 15.00176119376115,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "RSK",
-    "tvl_usd": 180989401.03599647,
-    "token_symbol": "RBTC",
-    "gecko_id": "rootstock"
-  },
-  {
     "name": "Arbitrum Nova",
-    "tvl_usd": 637799.4045886347,
+    "tvl_usd": 641733.438370216,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Filecoin",
-    "tvl_usd": 71929041.19659606,
+    "tvl_usd": 71818080.82385139,
     "token_symbol": "FIL",
     "gecko_id": "filecoin"
   },
   {
     "name": "Conflux",
-    "tvl_usd": 13098494.192700068,
+    "tvl_usd": 13224957.76508141,
     "token_symbol": "CFX",
     "gecko_id": "conflux-token"
   },
   {
     "name": "Velas",
-    "tvl_usd": 406313.83642464795,
+    "tvl_usd": 409579.5873187328,
     "token_symbol": "VLX",
     "gecko_id": "velas"
   },
   {
     "name": "Oasis",
-    "tvl_usd": 263682.85723693745,
+    "tvl_usd": 265239.1271558825,
     "token_symbol": "ROSE",
     "gecko_id": "oasis-network"
   },
   {
     "name": "Cronos",
-    "tvl_usd": 539769555.0749837,
+    "tvl_usd": 543974151.834691,
     "token_symbol": "CRO",
     "gecko_id": "crypto-com-chain"
   },
   {
     "name": "Solana",
-    "tvl_usd": 19344483518.566784,
+    "tvl_usd": 20021990228.907272,
     "token_symbol": "SOL",
     "gecko_id": "solana"
   },
   {
     "name": "Manta",
-    "tvl_usd": 12783493.860556398,
+    "tvl_usd": 12920183.985418193,
     "token_symbol": "MANTA",
     "gecko_id": "manta-network"
   },
   {
     "name": "Zircuit",
-    "tvl_usd": 25254128.192640185,
+    "tvl_usd": 25590512.336439706,
     "token_symbol": "ZRC",
     "gecko_id": "zircuit"
   },
   {
     "name": "HashKey Chain",
-    "tvl_usd": 6205749.270510115,
+    "tvl_usd": 6229969.862880548,
     "token_symbol": "HSK",
     "gecko_id": "hashkey-ecopoints"
   },
   {
     "name": "EthereumClassic",
-    "tvl_usd": 229055.33860311774,
+    "tvl_usd": 224837.39546890033,
     "token_symbol": "ETC",
     "gecko_id": "ethereum-classic"
   },
   {
     "name": "Doge",
-    "tvl_usd": 13980900.717268694,
+    "tvl_usd": 14218913.711522976,
     "token_symbol": "DOGE",
     "gecko_id": "dogecoin"
   },
   {
     "name": "Litecoin",
-    "tvl_usd": 1909430.2913865866,
+    "tvl_usd": 1934627.7099098503,
     "token_symbol": "LTC",
     "gecko_id": "litecoin"
   },
   {
     "name": "IoTeX",
-    "tvl_usd": 10353771.749136979,
+    "tvl_usd": 10609182.420362163,
     "token_symbol": "IOTX",
     "gecko_id": "iotex"
   },
   {
     "name": "Kucoin",
-    "tvl_usd": 1177598.8286721038,
+    "tvl_usd": 1203390.9548145358,
     "token_symbol": "KCS",
     "gecko_id": "kucoin-shares"
   },
   {
     "name": "Bitcoin",
-    "tvl_usd": 8377538955.216564,
+    "tvl_usd": 8577222172.424463,
     "token_symbol": "BTC",
     "gecko_id": "bitcoin"
   },
   {
     "name": "Wanchain",
-    "tvl_usd": 3635703.405489659,
+    "tvl_usd": 3673124.290119593,
     "token_symbol": "WAN",
     "gecko_id": "wanchain"
   },
   {
     "name": "Terra",
-    "tvl_usd": 931860.2958830805,
+    "tvl_usd": 760915.954630909,
     "token_symbol": "LUNC",
     "gecko_id": "terra-luna"
   },
   {
     "name": "Ontology",
-    "tvl_usd": 5732411.329014,
+    "tvl_usd": 5783987.016107999,
     "token_symbol": "ONT",
     "gecko_id": "ontology"
   },
   {
     "name": "OntologyEVM",
-    "tvl_usd": 2305.945541235279,
+    "tvl_usd": 2310.626544492863,
     "token_symbol": "ONG",
     "gecko_id": "ong"
   },
   {
-    "name": "Op_Bnb",
-    "tvl_usd": 22039084.38404003,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
     "name": "Aptos",
-    "tvl_usd": 587536064.610309,
+    "tvl_usd": 593926916.3682433,
     "token_symbol": "APT",
     "gecko_id": "aptos"
   },
   {
+    "name": "Op_Bnb",
+    "tvl_usd": 22091388.72158309,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
     "name": "Ronin",
-    "tvl_usd": 23894294.444766965,
+    "tvl_usd": 24933051.829483557,
     "token_symbol": "RON",
     "gecko_id": null
   },
   {
     "name": "Evmos",
-    "tvl_usd": 257583.125377041,
+    "tvl_usd": 257890.68589995996,
     "token_symbol": "EVMOS",
     "gecko_id": "evmos"
   },
   {
     "name": "Canto",
-    "tvl_usd": 3608232.779521403,
+    "tvl_usd": 3748664.329055814,
     "token_symbol": "CANTO",
     "gecko_id": "canto"
   },
   {
     "name": "Astar",
-    "tvl_usd": 9075969.753236106,
+    "tvl_usd": 9161923.201956812,
     "token_symbol": "ASTR",
     "gecko_id": "astar"
   },
   {
     "name": "Energi",
-    "tvl_usd": 235918.83969864785,
+    "tvl_usd": 236757.03115463478,
     "token_symbol": "NRG",
     "gecko_id": "energi"
   },
   {
     "name": "Songbird",
-    "tvl_usd": 621070.5580032662,
+    "tvl_usd": 615093.2064529397,
     "token_symbol": "SGB",
     "gecko_id": "songbird"
   },
   {
     "name": "Flare",
-    "tvl_usd": 270030810.8986679,
+    "tvl_usd": 271443862.57132226,
     "token_symbol": "FLR",
     "gecko_id": "flare-networks"
   },
   {
     "name": "Hedera",
-    "tvl_usd": 136340673.89803758,
+    "tvl_usd": 137317647.5357156,
     "token_symbol": "HBAR",
     "gecko_id": "hedera-hashgraph"
   },
   {
     "name": "Klaytn",
-    "tvl_usd": 36796139.148980364,
+    "tvl_usd": 36999736.87912759,
     "token_symbol": "KLAY",
     "gecko_id": "klay-token"
   },
   {
     "name": "Bifrost Network",
-    "tvl_usd": 27142085.059670962,
+    "tvl_usd": 27356107.32963449,
     "token_symbol": "BFC",
     "gecko_id": "bifrost"
+  },
+  {
+    "name": "Cosmos",
+    "tvl_usd": 9191779.355676556,
+    "token_symbol": "ATOM",
+    "gecko_id": "cosmos"
   },
   {
     "name": "Stafi",
@@ -516,32 +522,26 @@
     "gecko_id": "stafi"
   },
   {
-    "name": "Cosmos",
-    "tvl_usd": 9202938.336151376,
-    "token_symbol": "ATOM",
-    "gecko_id": "cosmos"
-  },
-  {
     "name": "Flow",
-    "tvl_usd": 126454424.32156852,
+    "tvl_usd": 126920676.35226277,
     "token_symbol": "FLOW",
     "gecko_id": "flow"
   },
   {
     "name": "Polkadot",
-    "tvl_usd": 8598.472376893385,
+    "tvl_usd": 8643.40147472083,
     "token_symbol": "DOT",
     "gecko_id": "polkadot"
   },
   {
     "name": "Kusama",
-    "tvl_usd": 0.8237149554152278,
+    "tvl_usd": 0.8286324876220029,
     "token_symbol": "KSM",
     "gecko_id": "kusama"
   },
   {
     "name": "Eclipse",
-    "tvl_usd": 2870898.773520418,
+    "tvl_usd": 2907444.788058472,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -553,19 +553,19 @@
   },
   {
     "name": "Zilliqa",
-    "tvl_usd": 708054.2659502208,
+    "tvl_usd": 721532.1613844382,
     "token_symbol": "ZIL",
     "gecko_id": "zilliqa"
   },
   {
     "name": "NEO",
-    "tvl_usd": 12503713.434288284,
+    "tvl_usd": 12642937.051446175,
     "token_symbol": "NEO",
     "gecko_id": "neo"
   },
   {
     "name": "Secret",
-    "tvl_usd": 5612768.521327896,
+    "tvl_usd": 5641205.303372329,
     "token_symbol": "SCRT",
     "gecko_id": "secret"
   },
@@ -577,37 +577,37 @@
   },
   {
     "name": "Berachain",
-    "tvl_usd": 620443575.7977574,
+    "tvl_usd": 787506934.7566075,
     "token_symbol": "BERA",
     "gecko_id": "berachain-bera"
   },
   {
     "name": "Mode",
-    "tvl_usd": 93351835.06556734,
+    "tvl_usd": 95474470.44906491,
     "token_symbol": "MODE",
     "gecko_id": "mode"
   },
   {
+    "name": "Saga",
+    "tvl_usd": 13672669.078261446,
+    "token_symbol": "SAGA",
+    "gecko_id": "saga-2"
+  },
+  {
     "name": "Lisk",
-    "tvl_usd": 6070676.589279267,
+    "tvl_usd": 6322962.0902653495,
     "token_symbol": "LSK",
     "gecko_id": "lisk"
   },
   {
     "name": "Sei",
-    "tvl_usd": 237812664.17698008,
+    "tvl_usd": 240337572.49231687,
     "token_symbol": "SEI",
     "gecko_id": "sei-network"
   },
   {
-    "name": "Saga",
-    "tvl_usd": 13546423.240446787,
-    "token_symbol": "SAGA",
-    "gecko_id": "saga-2"
-  },
-  {
     "name": "BOB",
-    "tvl_usd": 117729664.45675308,
+    "tvl_usd": 117325081.00416301,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -619,7 +619,7 @@
   },
   {
     "name": "Bitgert",
-    "tvl_usd": 0.03968866624051348,
+    "tvl_usd": 0.04463845723398577,
     "token_symbol": "BRISE",
     "gecko_id": "bitrise-token"
   },
@@ -631,97 +631,97 @@
   },
   {
     "name": "Algorand",
-    "tvl_usd": 92772792.59903064,
+    "tvl_usd": 93188934.54757373,
     "token_symbol": "ALGO",
     "gecko_id": "algorand"
   },
   {
     "name": "REI",
-    "tvl_usd": 2342.5510186060696,
+    "tvl_usd": 2426.2509274593885,
     "token_symbol": "REI",
     "gecko_id": "rei-network"
   },
   {
     "name": "Elastos",
-    "tvl_usd": 755096.1715568728,
+    "tvl_usd": 776645.6228170334,
     "token_symbol": "ELA",
     "gecko_id": "elastos"
   },
   {
     "name": "World Chain",
-    "tvl_usd": 73495631.09515241,
+    "tvl_usd": 75284326.5364903,
     "token_symbol": "WLD",
     "gecko_id": "worldcoin-wld"
   },
   {
-    "name": "Rollux",
-    "tvl_usd": 15868514.19040664,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
     "name": "IOTA EVM",
-    "tvl_usd": 2845923.4680122784,
+    "tvl_usd": 2873888.2629449414,
     "token_symbol": "IOTA",
     "gecko_id": "iota"
   },
   {
+    "name": "Rollux",
+    "tvl_usd": 16131450.62508176,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
     "name": "Immutable zkEVM",
-    "tvl_usd": 11880335.166350806,
+    "tvl_usd": 11931599.756125411,
     "token_symbol": "IMX",
     "gecko_id": "immutable-x"
   },
   {
     "name": "ApeChain",
-    "tvl_usd": 7358294.29187909,
+    "tvl_usd": 7564643.71055399,
     "token_symbol": "APE",
     "gecko_id": "apecoin"
   },
   {
     "name": "Nuls",
-    "tvl_usd": 2570768,
+    "tvl_usd": 2553306,
     "token_symbol": "NULS",
     "gecko_id": "nuls"
   },
   {
     "name": "Osmosis",
-    "tvl_usd": 36351085.079251125,
+    "tvl_usd": 36597538.32107665,
     "token_symbol": "OSMO",
     "gecko_id": "osmosis"
   },
   {
     "name": "Shibarium",
-    "tvl_usd": 1804261.9757653635,
+    "tvl_usd": 1797122.7718802374,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Bitcoincash",
-    "tvl_usd": 8552892.086428065,
+    "tvl_usd": 8667462.453536872,
     "token_symbol": "BCH",
     "gecko_id": "bitcoin-cash"
   },
   {
     "name": "Ripple",
-    "tvl_usd": 75417955.87460719,
+    "tvl_usd": 75941764.22172949,
     "token_symbol": "XRP",
     "gecko_id": "ripple"
   },
   {
-    "name": "Tron",
-    "tvl_usd": 4506893839.858595,
-    "token_symbol": "TRON",
-    "gecko_id": "tron"
-  },
-  {
     "name": "Thorchain",
-    "tvl_usd": 50481607.03846795,
+    "tvl_usd": 51407382.56280913,
     "token_symbol": "RUNE",
     "gecko_id": "thorchain"
   },
   {
+    "name": "Tron",
+    "tvl_usd": 4564960074.661717,
+    "token_symbol": "TRON",
+    "gecko_id": "tron"
+  },
+  {
     "name": "Terra2",
-    "tvl_usd": 10824033.310153004,
+    "tvl_usd": 9890957.399844036,
     "token_symbol": "LUNA",
     "gecko_id": "terra-luna-2"
   },
@@ -732,86 +732,86 @@
     "gecko_id": "hoo-token"
   },
   {
-    "name": "Neon",
-    "tvl_usd": 145278.4743414083,
-    "token_symbol": "NEON",
-    "gecko_id": "neon"
-  },
-  {
     "name": "Q Protocol",
-    "tvl_usd": 71579.75914384857,
+    "tvl_usd": 20916.035399747583,
     "token_symbol": "QGOV",
     "gecko_id": null
   },
   {
+    "name": "Neon",
+    "tvl_usd": 154686.8692161445,
+    "token_symbol": "NEON",
+    "gecko_id": "neon"
+  },
+  {
     "name": "Archway",
-    "tvl_usd": 236421.8753556911,
+    "tvl_usd": 242024.5883782095,
     "token_symbol": "ARCH",
     "gecko_id": "archway"
   },
   {
     "name": "Injective",
-    "tvl_usd": 32185252.78969098,
+    "tvl_usd": 35898491.81227253,
     "token_symbol": "INJ",
     "gecko_id": "injective-protocol"
   },
   {
     "name": "Sui",
-    "tvl_usd": 1409850371.8789299,
+    "tvl_usd": 1464455868.637751,
     "token_symbol": "SUI",
     "gecko_id": "sui"
   },
   {
     "name": "Stellar",
-    "tvl_usd": 176174859.8334329,
+    "tvl_usd": 177122700.11276382,
     "token_symbol": "XLM",
     "gecko_id": "stellar"
   },
   {
     "name": "Icon",
-    "tvl_usd": 10580918.060651492,
+    "tvl_usd": 10716964.113850739,
     "token_symbol": "ICX",
     "gecko_id": "icon"
   },
   {
     "name": "Karura",
-    "tvl_usd": 1314835.291530377,
+    "tvl_usd": 1329269.324301293,
     "token_symbol": "KAR",
     "gecko_id": "karura"
   },
   {
     "name": "Tezos",
-    "tvl_usd": 32465449.23654177,
+    "tvl_usd": 32279568.640361052,
     "token_symbol": "XTZ",
     "gecko_id": "tezos"
   },
   {
     "name": "Wax",
-    "tvl_usd": 499949.17695224396,
+    "tvl_usd": 507143.29966493265,
     "token_symbol": "WAXP",
     "gecko_id": "wax"
   },
   {
     "name": "EOS",
-    "tvl_usd": 407154514.34980303,
+    "tvl_usd": 404297820.825854,
     "token_symbol": "EOS",
     "gecko_id": "eos"
   },
   {
     "name": "Meter",
-    "tvl_usd": 584702.780740828,
+    "tvl_usd": 581528.6244744646,
     "token_symbol": "MTRG",
     "gecko_id": "meter"
   },
   {
     "name": "Near",
-    "tvl_usd": 287017763.36918664,
+    "tvl_usd": 292464650.3804837,
     "token_symbol": "NEAR",
     "gecko_id": "near"
   },
   {
     "name": "Neutron",
-    "tvl_usd": 75055669.7834103,
+    "tvl_usd": 75988532.9352886,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -835,13 +835,13 @@
   },
   {
     "name": "Waves",
-    "tvl_usd": 18706634.5968069,
+    "tvl_usd": 18854228.51147858,
     "token_symbol": "WAVES",
     "gecko_id": "waves"
   },
   {
     "name": "UNIT0",
-    "tvl_usd": 825243.5525245101,
+    "tvl_usd": 818561.6858154048,
     "token_symbol": "UNIT0",
     "gecko_id": "unit0"
   },
@@ -853,19 +853,19 @@
   },
   {
     "name": "Shiden",
-    "tvl_usd": 21213.178509817335,
+    "tvl_usd": 22290.698825082694,
     "token_symbol": "SDN",
     "gecko_id": "shiden"
   },
   {
     "name": "EnergyWeb",
-    "tvl_usd": 124532.08715099398,
+    "tvl_usd": 124501.9407635362,
     "token_symbol": "EWT",
     "gecko_id": "energy-web-token"
   },
   {
     "name": "GoChain",
-    "tvl_usd": 5561.046207389927,
+    "tvl_usd": 6460.417635068563,
     "token_symbol": "GO",
     "gecko_id": "gochain"
   },
@@ -883,43 +883,43 @@
   },
   {
     "name": "TomoChain",
-    "tvl_usd": 1919516.1234712384,
+    "tvl_usd": 1954100.760148617,
     "token_symbol": "VIC",
     "gecko_id": "tomochain"
   },
   {
     "name": "Persistence",
-    "tvl_usd": 144935.54518435587,
+    "tvl_usd": 145204.4507578437,
     "token_symbol": "XPRT",
     "gecko_id": "persistence"
   },
   {
     "name": "Kardia",
-    "tvl_usd": 13833.033426008917,
+    "tvl_usd": 15690.846479270975,
     "token_symbol": "KAI",
     "gecko_id": "kardiachain"
   },
   {
     "name": "Sora",
-    "tvl_usd": 56259.62,
+    "tvl_usd": 0,
     "token_symbol": "XOR",
     "gecko_id": "sora"
   },
   {
     "name": "EthereumPoW",
-    "tvl_usd": 19084.04031248818,
+    "tvl_usd": 19260.910378743843,
     "token_symbol": "ETHW",
     "gecko_id": "ethereum-pow-iou"
   },
   {
     "name": "Radix",
-    "tvl_usd": 4952819.800872103,
+    "tvl_usd": 4987775.587513667,
     "token_symbol": "XRD",
     "gecko_id": "radix"
   },
   {
     "name": "Dogechain",
-    "tvl_usd": 1447504.559771547,
+    "tvl_usd": 1479728.2447889766,
     "token_symbol": "DG",
     "gecko_id": "dogechain"
   },
@@ -931,13 +931,13 @@
   },
   {
     "name": "Cardano",
-    "tvl_usd": 188230656.12724504,
+    "tvl_usd": 190325651.85827217,
     "token_symbol": "ADA",
     "gecko_id": "cardano"
   },
   {
     "name": "smartBCH",
-    "tvl_usd": 713340.9262809032,
+    "tvl_usd": 715273.6778630058,
     "token_symbol": "BCH",
     "gecko_id": "bitcoin-cash"
   },
@@ -955,7 +955,7 @@
   },
   {
     "name": "Juno",
-    "tvl_usd": 264486.3465370907,
+    "tvl_usd": 172490.8922625452,
     "token_symbol": "JUNO",
     "gecko_id": "juno-network"
   },
@@ -973,19 +973,19 @@
   },
   {
     "name": "Elrond",
-    "tvl_usd": 37331680.37004531,
+    "tvl_usd": 37335970.640202984,
     "token_symbol": "EGLD",
     "gecko_id": "elrond-erd-2"
   },
   {
     "name": "Nibiru",
-    "tvl_usd": 7114725.5339817135,
+    "tvl_usd": 7136774.99802563,
     "token_symbol": "NIBI",
     "gecko_id": "nibiru"
   },
   {
     "name": "Step",
-    "tvl_usd": 23059.787527978748,
+    "tvl_usd": 23426.72337948329,
     "token_symbol": "SPEX",
     "gecko_id": "stepex"
   },
@@ -997,43 +997,43 @@
   },
   {
     "name": "Mixin",
-    "tvl_usd": 98486480.00846079,
+    "tvl_usd": 99263371.32955608,
     "token_symbol": "XIN",
     "gecko_id": "mixin"
   },
   {
     "name": "Everscale",
-    "tvl_usd": 264703,
+    "tvl_usd": 268400,
     "token_symbol": "EVER",
     "gecko_id": "everscale"
   },
   {
     "name": "VeChain",
-    "tvl_usd": 2596771.554086925,
+    "tvl_usd": 2705308.298326403,
     "token_symbol": "VET",
     "gecko_id": "vechain"
   },
   {
     "name": "GodwokenV1",
-    "tvl_usd": 1198280.3473322194,
+    "tvl_usd": 1207937.642451585,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Godwoken",
-    "tvl_usd": 56380.08748150618,
+    "tvl_usd": 56119.50586408422,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Callisto",
-    "tvl_usd": 3138.153706224063,
+    "tvl_usd": 3160.078208839972,
     "token_symbol": "CLO",
     "gecko_id": "callisto"
   },
   {
     "name": "Stacks",
-    "tvl_usd": 151009754.00130183,
+    "tvl_usd": 153517831.20457107,
     "token_symbol": "STX",
     "gecko_id": "blockstack"
   },
@@ -1045,7 +1045,7 @@
   },
   {
     "name": "CSC",
-    "tvl_usd": 585484.3774452267,
+    "tvl_usd": 584905.3053852603,
     "token_symbol": "CET",
     "gecko_id": "coinex-token"
   },
@@ -1057,25 +1057,25 @@
   },
   {
     "name": "Ergo",
-    "tvl_usd": 1877041.1103855888,
+    "tvl_usd": 1880876.09931521,
     "token_symbol": "ERG",
     "gecko_id": "ergo"
   },
   {
     "name": "Somnia",
-    "tvl_usd": 3264152.214480147,
+    "tvl_usd": 3680065.6372416886,
     "token_symbol": "SOMI",
     "gecko_id": "somnia"
   },
   {
     "name": "Nahmii",
-    "tvl_usd": 75568.61734465229,
+    "tvl_usd": 77051.9067906374,
     "token_symbol": "NII",
     "gecko_id": "nahmii"
   },
   {
     "name": "DefiChain",
-    "tvl_usd": 1957445.7967156847,
+    "tvl_usd": 1991573.1878672866,
     "token_symbol": "DFI",
     "gecko_id": "defichain"
   },
@@ -1093,13 +1093,13 @@
   },
   {
     "name": "Theta",
-    "tvl_usd": 606989.6057331412,
+    "tvl_usd": 611145.1546676628,
     "token_symbol": "THETA",
     "gecko_id": "theta-token"
   },
   {
     "name": "MultiVAC",
-    "tvl_usd": 248762.7409404198,
+    "tvl_usd": 248824.42425406553,
     "token_symbol": "MTV",
     "gecko_id": "multivac"
   },
@@ -1117,13 +1117,13 @@
   },
   {
     "name": "Acala",
-    "tvl_usd": 12450473.346079191,
+    "tvl_usd": 12647915.587419748,
     "token_symbol": "ACA",
     "gecko_id": "acala"
   },
   {
     "name": "Proton",
-    "tvl_usd": 55891109.03435095,
+    "tvl_usd": 56858555.03239381,
     "token_symbol": "XPR",
     "gecko_id": "proton"
   },
@@ -1135,7 +1135,7 @@
   },
   {
     "name": "Kujira",
-    "tvl_usd": 1356937.8029825536,
+    "tvl_usd": 1362987.405066279,
     "token_symbol": "KUJI",
     "gecko_id": "kujira"
   },
@@ -1158,86 +1158,86 @@
     "gecko_id": null
   },
   {
+    "name": "Soneium",
+    "tvl_usd": 37883489.31662156,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
+    "name": "zkLink",
+    "tvl_usd": 227254.30811669186,
+    "token_symbol": "ZKL",
+    "gecko_id": "zklink"
+  },
+  {
+    "name": "Abstract",
+    "tvl_usd": 28427838.29461967,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
     "name": "Goat",
-    "tvl_usd": 38422536.84348452,
+    "tvl_usd": 39073454.39953922,
     "token_symbol": "GOATED",
     "gecko_id": "goat-network"
   },
   {
-    "name": "Merlin",
-    "tvl_usd": 27479251.425516643,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "Cronos zkEVM",
-    "tvl_usd": 14623200.67035047,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "Morph",
-    "tvl_usd": 7086352.350583183,
-    "token_symbol": "-",
-    "gecko_id": null
-  },
-  {
     "name": "Gravity",
-    "tvl_usd": 4022351.310567935,
+    "tvl_usd": 4041235.576513372,
     "token_symbol": "G",
     "gecko_id": "g-token"
   },
   {
-    "name": "Soneium",
-    "tvl_usd": 42071826.585505806,
+    "name": "Cronos zkEVM",
+    "tvl_usd": 14729075.683412889,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "BSquared",
-    "tvl_usd": 338026336.85332376,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "Abstract",
-    "tvl_usd": 27997799.9434291,
+    "tvl_usd": 345486599.2876202,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Bahamut",
-    "tvl_usd": 14997350.60528907,
+    "tvl_usd": 16100630.784066414,
     "token_symbol": "FTN",
     "gecko_id": "fasttoken"
   },
   {
-    "name": "zkLink",
-    "tvl_usd": 225476.40562104085,
-    "token_symbol": "ZKL",
-    "gecko_id": "zklink"
+    "name": "Morph",
+    "tvl_usd": 7170509.3749848455,
+    "token_symbol": "-",
+    "gecko_id": null
+  },
+  {
+    "name": "Merlin",
+    "tvl_usd": 28110572.408180356,
+    "token_symbol": null,
+    "gecko_id": null
   },
   {
     "name": "TON",
-    "tvl_usd": 193144515.09003675,
+    "tvl_usd": 197164226.82448617,
     "token_symbol": "TON",
     "gecko_id": "the-open-network"
   },
   {
     "name": "DFK",
-    "tvl_usd": 1369997.023053817,
+    "tvl_usd": 1353041.44668079,
     "token_symbol": "JEWEL",
     "gecko_id": "defi-kingdoms"
   },
   {
     "name": "Pokt",
-    "tvl_usd": 26684.569108633135,
+    "tvl_usd": 26866.891455779856,
     "token_symbol": "POKT",
     "gecko_id": "pocket-network"
   },
   {
     "name": "Zora",
-    "tvl_usd": 58768.746492804356,
+    "tvl_usd": 58727.44233138244,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -1249,7 +1249,7 @@
   },
   {
     "name": "Findora",
-    "tvl_usd": 50391.43664673341,
+    "tvl_usd": 51076.1544366671,
     "token_symbol": "FRA",
     "gecko_id": "findora"
   },
@@ -1261,13 +1261,13 @@
   },
   {
     "name": "Bifrost",
-    "tvl_usd": 88595975.27987286,
+    "tvl_usd": 88699775.47832629,
     "token_symbol": "BNC",
     "gecko_id": "bifrost-native-coin"
   },
   {
     "name": "Coti",
-    "tvl_usd": 1282490.4680593642,
+    "tvl_usd": 1287328.1704999842,
     "token_symbol": "COTI",
     "gecko_id": "coti"
   },
@@ -1279,19 +1279,19 @@
   },
   {
     "name": "Obyte",
-    "tvl_usd": 456734.47262326465,
+    "tvl_usd": 454858.440001557,
     "token_symbol": "GBYTE",
     "gecko_id": "byteball"
   },
   {
     "name": "REIchain",
-    "tvl_usd": 1575.4459329802125,
+    "tvl_usd": 1618.846449300205,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "SXnetwork",
-    "tvl_usd": 1229.4519811383918,
+    "tvl_usd": 1244.8016510130853,
     "token_symbol": "SX",
     "gecko_id": "sx-network"
   },
@@ -1303,31 +1303,31 @@
   },
   {
     "name": "Chihuahua",
-    "tvl_usd": 77302.38182320533,
+    "tvl_usd": 78860.19260671765,
     "token_symbol": "HUAHUA",
     "gecko_id": "chihuahua-token"
   },
   {
     "name": "LUKSO",
-    "tvl_usd": 795200.9999282876,
+    "tvl_usd": 774040.8759950487,
     "token_symbol": "LYX",
     "gecko_id": "lukso-token-2"
   },
   {
     "name": "Pulse",
-    "tvl_usd": 186582894.5003911,
+    "tvl_usd": 190583523.03742218,
     "token_symbol": "PLS",
     "gecko_id": "pulsechain"
   },
   {
     "name": "Odyssey",
-    "tvl_usd": 387648.5550688282,
+    "tvl_usd": 410024.1679801758,
     "token_symbol": "DIONE",
     "gecko_id": "dione"
   },
   {
     "name": "ICP",
-    "tvl_usd": 25256929.151292913,
+    "tvl_usd": 25696205.17646157,
     "token_symbol": "ICP",
     "gecko_id": "internet-computer"
   },
@@ -1345,13 +1345,13 @@
   },
   {
     "name": "Ultron",
-    "tvl_usd": 323198.87144327594,
+    "tvl_usd": 322051.07801667426,
     "token_symbol": "ULX",
     "gecko_id": "ultron"
   },
   {
     "name": "Zkfair",
-    "tvl_usd": 90549.55895345018,
+    "tvl_usd": 90706.90305654828,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -1363,19 +1363,19 @@
   },
   {
     "name": "WEMIX",
-    "tvl_usd": 9444884.43341776,
+    "tvl_usd": 9017779.353630217,
     "token_symbol": "WEMIX",
     "gecko_id": "wemix-token"
   },
   {
     "name": "Kintsugi",
-    "tvl_usd": 29296.929984275972,
+    "tvl_usd": 29554.276227715454,
     "token_symbol": "KINT",
     "gecko_id": "kintsugi"
   },
   {
     "name": "Chiliz",
-    "tvl_usd": 5917789.653778322,
+    "tvl_usd": 5881351.730793311,
     "token_symbol": "CHZ",
     "gecko_id": "chiliz"
   },
@@ -1387,49 +1387,49 @@
   },
   {
     "name": "Omax",
-    "tvl_usd": 25348.454207933704,
+    "tvl_usd": 22285.03223763044,
     "token_symbol": "OMAX",
     "gecko_id": "omax-token"
   },
   {
     "name": "DChain",
-    "tvl_usd": 22211.109108999663,
+    "tvl_usd": 22480.073475711175,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Bitkub",
-    "tvl_usd": 3328604.3220088053,
+    "tvl_usd": 3340580.5371967354,
     "token_symbol": "KUB",
     "gecko_id": "bitkub-coin"
   },
   {
     "name": "Ancient8",
-    "tvl_usd": 116658.17285167496,
+    "tvl_usd": 118029.53811671231,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "ShimmerEVM",
-    "tvl_usd": 631610.0795509735,
+    "tvl_usd": 631720.1438543726,
     "token_symbol": "SMR",
     "gecko_id": "shimmer"
   },
   {
     "name": "LightLink",
-    "tvl_usd": 686849.9047917471,
+    "tvl_usd": 698666.4940475961,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Loop",
-    "tvl_usd": 43920.47239257184,
+    "tvl_usd": 46146.85019802004,
     "token_symbol": "LOOP",
     "gecko_id": "loopnetwork"
   },
   {
     "name": "Carbon",
-    "tvl_usd": 731970.5657009442,
+    "tvl_usd": 730371.8156485282,
     "token_symbol": "SWTH",
     "gecko_id": "switcheo"
   },
@@ -1441,7 +1441,7 @@
   },
   {
     "name": "Tombchain",
-    "tvl_usd": 30916.147197893442,
+    "tvl_usd": 28549.460011327865,
     "token_symbol": "TOMB",
     "gecko_id": "tomb"
   },
@@ -1459,7 +1459,7 @@
   },
   {
     "name": "Interlay",
-    "tvl_usd": 347238.70376495,
+    "tvl_usd": 351935.3408579418,
     "token_symbol": "INTR",
     "gecko_id": "interlay"
   },
@@ -1471,25 +1471,25 @@
   },
   {
     "name": "FunctionX",
-    "tvl_usd": 6703.713866973296,
+    "tvl_usd": 6714.119098439372,
     "token_symbol": "FX",
     "gecko_id": "fx-coin"
   },
   {
     "name": "Botanix",
-    "tvl_usd": 32670383.211382456,
+    "tvl_usd": 33357297.68146177,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Lens",
-    "tvl_usd": 211683.90902980557,
+    "tvl_usd": 211213.6150097234,
     "token_symbol": "-",
     "gecko_id": null
   },
   {
     "name": "Redbelly",
-    "tvl_usd": 361494.91467011184,
+    "tvl_usd": 359031.9966265891,
     "token_symbol": "RBNT",
     "gecko_id": "redbelly-network-token"
   },
@@ -1512,52 +1512,52 @@
     "gecko_id": "stride"
   },
   {
-    "name": "Stargaze",
-    "tvl_usd": 126046.92775370525,
-    "token_symbol": "STARS",
-    "gecko_id": "stargaze"
-  },
-  {
-    "name": "Dymension",
-    "tvl_usd": 1787948.4989359481,
-    "token_symbol": "DYM",
-    "gecko_id": "dymension"
-  },
-  {
-    "name": "Celestia",
-    "tvl_usd": 576300.759053087,
-    "token_symbol": "TIA",
-    "gecko_id": "celestia"
-  },
-  {
-    "name": "dYdX",
-    "tvl_usd": 161724109.9056236,
-    "token_symbol": "dYdX",
-    "gecko_id": "dydx-chain"
-  },
-  {
-    "name": "Comdex",
-    "tvl_usd": 16086.84089961671,
-    "token_symbol": "CMDX",
-    "gecko_id": "comdex"
-  },
-  {
     "name": "Umee",
-    "tvl_usd": 942408.5013855953,
+    "tvl_usd": 938439.1691735884,
     "token_symbol": "UX",
     "gecko_id": "umee"
   },
   {
+    "name": "Dymension",
+    "tvl_usd": 1801710.736615486,
+    "token_symbol": "DYM",
+    "gecko_id": "dymension"
+  },
+  {
+    "name": "Stargaze",
+    "tvl_usd": 125060.76945996517,
+    "token_symbol": "STARS",
+    "gecko_id": "stargaze"
+  },
+  {
+    "name": "Celestia",
+    "tvl_usd": 589244.6793596527,
+    "token_symbol": "TIA",
+    "gecko_id": "celestia"
+  },
+  {
     "name": "BandChain",
-    "tvl_usd": 183564.07777137146,
+    "tvl_usd": 185401.9911534819,
     "token_symbol": "BAND",
     "gecko_id": "band-protocol"
   },
   {
     "name": "Sommelier",
-    "tvl_usd": 1298.5146557479493,
+    "tvl_usd": 1397.1234718436165,
     "token_symbol": "SOMM",
     "gecko_id": "sommelier"
+  },
+  {
+    "name": "Comdex",
+    "tvl_usd": 16091.600964065146,
+    "token_symbol": "CMDX",
+    "gecko_id": "comdex"
+  },
+  {
+    "name": "dYdX",
+    "tvl_usd": 161505477.0683956,
+    "token_symbol": "dYdX",
+    "gecko_id": "dydx-chain"
   },
   {
     "name": "MUUCHAIN",
@@ -1567,55 +1567,55 @@
   },
   {
     "name": "Reya Network",
-    "tvl_usd": 26104537.80042043,
-    "token_symbol": null,
-    "gecko_id": null
-  },
-  {
-    "name": "EDU Chain",
-    "tvl_usd": 10083594.329296589,
-    "token_symbol": "EDU",
-    "gecko_id": "edu-coin"
-  },
-  {
-    "name": "Rari",
-    "tvl_usd": 14552.413565072893,
+    "tvl_usd": 26159339.726267923,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Superposition",
-    "tvl_usd": 171048.88899486122,
+    "tvl_usd": 172249.3548161166,
     "token_symbol": null,
     "gecko_id": null
   },
   {
+    "name": "Rari",
+    "tvl_usd": 14631.256128434092,
+    "token_symbol": null,
+    "gecko_id": null
+  },
+  {
+    "name": "EDU Chain",
+    "tvl_usd": 9991547.234301206,
+    "token_symbol": "EDU",
+    "gecko_id": "edu-coin"
+  },
+  {
     "name": "Xai",
-    "tvl_usd": 109183.30706345759,
+    "tvl_usd": 109541.64372565143,
     "token_symbol": "XAI",
     "gecko_id": "xai-blockchain"
   },
   {
-    "name": "Sanko",
-    "tvl_usd": 52734.67700399855,
-    "token_symbol": "DMT",
-    "gecko_id": "dream-machine-token"
-  },
-  {
     "name": "DuckChain",
-    "tvl_usd": 26568.789927596867,
+    "tvl_usd": 27238.47399531136,
     "token_symbol": null,
     "gecko_id": null
   },
   {
+    "name": "Sanko",
+    "tvl_usd": 54527.54445864139,
+    "token_symbol": "DMT",
+    "gecko_id": "dream-machine-token"
+  },
+  {
     "name": "Starknet",
-    "tvl_usd": 285307647.39045376,
+    "tvl_usd": 287206140.6434456,
     "token_symbol": "STRK",
     "gecko_id": "starknet"
   },
   {
     "name": "Map",
-    "tvl_usd": 11798200.191072892,
+    "tvl_usd": 11669191.338415997,
     "token_symbol": "MAP",
     "gecko_id": "marcopolo"
   },
@@ -1651,31 +1651,31 @@
   },
   {
     "name": "Libre",
-    "tvl_usd": 151785.4769731565,
+    "tvl_usd": 151789.29700146764,
     "token_symbol": "LIBRE",
     "gecko_id": "libre"
   },
   {
     "name": "Orai",
-    "tvl_usd": 821587.7944672126,
+    "tvl_usd": 839514.6202918878,
     "token_symbol": "ORAI",
     "gecko_id": "oraichain-token"
   },
   {
     "name": "Dexalot",
-    "tvl_usd": 2715397.3888502833,
+    "tvl_usd": 2735800.030569644,
     "token_symbol": "ALOT",
     "gecko_id": "dexalot"
   },
   {
     "name": "Darwinia",
-    "tvl_usd": 5267.722719352208,
+    "tvl_usd": 5311.550767497394,
     "token_symbol": "RING",
     "gecko_id": "darwinia-network-native-token"
   },
   {
     "name": "Crab",
-    "tvl_usd": 103340.0916330741,
+    "tvl_usd": 104199.89287029249,
     "token_symbol": "CRAB",
     "gecko_id": "darwinia-crab-network"
   },
@@ -1699,25 +1699,25 @@
   },
   {
     "name": "Sophon",
-    "tvl_usd": 11617547.683564859,
+    "tvl_usd": 11642350.934479734,
     "token_symbol": "SOPH",
     "gecko_id": "sophon"
   },
   {
     "name": "Babylon Genesis",
-    "tvl_usd": 2388988.690636599,
+    "tvl_usd": 2453793.9025536347,
     "token_symbol": "BABY",
     "gecko_id": "babylon"
   },
   {
     "name": "WINR",
-    "tvl_usd": 1199407.60086237,
+    "tvl_usd": 1188309.01277798,
     "token_symbol": "WINR",
     "gecko_id": "winr-protocol"
   },
   {
     "name": "Polynomial",
-    "tvl_usd": 2310035.02396874,
+    "tvl_usd": 2344940.3316468266,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -1729,25 +1729,25 @@
   },
   {
     "name": "Quicksilver",
-    "tvl_usd": 138702.81980754275,
+    "tvl_usd": 139878.22255930226,
     "token_symbol": "QCK",
     "gecko_id": "quicksilver"
   },
   {
     "name": "Oasys",
-    "tvl_usd": 971225.1499595378,
+    "tvl_usd": 975801.9953723069,
     "token_symbol": "OAS",
     "gecko_id": "oasys"
   },
   {
     "name": "ENULS",
-    "tvl_usd": 2326.219594047662,
+    "tvl_usd": 2346.807852879832,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Hydra Chain",
-    "tvl_usd": 57208.57543643639,
+    "tvl_usd": 57094.70300845652,
     "token_symbol": "HYDRA",
     "gecko_id": null
   },
@@ -1759,25 +1759,25 @@
   },
   {
     "name": "Story",
-    "tvl_usd": 27338969.748938054,
+    "tvl_usd": 28143642.010617606,
     "token_symbol": "IP",
     "gecko_id": "story-2"
   },
   {
     "name": "XPLA",
-    "tvl_usd": 289631.3447360473,
+    "tvl_usd": 291424.249674803,
     "token_symbol": "XPLA",
     "gecko_id": "xpla"
   },
   {
     "name": "Onus",
-    "tvl_usd": 284949.69961875,
+    "tvl_usd": 284418.2271562763,
     "token_symbol": "ONUS",
     "gecko_id": "onus"
   },
   {
     "name": "Swellchain",
-    "tvl_usd": 20372392.40191487,
+    "tvl_usd": 20673149.031594228,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -1795,31 +1795,31 @@
   },
   {
     "name": "Bitlayer",
-    "tvl_usd": 122269868.8484778,
+    "tvl_usd": 124968885.2371408,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Mint",
-    "tvl_usd": 50661.144471250824,
+    "tvl_usd": 50668.620307996374,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Superseed",
-    "tvl_usd": 288070.83021046914,
+    "tvl_usd": 291076.63094298454,
     "token_symbol": "SUPR",
     "gecko_id": "superseed"
   },
   {
     "name": "Form Network",
-    "tvl_usd": 5897.9661227214,
+    "tvl_usd": 5960.067822715749,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Taraxa",
-    "tvl_usd": 407428.18009237084,
+    "tvl_usd": 446208.81675879477,
     "token_symbol": "TARA",
     "gecko_id": "taraxa"
   },
@@ -1831,25 +1831,25 @@
   },
   {
     "name": "Alephium",
-    "tvl_usd": 1558501.949684699,
+    "tvl_usd": 1548380.390690931,
     "token_symbol": "ALPH",
     "gecko_id": "alephium"
   },
   {
     "name": "Aura Network",
-    "tvl_usd": 34569.291123390045,
+    "tvl_usd": 34221.7334103572,
     "token_symbol": "AURA",
     "gecko_id": "aura-network"
   },
   {
     "name": "HydraDX",
-    "tvl_usd": 143834516.37289506,
+    "tvl_usd": 144575538.4554893,
     "token_symbol": "HDX",
     "gecko_id": "hydradx"
   },
   {
     "name": "MVC",
-    "tvl_usd": 290634.8160291048,
+    "tvl_usd": 289902.4956675769,
     "token_symbol": "SPACE",
     "gecko_id": "microvisionchain"
   },
@@ -1861,7 +1861,7 @@
   },
   {
     "name": "Beam",
-    "tvl_usd": 1499926.8095397707,
+    "tvl_usd": 1504749.8545167006,
     "token_symbol": "MC",
     "gecko_id": null
   },
@@ -1873,13 +1873,13 @@
   },
   {
     "name": "RENEC",
-    "tvl_usd": 72411.49515792026,
+    "tvl_usd": 72049.71737038618,
     "token_symbol": "RENEC",
     "gecko_id": "renec"
   },
   {
     "name": "Nolus",
-    "tvl_usd": 775331.498268387,
+    "tvl_usd": 766282.0242170945,
     "token_symbol": "NLS",
     "gecko_id": "nolus"
   },
@@ -1897,115 +1897,115 @@
   },
   {
     "name": "Elysium",
-    "tvl_usd": 162702.1515328093,
+    "tvl_usd": 169929.71462574234,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Degen",
-    "tvl_usd": 110039.57709912448,
+    "tvl_usd": 3138.4754284163837,
     "token_symbol": "DEGEN",
     "gecko_id": "degen-base"
   },
   {
-    "name": "Mayachain",
-    "tvl_usd": 7131694.658463148,
-    "token_symbol": "CACAO",
-    "gecko_id": "cacao"
-  },
-  {
     "name": "Dash",
-    "tvl_usd": 106950.7317841301,
+    "tvl_usd": 109163.45696749477,
     "token_symbol": "DASH",
     "gecko_id": "dash"
   },
   {
+    "name": "Mayachain",
+    "tvl_usd": 7417304.576843469,
+    "token_symbol": "CACAO",
+    "gecko_id": "cacao"
+  },
+  {
     "name": "Bostrom",
-    "tvl_usd": 7050.102410185159,
+    "tvl_usd": 7061.946603112831,
     "token_symbol": "BOOT",
     "gecko_id": "bostrom"
   },
   {
     "name": "Chainflip",
-    "tvl_usd": 12313227.48411889,
+    "tvl_usd": 12169322.080248088,
     "token_symbol": "FLIP",
     "gecko_id": "chainflip"
   },
   {
     "name": "FSC",
-    "tvl_usd": 6163744.303606704,
+    "tvl_usd": 6456551.887241362,
     "token_symbol": "FON",
     "gecko_id": "fonsmartchain"
   },
   {
     "name": "Supra",
-    "tvl_usd": 3267948.918075091,
+    "tvl_usd": 3225931.038423791,
     "token_symbol": "SUPRA",
     "gecko_id": "supra"
   },
   {
     "name": "Newton",
-    "tvl_usd": 802699.5267373144,
+    "tvl_usd": 800493.8645689908,
     "token_symbol": "AB",
     "gecko_id": "newton-project"
   },
   {
     "name": "Sapphire",
-    "tvl_usd": 1049899.7345911926,
+    "tvl_usd": 1057349.827546594,
     "token_symbol": "ROSE",
     "gecko_id": null
   },
   {
     "name": "JBC",
-    "tvl_usd": 7812.692878640548,
+    "tvl_usd": 7820.247470996163,
     "token_symbol": "JBC",
     "gecko_id": null
   },
   {
     "name": "BounceBit",
-    "tvl_usd": 1254257.3629764959,
+    "tvl_usd": 1259188.3961826442,
     "token_symbol": "BB",
     "gecko_id": "bouncebit"
   },
   {
     "name": "AILayer",
-    "tvl_usd": 92135586.12550409,
+    "tvl_usd": 93944058.23923032,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "exSat",
-    "tvl_usd": 368.68795451315736,
+    "tvl_usd": 376.2159963009202,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Milkyway",
-    "tvl_usd": 1268992.9628018492,
+    "tvl_usd": 1295749.8778963063,
     "token_symbol": "MILK",
     "gecko_id": "milkyway-2"
   },
   {
     "name": "MilkyWay Rollup",
-    "tvl_usd": 339233.07626388257,
+    "tvl_usd": 334216.5040846464,
     "token_symbol": "MILK",
     "gecko_id": null
   },
   {
     "name": "Cyber",
-    "tvl_usd": 2893318.702127834,
+    "tvl_usd": 2799843.9438468446,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Fluence",
-    "tvl_usd": 2317266.6091763056,
+    "tvl_usd": 2338823.053483024,
     "token_symbol": "FLT",
     "gecko_id": "fluence-2"
   },
   {
     "name": "Swan",
-    "tvl_usd": 7935.604299967856,
+    "tvl_usd": 7929.5065583484065,
     "token_symbol": "SWAN",
     "gecko_id": "swan-chain"
   },
@@ -2017,7 +2017,7 @@
   },
   {
     "name": "BEVM",
-    "tvl_usd": 144679.2285272927,
+    "tvl_usd": 147758.83105085333,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -2041,7 +2041,7 @@
   },
   {
     "name": "Manta Atlantic",
-    "tvl_usd": 2287.7846366174854,
+    "tvl_usd": 2306.8321280563378,
     "token_symbol": "MANTA",
     "gecko_id": null
   },
@@ -2053,7 +2053,7 @@
   },
   {
     "name": "Naka",
-    "tvl_usd": 121569.70331873371,
+    "tvl_usd": 123976.06646549315,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -2065,19 +2065,19 @@
   },
   {
     "name": "K2",
-    "tvl_usd": 2678263.5578638045,
+    "tvl_usd": 2694656.863660116,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "DeFiChain EVM",
-    "tvl_usd": 104532.60373500438,
+    "tvl_usd": 99354.68829260586,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Echelon Chain",
-    "tvl_usd": 1314330.0052886195,
+    "tvl_usd": 1328544.5834719418,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -2089,43 +2089,43 @@
   },
   {
     "name": "Prom",
-    "tvl_usd": 1099012.4437301315,
+    "tvl_usd": 1094551.4534780174,
     "token_symbol": "PROM",
     "gecko_id": "prometeus"
   },
   {
     "name": "SatoshiVM",
-    "tvl_usd": 259363.09333601245,
+    "tvl_usd": 264735.39979279425,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Venom",
-    "tvl_usd": 38328409.7246534,
+    "tvl_usd": 37865123.9828954,
     "token_symbol": "VENOM",
     "gecko_id": "venom"
   },
   {
     "name": "Planq",
-    "tvl_usd": 6144.63957269611,
+    "tvl_usd": 6131.6868132615255,
     "token_symbol": "PLQ",
     "gecko_id": "planq"
   },
   {
     "name": "LaChain Network",
-    "tvl_usd": 44642.43819688533,
+    "tvl_usd": 44684.78390873868,
     "token_symbol": "LAC",
     "gecko_id": "la-coin"
   },
   {
     "name": "Endurance",
-    "tvl_usd": 80494.18406283145,
+    "tvl_usd": 76650.26309552239,
     "token_symbol": "ACE",
     "gecko_id": "endurance"
   },
   {
     "name": "Genesys",
-    "tvl_usd": 72551.53039695021,
+    "tvl_usd": 79443.87355439932,
     "token_symbol": "GSYS",
     "gecko_id": "genesys"
   },
@@ -2137,7 +2137,7 @@
   },
   {
     "name": "aelf",
-    "tvl_usd": 5558817.913744181,
+    "tvl_usd": 5529966.147759956,
     "token_symbol": "ELF",
     "gecko_id": "aelf"
   },
@@ -2155,7 +2155,7 @@
   },
   {
     "name": "Massa",
-    "tvl_usd": 38634.342630450075,
+    "tvl_usd": 42558.812196889376,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -2167,79 +2167,79 @@
   },
   {
     "name": "Aeternity",
-    "tvl_usd": 168.29712347381445,
+    "tvl_usd": 171.4532718646628,
     "token_symbol": "AE",
     "gecko_id": "aeternity"
   },
   {
     "name": "Saakuru",
-    "tvl_usd": 70033.19912686934,
+    "tvl_usd": 70109.68552949614,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Neo X Mainnet",
-    "tvl_usd": 15397.73272048774,
+    "tvl_usd": 15643.613530380007,
     "token_symbol": "-",
     "gecko_id": null
   },
   {
     "name": "IDEX",
-    "tvl_usd": 792073.2307148423,
+    "tvl_usd": 792537.650688568,
     "token_symbol": "IDEX",
     "gecko_id": "aurora-dao"
   },
   {
     "name": "Electroneum",
-    "tvl_usd": 220491.7104185127,
+    "tvl_usd": 214721.4153920479,
     "token_symbol": "ETN",
     "gecko_id": "electroneum"
   },
   {
     "name": "HeLa",
-    "tvl_usd": 702486.6761776156,
+    "tvl_usd": 702508.6367032971,
     "token_symbol": "HELA",
     "gecko_id": "hela"
   },
   {
     "name": "Matchain",
-    "tvl_usd": 77448.11402464828,
+    "tvl_usd": 79511.83796152895,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Shape",
-    "tvl_usd": 91860.02844198619,
+    "tvl_usd": 92833.20070996365,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Fuel",
-    "tvl_usd": 6483288.679558342,
+    "tvl_usd": 6443273.9744225135,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Asset Chain",
-    "tvl_usd": 231826.55912791914,
+    "tvl_usd": 231379.65747506334,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Shido",
-    "tvl_usd": 517608.6551075729,
+    "tvl_usd": 523533.69321575976,
     "token_symbol": "SHIDO",
     "gecko_id": "shido-2"
   },
   {
     "name": "Mezo",
-    "tvl_usd": 3145850.085574019,
+    "tvl_usd": 3125281.0783491596,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "VinuChain",
-    "tvl_usd": 13253.865773754393,
+    "tvl_usd": 13219.097384911252,
     "token_symbol": "VC",
     "gecko_id": "vinuchain"
   },
@@ -2251,79 +2251,79 @@
   },
   {
     "name": "Vana",
-    "tvl_usd": 1738920.7141828442,
+    "tvl_usd": 1748276.4333419919,
     "token_symbol": "VANA",
     "gecko_id": "vana"
   },
   {
     "name": "Agoric",
-    "tvl_usd": 119474.17751552991,
+    "tvl_usd": 120032.50204808592,
     "token_symbol": "BLD",
     "gecko_id": "agoric"
   },
   {
     "name": "Elys",
-    "tvl_usd": 2586790.922284016,
+    "tvl_usd": 2587455.5489711054,
     "token_symbol": "ELYS",
     "gecko_id": "elys-network"
   },
   {
     "name": "Kopi",
-    "tvl_usd": 0.08291642664137083,
+    "tvl_usd": 0.08297834164661105,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Pryzm",
-    "tvl_usd": 96983.04402746099,
+    "tvl_usd": 86141.69634445253,
     "token_symbol": "PRYZM",
     "gecko_id": "pryzm"
   },
   {
     "name": "CrossFi",
-    "tvl_usd": 83519.47310837591,
+    "tvl_usd": 82008.75810554429,
     "token_symbol": "XFI",
     "gecko_id": "crossfi-2"
   },
   {
     "name": "Waterfall",
-    "tvl_usd": 1.0981288414533061,
+    "tvl_usd": 1.0941081060900202,
     "token_symbol": "WATER",
     "gecko_id": "water-3"
   },
   {
     "name": "Mantra",
-    "tvl_usd": 441926.36048849876,
+    "tvl_usd": 443340.344698904,
     "token_symbol": "OM",
     "gecko_id": "mantra-dao"
   },
   {
     "name": "Verus",
-    "tvl_usd": 29859103.266865138,
+    "tvl_usd": 28468913.915085018,
     "token_symbol": "VRSC",
     "gecko_id": "verus-coin"
   },
   {
     "name": "Zero Network",
-    "tvl_usd": 252039.19742131434,
+    "tvl_usd": 252316.54650846502,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Redstone",
-    "tvl_usd": 36102.47560123087,
+    "tvl_usd": 36477.29342158291,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Parex",
-    "tvl_usd": 81749.81760989921,
+    "tvl_usd": 78821.65105237496,
     "token_symbol": "PRX",
     "gecko_id": "parex"
   },
   {
     "name": "SX Rollup",
-    "tvl_usd": 582301.1922728021,
+    "tvl_usd": 958437.2742579544,
     "token_symbol": "SX",
     "gecko_id": "sx-network-2"
   },
@@ -2335,13 +2335,13 @@
   },
   {
     "name": "Stratis",
-    "tvl_usd": 3900906.136090924,
+    "tvl_usd": 3902692.7702511456,
     "token_symbol": "STRAX",
     "gecko_id": "stratis"
   },
   {
     "name": "Silicon zkEVM",
-    "tvl_usd": 8360.512415874171,
+    "tvl_usd": 8468.357266682167,
     "token_symbol": "-",
     "gecko_id": null
   },
@@ -2353,31 +2353,31 @@
   },
   {
     "name": "Movement",
-    "tvl_usd": 58622652.42577267,
+    "tvl_usd": 58866166.547031015,
     "token_symbol": "MOVE",
     "gecko_id": "movement"
   },
   {
     "name": "MTT Network",
-    "tvl_usd": 37.1886483157157,
+    "tvl_usd": 36.64176248398289,
     "token_symbol": "MTT",
     "gecko_id": null
   },
   {
     "name": "Qubic",
-    "tvl_usd": 109538.43832184043,
+    "tvl_usd": 113487.96259636295,
     "token_symbol": "QUBIC",
     "gecko_id": "qubic-network"
   },
   {
     "name": "AO",
-    "tvl_usd": 46885.222185785664,
+    "tvl_usd": 48072.04086525647,
     "token_symbol": "AO",
     "gecko_id": "ao-computer"
   },
   {
     "name": "Moonchain",
-    "tvl_usd": 193.1113939233244,
+    "tvl_usd": 171.009742030448,
     "token_symbol": "MXC",
     "gecko_id": "mxc"
   },
@@ -2389,7 +2389,7 @@
   },
   {
     "name": "ZIGChain",
-    "tvl_usd": 13069795.343965612,
+    "tvl_usd": 14380194.739729721,
     "token_symbol": "ZIG",
     "gecko_id": "zignaly"
   },
@@ -2401,25 +2401,25 @@
   },
   {
     "name": "Initia",
-    "tvl_usd": 4203419.642189687,
+    "tvl_usd": 4177803.230603675,
     "token_symbol": "INIT",
     "gecko_id": "initia"
   },
   {
     "name": "OpenGPU",
-    "tvl_usd": 97135.91559682933,
+    "tvl_usd": 99453.27938974014,
     "token_symbol": "OGPU",
     "gecko_id": "open-gpu"
   },
   {
     "name": "0G",
-    "tvl_usd": 2475352.4483301416,
+    "tvl_usd": 2428766.2029415388,
     "token_symbol": "0G",
     "gecko_id": "zero-gravity"
   },
   {
     "name": "IOTA",
-    "tvl_usd": 20957234.911291942,
+    "tvl_usd": 21098663.175612193,
     "token_symbol": "IOTA",
     "gecko_id": "iota"
   },
@@ -2431,25 +2431,25 @@
   },
   {
     "name": "Civitia",
-    "tvl_usd": 48173.99384659672,
+    "tvl_usd": 47755.10690418112,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Inertia",
-    "tvl_usd": 457631.23642923567,
+    "tvl_usd": 457742.884708392,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Yominet",
-    "tvl_usd": 1468223.548467356,
+    "tvl_usd": 1490958.5730548487,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "XRPL EVM",
-    "tvl_usd": 47029.05897821587,
+    "tvl_usd": 47439.478621852526,
     "token_symbol": "XRP",
     "gecko_id": null
   },
@@ -2461,127 +2461,127 @@
   },
   {
     "name": "XION",
-    "tvl_usd": 6344.265395939416,
+    "tvl_usd": 5838.844710005509,
     "token_symbol": "XION",
     "gecko_id": "xion-2"
   },
   {
     "name": "soonBase",
-    "tvl_usd": 421.3451623110887,
+    "tvl_usd": 426.830114536558,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Soon Network",
-    "tvl_usd": 24558.20881020955,
+    "tvl_usd": 24827.66182634435,
     "token_symbol": "SOON",
     "gecko_id": "soon-2"
   },
   {
     "name": "svmBNB",
-    "tvl_usd": 23578.454428220994,
+    "tvl_usd": 24175.930412931375,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Provenance",
-    "tvl_usd": 328964000.4509892,
+    "tvl_usd": 340782015.3885527,
     "token_symbol": "HASH",
     "gecko_id": "hash-2"
   },
   {
     "name": "Eventum",
-    "tvl_usd": 1024888.8663695628,
+    "tvl_usd": 1022658.3313958304,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Bitcichain",
-    "tvl_usd": 1382.1266840502967,
+    "tvl_usd": 1399.6584301791854,
     "token_symbol": "BITCI",
     "gecko_id": "bitcicoin"
   },
   {
     "name": "ENI",
-    "tvl_usd": 39487351.365148365,
+    "tvl_usd": 39601521.80865397,
     "token_symbol": "ENI",
     "gecko_id": null
   },
   {
     "name": "Camp",
-    "tvl_usd": 7230.140744616174,
+    "tvl_usd": 7264.923055755064,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Gala",
-    "tvl_usd": 3218969.4327411954,
+    "tvl_usd": 3273518.252685345,
     "token_symbol": "GALA",
     "gecko_id": "gala"
   },
   {
     "name": "Chromia",
-    "tvl_usd": 736984.3965579994,
+    "tvl_usd": 737523.960187021,
     "token_symbol": "CHR",
     "gecko_id": "chromaway"
   },
   {
     "name": "Peaq",
-    "tvl_usd": 1280577.3279674244,
+    "tvl_usd": 1304543.9235141173,
     "token_symbol": "PEAQ",
     "gecko_id": "peaq-2"
   },
   {
     "name": "GateLayer",
-    "tvl_usd": 2315141.698995061,
+    "tvl_usd": 2337364.9174364116,
     "token_symbol": "GT",
     "gecko_id": null
   },
   {
     "name": "Xone Chain",
-    "tvl_usd": 194292.177544573,
+    "tvl_usd": 193035.34408841984,
     "token_symbol": "XOC",
     "gecko_id": "xoc"
   },
   {
     "name": "Kasplex",
-    "tvl_usd": 480667.702920808,
+    "tvl_usd": 481568.38597583584,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Ethereal",
-    "tvl_usd": 36003684.67693443,
+    "tvl_usd": 36023204.93810506,
     "token_symbol": "USDe",
     "gecko_id": "ethena-usde"
   },
   {
     "name": "Bittensor EVM",
-    "tvl_usd": 681854.0017457989,
+    "tvl_usd": 668360.0511942195,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "BESC Hyperchain",
-    "tvl_usd": 508659.5524752365,
+    "tvl_usd": 511274.80046124285,
     "token_symbol": "BESC",
     "gecko_id": null
   },
   {
     "name": "Capx Chain",
-    "tvl_usd": 1857512.1046209647,
+    "tvl_usd": 1864994.054030582,
     "token_symbol": "CAPX",
     "gecko_id": "capx-ai"
   },
   {
     "name": "Noble",
-    "tvl_usd": 27852117.642152004,
+    "tvl_usd": 27849360.24936592,
     "token_symbol": null,
     "gecko_id": null
   },
   {
     "name": "Doma",
-    "tvl_usd": 21967.013114498994,
+    "tvl_usd": 21571.94632753273,
     "token_symbol": null,
     "gecko_id": null
   },
@@ -2590,5 +2590,11 @@
     "tvl_usd": 0,
     "token_symbol": "GNO",
     "gecko_id": "gnosis"
+  },
+  {
+    "name": "Allora",
+    "tvl_usd": 0,
+    "token_symbol": "ALLO",
+    "gecko_id": "allora"
   }
 ]

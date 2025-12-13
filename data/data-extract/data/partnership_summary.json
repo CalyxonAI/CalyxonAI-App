@@ -1,44 +1,36 @@
 {
   "by_project": {
+    "El Salvador": 1,
     "Kalshi": 1,
     "Myriad": 1,
     "and Securitize": 1,
-    "Stable": 1,
-    "Sei": 1,
-    "S&P Global": 1,
-    "BTCC Exchange": 1,
     "Ethereum": 1,
-    "Gunzilla Games": 1,
-    "UPTN": 1
+    "Gunzilla Games has": 1,
+    "UPTN to be": 1
   },
   "by_partner": {
+    "Elon Musk": 1,
     "CNN": 1,
     "Trust Wallet": 1,
-    "Plume": 1,
-    "Chipper Cash": 1,
-    "Xiaomi": 1,
-    "Google Cloud": 1,
-    "TradingView": 1,
+    "Plume to expand real-world-asset": 1,
     "R3CEV on Lizardcoin": 1,
-    "Avalanche": 1,
+    "Avalanche to build the": 1,
     "the Largest Loyalty Program": 1
   },
   "by_sector": {
-    "Prediction Market": 1,
-    "Chain": 4,
     "Unknown": 4,
-    "Cross Chain Bridge": 1
+    "Prediction Market": 1,
+    "Chain": 2
   },
   "by_chain": {
-    "Unknown": 9,
-    "Multi-Chain": 1
+    "Unknown": 7
   },
   "by_month": {
-    "Unknown": 10
+    "Unknown": 7
   },
   "by_segment": {
+    "Unknown": 4,
     "other": 1,
-    "infra": 5,
-    "Unknown": 4
+    "infra": 2
   }
 }

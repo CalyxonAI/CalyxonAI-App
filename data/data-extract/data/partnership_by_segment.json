@@ -1,14 +1,14 @@
 [
   {
-    "protocol_segment": "infra",
-    "partnership_count": 5
+    "segment": "Unknown",
+    "count": 4
   },
   {
-    "protocol_segment": "Unknown",
-    "partnership_count": 4
+    "segment": "infra",
+    "count": 2
   },
   {
-    "protocol_segment": "other",
-    "partnership_count": 1
+    "segment": "other",
+    "count": 1
   }
 ]
