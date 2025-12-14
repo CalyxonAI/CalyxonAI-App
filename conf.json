@@ -34,7 +34,9 @@
     "logs": "/logs",
     "Frontend": {
       "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
-      "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home"
+      "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home",
+      "authPage": "/home/webmain/htdocs/calyxonai.com/auth.html",
+      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth"
     }
   },
   "urls": {

@@ -1,14 +1,11 @@
-const express = require("express");
-const fs = require("fs");
-const path = require("path");
-const conf = require("../../conf.json");
+function renderHomePage() {
+  const fs = require("fs");
+  const path = require("path");
+  const conf = require("../../conf.json");
 
-const app = express();
+  const mainHomePage = conf["paths"]["Frontend"]["homePage"];
+  const homePageComponents = conf["paths"]["Frontend"]["homePageDir"];
 
-const mainHomePage = conf["paths"]["Frontend"]["homePage"]; // "/home/webmain/htdocs/calyxonai.com/index copy.html";
-const homePageComponents = conf["paths"]["Frontend"]["homePageDir"];
-
-function renderPage() {
   let html = fs.readFileSync(mainHomePage, "utf8");
 
   html = html.replace(
@@ -89,11 +86,6 @@ function renderPage() {
   return html;
 }
 
-app.get("/", (req, res) => {
-  const html = renderPage();
-  res.send(html);
-});
-
-app.listen(3000, () => {
-  console.log("Home Page backend renderer running in port 3000");
-});
+module.exports = {
+  renderHomePage,
+};
