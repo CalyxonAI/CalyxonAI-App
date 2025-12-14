@@ -40,6 +40,7 @@ app.get(
       res.json({ success: true, opportunities });
     } catch (err) {
       let returnError = common.logError(err);
+      console.log(err);
       res.status(500).json({ success: false, error: returnError });
     }
   }
