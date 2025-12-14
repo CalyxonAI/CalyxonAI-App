@@ -36,5 +36,10 @@
       "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
       "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home"
     }
+  },
+  "urls": {
+    "homePage": "https://calyxonai.com",
+    "signupPage": "https://calyxonai.com/auth?signup=true",
+    "loginPage": "https://calyxonai.com/auth?signup=false"
   }
 }

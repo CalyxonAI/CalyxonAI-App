@@ -83,11 +83,8 @@ function renderPage() {
     fs.readFileSync(path.join(homePageComponents, "script.js"), "utf8")
   );
 
-  html = html.replace(
-    "[[get_avail_oppor_endpoint]]",
-    conf["apiEndpoints"]["getAvailiableOpportunities"]
-  );
-  html = html.replace("[[signup_endpoint]]", conf["apiEndpoints"]["signup"]);
+  html = html.replace("[[signup_url]]", conf["urls"]["signupPage"]);
+  html = html.replace("[[login_url]]", conf["urls"]["loginPage"]);
 
   return html;
 }
