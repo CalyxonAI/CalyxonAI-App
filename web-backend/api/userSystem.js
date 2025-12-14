@@ -1,4 +1,6 @@
-async function signUpUser(name, email, company, website, categories) {
+async function signUpUser(reqBody) {
+  const { name, email, company, website, categories } = reqBody;
+
   console.log("Received signup data:", {
     name,
     email,

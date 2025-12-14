@@ -19,8 +19,8 @@ app.use(express.json()); // to parse JSON bodies
 app.post(conf["apiEndpoints"]["signup"], async (req, res) => {
   // Sign Up of User
   try {
-    const { name, email, company, website, categories } = req.body;
-    userSystem.signUpUser(name, email, company, website, categories);
+    // const { name, email, company, website, categories } = req.body;
+    userSystem.signUpUser(req.body, pgPool);
     res.json({ success: true, message: "User signed up successfully" });
   } catch (err) {
     let returnError = common.logError(err);
@@ -29,7 +29,6 @@ app.post(conf["apiEndpoints"]["signup"], async (req, res) => {
 });
 
 // Get Availiable Opportunities
-console.log(conf["apiEndpoints"]["getAvailiableOpportunities"]);
 app.get(
   conf["apiEndpoints"]["getAvailiableOpportunities"],
   async (req, res) => {
@@ -40,7 +39,6 @@ app.get(
       res.json({ success: true, opportunities });
     } catch (err) {
       let returnError = common.logError(err);
-      console.log(err);
       res.status(500).json({ success: false, error: returnError });
     }
   }

@@ -51,6 +51,13 @@ function renderPage() {
     )
   );
   html = html.replace(
+    "[[pricing_section]]",
+    fs.readFileSync(
+      path.join(homePageComponents, "Components/pricing.html"),
+      "utf8"
+    )
+  );
+  html = html.replace(
     "[[footer]]",
     fs.readFileSync(
       path.join(homePageComponents, "Components/footer.html"),
