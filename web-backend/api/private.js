@@ -29,6 +29,7 @@ app.post(conf["apiEndpoints"]["signup"], async (req, res) => {
 });
 
 // Get Availiable Opportunities
+console.log(conf["apiEndpoints"]["getAvailiableOpportunities"]);
 app.get(
   conf["apiEndpoints"]["getAvailiableOpportunities"],
   async (req, res) => {
