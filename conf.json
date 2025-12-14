@@ -29,5 +29,12 @@
   "apiEndpoints": {
     "signup": "/api/private/user/signup",
     "getAvailiableOpportunities": "api/private/getAvailiableOpportunities"
+  },
+  "paths": {
+    "logs": "/logs",
+    "Frontend": {
+      "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
+      "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home"
+    }
   }
 }
