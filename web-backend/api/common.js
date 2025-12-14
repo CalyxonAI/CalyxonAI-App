@@ -14,4 +14,5 @@ function createPSQLPool(host, port, user, password, database) {
 
 module.exports = {
   createPSQLPool,
+  logError,
 };
