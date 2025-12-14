@@ -1,11 +1,12 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const conf = require("../../conf.json");
 
 const app = express();
 
-const mainHomePage = "/home/webmain/htdocs/calyxonai.com/index copy.html";
-const homePageComponents = "/home/webmain/htdocs/calyxonai.com/Home";
+const mainHomePage = conf["paths"]["Frontend"]["homePage"]; // "/home/webmain/htdocs/calyxonai.com/index copy.html";
+const homePageComponents = conf["paths"]["Frontend"]["homePageDir"];
 
 function renderPage() {
   let html = fs.readFileSync(mainHomePage, "utf8");
@@ -74,24 +75,12 @@ function renderPage() {
     "[[script]]",
     fs.readFileSync(path.join(homePageComponents, "script.js"), "utf8")
   );
-  //   const pagePath = path.join(FRONTEND_ROOT, "pages", `${pageName}.html`);
-  //   let html = fs.readFileSync(pagePath, "utf8");
 
-  //   // Inject partials
-  //   html = html.replace(
-  //     "{{navbar}}",
-  //     fs.readFileSync(path.join(FRONTEND_ROOT, "partials/navbar.html"), "utf8")
-  //   );
-
-  //   html = html.replace(
-  //     "{{footer}}",
-  //     fs.readFileSync(path.join(FRONTEND_ROOT, "partials/footer.html"), "utf8")
-  //   );
-
-  //   // Meta replacements (SEO)
-  //   for (const key in replacements) {
-  //     html = html.replaceAll(`{{${key}}}`, replacements[key]);
-  //   }
+  html = html.replace(
+    "[[get_avail_oppor_endpoint]]",
+    conf["apiEndpoints"]["getAvailiableOpportunities"]
+  );
+  html = html.replace("[[signup_endpoint]]", conf["apiEndpoints"]["signup"]);
 
   return html;
 }
