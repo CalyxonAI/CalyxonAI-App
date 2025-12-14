@@ -10,5 +10,9 @@
   {
     "segment": "other",
     "count": 1
+  },
+  {
+    "segment": "defi",
+    "count": 1
   }
 ]

@@ -26,7 +26,6 @@ Saves:
 import json
 import logging
 import re
-import os
 from pathlib import Path
 from datetime import datetime, UTC
 from typing import List, Dict, Any, Optional
@@ -35,6 +34,9 @@ import socket
 import feedparser
 import requests
 from bs4 import BeautifulSoup
+
+# Reuse a single session for performance (connection pooling)
+_HTTP = requests.Session()
 
 
 # ------------- Logging -------------
@@ -46,31 +48,12 @@ logging.basicConfig(
 logger = logging.getLogger("web3_rss")
 
 
-# ------------- Paths & Config -------------
+# ------------- Config -------------
 
-# Base directory = folder where this script lives
-BASE_DIR = Path(__file__).resolve().parent
-
-# Config file is alongside this script:
-#   App/data/data-extract/funding_rss_sources.json
-CONFIG_PATH = BASE_DIR / "funding_rss_sources.json"
-
-# Data dir is:
-#   App/data/data-extract/Data
-DATA_DIR = BASE_DIR / "Data"
+CONFIG_PATH = Path("funding_rss_sources.json")
+DATA_DIR = Path("Data")
 EVENTS_OUTPUT_PATH = DATA_DIR / "events.json"
 FUNDING_OUTPUT_PATH = DATA_DIR / "funding.json"  # backward compatibility
-
-# --- HTML scraping controls (performance knob) ---
-# Set HTML_SCRAPE_ENABLED=0 in the environment to completely disable article HTML fetching.
-# Adjust MAX_HTML_FETCHES to cap how many articles we hit per run.
-HTML_SCRAPE_ENABLED = os.environ.get("HTML_SCRAPE_ENABLED", "1") == "1"
-try:
-    MAX_HTML_FETCHES = int(os.environ.get("MAX_HTML_FETCHES", "200"))
-except ValueError:
-    MAX_HTML_FETCHES = 200
-
-_html_fetch_count = 0
 
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 
@@ -82,9 +65,11 @@ def clean_html_like(text: str) -> str:
     """
     if not text:
         return ""
-    text = re.sub(HTML_TAG_RE, "", text)
-    text = text.replace("&amp;", "&").replace("&nbsp;", " ")
-    return " ".join(text.split())
+    text = HTML_TAG_RE.sub(" ", text)
+    text = text.replace("&nbsp;", " ")
+    text = text.replace("&amp;", "&")
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
 
 
 def clean_entity_name(name: str) -> str:
@@ -92,9 +77,7 @@ def clean_entity_name(name: str) -> str:
     Clean up entity names like project/partner/target:
     - Strip HTML
     - Remove leading/trailing punctuation and filler
-    - Remove common news boilerplate like "The post ..."
-    - Cut off headline suffixes after ' - ', ' | ', ':', etc.
-    - Cut off trailing clauses introduced by ' to / for / with / on / in / into / has / will / is'
+    - Cut off headline suffixes after ' - ', ' | ', etc.
     - Limit to a small number of tokens (to avoid long phrases)
     """
     if not name:
@@ -102,51 +85,17 @@ def clean_entity_name(name: str) -> str:
     name = clean_html_like(name)
     name = name.strip(" \t-,:.!?")
 
-    # Remove leading boilerplate phrases
-    lowered = name.lower()
-    for prefix in ["the post ", "breaking: ", "news: "]:
-        if lowered.startswith(prefix):
-            name = name[len(prefix):].lstrip(" \t-,:.!?")
-            lowered = name.lower()
-            break
-
     # Cut at common headline separators
     for sep in [" - ", " — ", " – ", " | ", ": "]:
         if sep in name:
             name = name.split(sep)[0].strip(" \t-,:.!?")
-            lowered = name.lower()
             break
-
-    # Cut at internal connectors that usually start a clause, keeping only the head entity
-    connector_phrases = [
-        " to ",
-        " for ",
-        " with ",
-        " on ",
-        " in ",
-        " into ",
-        " has ",
-        " will ",
-        " is ",
-    ]
-    lowered = name.lower()
-    for conn in connector_phrases:
-        idx = lowered.find(conn)
-        if idx != -1:
-            name = name[:idx].strip(" \t-,:.!?")
-            lowered = name.lower()
-            break
-
-    # If the name ends with connectors like "for", "to", "with", trim that dangling word
-    tokens = name.split()
-    if tokens and tokens[-1].lower() in {"for", "to", "with", "on"}:
-        tokens = tokens[:-1]
 
     # Limit to at most 4 tokens
+    tokens = name.split()
     if len(tokens) > 4:
-        tokens = tokens[:4]
+        name = " ".join(tokens[:4])
 
-    name = " ".join(tokens)
     return name
 
 
@@ -175,22 +124,9 @@ def fetch_article_title_and_excerpt(url: str):
     Returns (article_title_full, article_text_excerpt), either can be None.
     We keep this BEST-EFFORT: failures are logged at debug level and we fall back
     to RSS title/description.
-
-    This function is gated by HTML_SCRAPE_ENABLED and MAX_HTML_FETCHES to avoid
-    hammering news sites or slowing down the pipeline.
     """
-    global _html_fetch_count
-
-    if not HTML_SCRAPE_ENABLED:
-        return None, None
-
-    if _html_fetch_count >= MAX_HTML_FETCHES:
-        return None, None
-
-    _html_fetch_count += 1
-
     try:
-        resp = requests.get(
+        resp = _HTTP.get(
             url,
             timeout=8,
             headers={
@@ -219,22 +155,17 @@ def fetch_article_title_and_excerpt(url: str):
             title_text = og["content"].strip()
 
     # 3) Fallback: <title>
-    if not title_text:
-        if soup.title and soup.title.get_text(strip=True):
-            title_text = soup.title.get_text(strip=True)
+    if not title_text and soup.title and soup.title.get_text(strip=True):
+        title_text = soup.title.get_text(strip=True)
 
-    # --- Excerpt ---
-    MAX_WORDS = 500
-    paragraphs = soup.find_all("p")
-
-    pieces = []
+    # --- Excerpt (first few paragraphs up to 500 words) ---
+    pieces: List[str] = []
     total_words = 0
+    MAX_WORDS = 500
 
-    for p in paragraphs:
+    for p in soup.find_all("p"):
         txt = p.get_text(" ", strip=True)
-        if not txt:
-            continue
-
+        # Skip very short / nav-like bits
         if len(txt) < 40:
             continue
 
@@ -268,52 +199,134 @@ def load_rss_sources(config_path: Path) -> List[Dict[str, str]]:
         return []
     with config_path.open("r", encoding="utf-8") as f:
         sources = json.load(f)
-    if not isinstance(sources, list):
-        logger.error("Config file must be a JSON list of sources.")
-        return []
     logger.info(f"Loaded {len(sources)} RSS sources from {config_path}")
     return sources
 
 
-# ---------------- Date Parsing ----------------
+# ------------- Shared helpers -------------
 
-def parse_announcement_date(pub_date: Optional[str]) -> Optional[str]:
+def slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
+
+
+def parse_announcement_date(pub_date: Optional[Any]) -> Optional[str]:
     """
-    Normalize RSS pubDate into an ISO-8601 date string (YYYY-MM-DD).
+    Parse RSS pubDate / published into YYYY-MM-DD (UTC date).
     """
     if not pub_date:
         return None
-
     try:
-        dt = feedparser._parse_date(pub_date)
-        if dt is None:
+        dt_tuple = feedparser._parse_date(pub_date)  # type: ignore[attr-defined]
+        if not dt_tuple:
             return None
-        dt = datetime(*dt[:6], tzinfo=UTC)
+        dt = datetime(*dt_tuple[:6])
         return dt.date().isoformat()
     except Exception:
         return None
 
 
-# ---------------- Funding detection ----------------
-
-FUNDING_REGEX = re.compile(
-    r"""
-    (?P<project>[\w\-\&\s\.]+?)   # project name (lazy)
-    \s+
-    (raises|raised|lands?|bags?|secures?|closes?) # funding verb
-    \s+
-    (?P<amount>\$?\d[\d,\.]*)     # amount like $10M or 10,000,000
-    \s*
-    (?P<unit>k|K|thousand|m|M|mm|MM|million|b|B|bn|BN|billion)?  # unit
-    """,
-    re.IGNORECASE | re.VERBOSE,
-)
+def make_event_id(event_type: str, project_name: str, url: str, extra: str = "") -> str:
+    """
+    Stable-ish ID based on event type, project, URL, and optional extra (e.g. partner).
+    """
+    base = slugify(project_name) or "unknown-project"
+    extra_slug = slugify(extra) if extra else ""
+    key = f"{event_type}:{project_name}:{url}:{extra}"
+    suffix = abs(hash(key)) % (10**9)
+    if extra_slug:
+        return f"{event_type}-{base}-{extra_slug}-{suffix}"
+    return f"{event_type}-{base}-{suffix}"
 
 
-def parse_funding_amount(amount_str: str, unit: Optional[str]) -> float:
-    if not amount_str:
-        return 0.0
-    amount_str = amount_str.replace("$", "").replace(",", "")
+# ------------- Funding detection helpers -------------
+
+ROUND_KEYWORDS = [
+    "pre-seed",
+    "seed",
+    "series a",
+    "series b",
+    "series c",
+    "series d",
+    "strategic round",
+    "private round",
+    "public sale",
+    "token sale",
+    "funding round",
+    "venture round",
+]
+
+
+def is_probable_startup_round(text: str) -> bool:
+    """
+    Filter out ETF flows, global funding summaries, donations, etc.
+    We only keep items that look like clear funding rounds.
+    """
+    if not text:
+        return False
+
+    t = text.lower()
+
+    positive_keywords = [
+        "seed round",
+        "pre-seed",
+        "pre seed",
+        "series a",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "funding round",
+        "equity round",
+        "raises funding",
+        "raised funding",
+        "venture round",
+        "token sale",
+        "private sale",
+        "strategic round",
+        "bridge round",
+    ]
+
+    weak_positive = ["seed funding", "series funding", "venture funding"]
+
+    negative_keywords = [
+        "etf",
+        "etfs",
+        "exchange-traded fund",
+        "exchange traded fund",
+        "assets under management",
+        "aum",
+        "donation",
+        "charity",
+        "relief fund",
+        "grant program",
+        "grants program",
+        "total funding volume",
+        "global funding volume",
+        "market report",
+        "quarterly funding report",
+    ]
+
+    if any(n in t for n in negative_keywords):
+        return False
+
+    if any(p in t for p in positive_keywords):
+        return True
+
+    if any(w in t for w in weak_positive) and "raises" in t:
+        return True
+
+    return False
+
+
+def normalize_amount(amount_str: str, unit: str) -> float:
+    """
+    Convert strings like:
+      - 10, 10.5
+      - $10m, $10M, $10 million
+      - $1b, $1B, $1 bn, $1 billion
+      - $500k, $500K, $500 thousand
+    into float USD.
+    """
     try:
         base = float(amount_str.replace(",", ""))
     except ValueError:
@@ -330,8 +343,15 @@ def parse_funding_amount(amount_str: str, unit: Optional[str]) -> float:
     if unit in ("billion", "bn", "b"):
         return base * 1_000_000_000
 
-    # No explicit unit -> assume the amount_str is already in full units (e.g. 50000000)
     return base
+
+
+def detect_round_type(text: str) -> Optional[str]:
+    lower = text.lower()
+    for kw in ROUND_KEYWORDS:
+        if kw in lower:
+            return kw.title()
+    return None
 
 
 def parse_funding_event_from_text(
@@ -341,32 +361,140 @@ def parse_funding_event_from_text(
     pub_date: Optional[str],
     source_name: str,
 ) -> Optional[Dict[str, Any]]:
-    text = f"{clean_html_like(title)}. {clean_html_like(description)}"
-    m = FUNDING_REGEX.search(text)
-    if not m:
+    """
+    Detect a funding event from title + description.
+    Returns a single event dict with event_type='funding' or None.
+    """
+    clean_title = clean_html_like(title)
+    clean_desc = clean_html_like(description)
+    text = f"{clean_title}. {clean_desc}"
+
+    if not is_probable_startup_round(text):
         return None
 
-    project_raw = m.group("project") or ""
-    amount_str = m.group("amount") or ""
-    unit_str = m.group("unit")
+    context_pattern = re.compile(
+        r"([A-Z][A-Za-z0-9&()\-\s]{1,80})\s+"
+        r"(has\s+raised|raises|raised|"
+        r"secures|secured|"
+        r"closes|closed|"
+        r"lands|landed|"
+        r"bags|bagged|"
+        r"snags|snagged|"
+        r"scores|scored)"
+        r"\s+\$(\d[\d,.]*)"
+        r"(?:\s*(k|thousand|million|billion|m|bn|b))?",
+        re.IGNORECASE,
+    )
 
-    project_name = clean_entity_name(project_raw)
-    if not is_reasonable_entity(project_name):
+    match = context_pattern.search(text)
+    project_name: Optional[str] = None
+    amount_str: Optional[str] = None
+    unit: Optional[str] = None
+
+    if match:
+        project_name = clean_entity_name(match.group(1))
+        amount_str = match.group(3)
+        unit = match.group(4) or ""
+    else:
+        amount_pattern = re.compile(
+            r"\$(\d[\d,.]*)"
+            r"(?:\s*(k|thousand|million|billion|m|bn|b))?",
+            re.IGNORECASE,
+        )
+        funding_keywords = ["seed", "series", "round", "funding", "investment"]
+
+        sentences = re.split(r"[.!?]\s+", text)
+        fallback_found = False
+
+        for sent in sentences:
+            if "$" not in sent:
+                continue
+            lower_sent = sent.lower()
+            if not any(kw in lower_sent for kw in funding_keywords):
+                continue
+
+            m_amt = amount_pattern.search(sent)
+            if not m_amt:
+                continue
+
+            amount_str = m_amt.group(1)
+            unit = m_amt.group(2) or ""
+
+            if not unit:
+                window = lower_sent[m_amt.end(): m_amt.end() + 40]
+                if "billion" in window:
+                    unit = "billion"
+                elif "million" in window:
+                    unit = "million"
+                elif "thousand" in window:
+                    unit = "thousand"
+
+            title_clean = clean_title
+            trigger_words = [
+                "raises", "raised", "has raised",
+                "secures", "secured",
+                "closes", "closed",
+                "lands", "landed",
+                "bags", "bagged",
+                "snags", "snagged",
+                "scores", "scored",
+                "secures funding", "lands funding",
+            ]
+            lower_title = title_clean.lower()
+            cut_pos: Optional[int] = None
+            for tw in trigger_words:
+                idx = lower_title.find(tw)
+                if idx != -1:
+                    cut_pos = idx
+                    break
+
+            if cut_pos is not None:
+                proj = title_clean[:cut_pos]
+            else:
+                title_words = title_clean.split()
+                if title_words:
+                    proj = title_words[0]
+                else:
+                    words = clean_html_like(sent).strip().split()
+                    proj = " ".join(words[:5])
+
+            project_name = clean_entity_name(proj)
+            if project_name.lower().startswith(("the ", "this ", "that ", "these ", "those ", "a ", "an ")):
+                title_words = title_clean.split()
+                if title_words:
+                    project_name = clean_entity_name(title_words[0])
+
+            fallback_found = True
+            break
+
+        if not fallback_found:
+            return None
+
+    if not project_name or not amount_str:
         return None
 
-    amount_usd = parse_funding_amount(amount_str, unit_str)
-    if amount_usd <= 0:
+    bad_prefixes = ("<", "as ", "we are ", "after securing ", "following ", "according ")
+    if project_name.lower().startswith(bad_prefixes):
+        words = clean_title.split()
+        project_name = clean_entity_name(" ".join(words[:3]))
+        if not project_name:
+            return None
+
+    amount_usd = normalize_amount(amount_str, unit or "")
+    MAX_SINGLE_ROUND_USD = 20_000_000_000
+    if amount_usd <= 0 or amount_usd > MAX_SINGLE_ROUND_USD:
         return None
 
+    round_type = detect_round_type(text)
     announcement_date_iso = parse_announcement_date(pub_date)
 
     event: Dict[str, Any] = {
-        "id": f"funding:{project_name}:{link}",
+        "id": make_event_id("funding", project_name, link),
         "event_type": "funding",
         "project_name": project_name,
-        "project_slug": project_name.lower().replace(" ", "-"),
+        "project_slug": slugify(project_name),
         "website": None,
-        "round_type": None,
+        "round_type": round_type,
         "amount_raised_usd": amount_usd,
         "raised_currency": "USD",
         "raised_amount_original": amount_usd,
@@ -374,6 +502,7 @@ def parse_funding_event_from_text(
         "investors_lead": [],
         "investors_others": [],
         "sector_tags": [],
+        "chain_tags": [],
         "source_name": source_name,
         "source_url": link,
         "created_at": datetime.now(UTC).isoformat(),
@@ -388,7 +517,8 @@ def parse_funding_event_from_text(
 
 # ------------- Partnership detection -------------
 
-ENTITY_PATTERN = r"[A-Z][\w\-\& ]{1,80}"
+ENTITY_TOKEN = r"[A-Z][A-Za-z0-9&()\-]*"
+ENTITY_PATTERN = rf"{ENTITY_TOKEN}(?:\s+(?:{ENTITY_TOKEN}|of|the|and|&))*"
 
 
 def parse_partnership_events_from_text(
@@ -453,12 +583,12 @@ def parse_partnership_events_from_text(
             continue
 
         event: Dict[str, Any] = {
-            "id": f"partnership:{project_name}:{partner_name}:{link}",
+            "id": make_event_id("partnership", project_name, link, extra=partner_name),
             "event_type": "partnership",
             "project_name": project_name,
-            "project_slug": project_name.lower().replace(" ", "-"),
+            "project_slug": slugify(project_name),
             "partner_name": partner_name,
-            "partner_slug": partner_name.lower().replace(" ", "-"),
+            "partner_slug": slugify(partner_name),
             "partnership_verb": verb.lower(),
             "announcement_date": announcement_date_iso,
             "source_name": source_name,
@@ -489,6 +619,7 @@ def parse_expansion_events_from_text(
     - "X expands to Y"
     - "X launches in Y"
     - "X deploys on Y"
+    - "X enters the Y market"
     """
     clean_title = clean_html_like(title)
     clean_desc = clean_html_like(description)
@@ -499,41 +630,54 @@ def parse_expansion_events_from_text(
         return events
 
     patterns = [
-        (r"({entity})\s+expands?\s+to\s+({entity})", "expands to"),
-        (r"({entity})\s+launches?\s+in\s+({entity})", "launches in"),
-        (r"({entity})\s+deploys?\s+on\s+({entity})", "deploys on"),
-        (r"({entity})\s+goes?\s+live\s+on\s+({entity})", "goes live on"),
-    ]
-    compiled = [
-        (re.compile(pat.format(entity=ENTITY_PATTERN), re.IGNORECASE), verb)
-        for pat, verb in patterns
+        re.compile(
+            rf"({ENTITY_PATTERN})\s+"
+            r"(expands?\s+(?:to|into))\s+"
+            rf"({ENTITY_PATTERN})",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            rf"({ENTITY_PATTERN})\s+"
+            r"(launches?\s+(?:in|on))\s+"
+            rf"({ENTITY_PATTERN})",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            rf"({ENTITY_PATTERN})\s+"
+            r"(deploys?\s+on)\s+"
+            rf"({ENTITY_PATTERN})",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            rf"({ENTITY_PATTERN})\s+"
+            r"(enters?\s+the)\s+"
+            rf"({ENTITY_PATTERN})\s+market",
+            re.IGNORECASE,
+        ),
     ]
 
     announcement_date_iso = parse_announcement_date(pub_date)
 
-    for regex, verb in compiled:
-        for m in regex.finditer(text):
+    for pat in patterns:
+        for m in pat.finditer(text):
             left_raw = m.group(1)
-            right_raw = m.group(2)
+            verb = m.group(2)
+            target_raw = m.group(3)
 
-            left = clean_entity_name(left_raw)
-            right = clean_entity_name(right_raw)
-            if not left or not right:
-                continue
-
-            project_name = left
-            expansion_target = right
-
+            project_name = clean_entity_name(left_raw)
+            expansion_target = clean_entity_name(target_raw)
             if not is_reasonable_entity(project_name) or not is_reasonable_entity(expansion_target):
                 continue
 
+            expansion_verb = verb.lower()
+
             event: Dict[str, Any] = {
-                "id": f"expansion:{project_name}:{expansion_target}:{link}",
+                "id": make_event_id("expansion", project_name, link, extra=expansion_target),
                 "event_type": "expansion",
                 "project_name": project_name,
-                "project_slug": project_name.lower().replace(" ", "-"),
+                "project_slug": slugify(project_name),
                 "expansion_target": expansion_target,
-                "expansion_verb": verb,
+                "expansion_verb": expansion_verb,
                 "announcement_date": announcement_date_iso,
                 "source_name": source_name,
                 "source_url": link,
@@ -549,7 +693,7 @@ def parse_expansion_events_from_text(
     return events
 
 
-# ------------- Article-to-events orchestrator -------------
+# ------------- Core multi-event extraction -------------
 
 def extract_events_from_article(
     title: str,
@@ -597,14 +741,23 @@ def collect_events_from_feed(source: Dict[str, str]) -> List[Dict[str, Any]]:
     logger.info(f"Fetching RSS feed: {name} ({url})")
 
     old_timeout = socket.getdefaulttimeout()
-    socket.setdefaulttimeout(20)
+    socket.setdefaulttimeout(10)
 
     try:
         feed = feedparser.parse(url)
+
         if feed.bozo:
-            msg = getattr(feed, "bozo_exception", None)
-            if msg:
-                logger.info(f"Feed parsing issue for {url}: {msg}")
+            ex = feed.bozo_exception
+            msg = str(ex)
+
+            if "is not an XML media type" in msg:
+                logger.warning(
+                    f"{name} at {url} returns HTML instead of RSS "
+                    f"(bozo_exception: {msg}). Skipping this source."
+                )
+                return []
+
+            logger.info(f"Feed parsing issue for {url}: {msg}")
 
         events: List[Dict[str, Any]] = []
 
@@ -615,7 +768,13 @@ def collect_events_from_feed(source: Dict[str, str]) -> List[Dict[str, Any]]:
                 or entry.get("description", "").strip()
             )
             link = entry.get("link", "")
-            pub_date = entry.get("published", "") or entry.get("pubDate", "")
+            pub_date = (
+                entry.get("published", "")
+                or entry.get("pubDate", "")
+                or entry.get("updated", "")
+                or entry.get("published_parsed")
+                or entry.get("updated_parsed")
+            )
 
             if not title or not link:
                 continue
@@ -652,22 +811,18 @@ def collect_events_from_feed(source: Dict[str, str]) -> List[Dict[str, Any]]:
 
 def collect_all_events(sources: List[Dict[str, str]]) -> List[Dict[str, Any]]:
     all_events: List[Dict[str, Any]] = []
-    seen_ids = set()
 
     for src in sources:
-        src_events = collect_events_from_feed(src)
-        for ev in src_events:
-            ev_id = ev.get("id")
-            if not ev_id:
-                all_events.append(ev)
-                continue
-            if ev_id in seen_ids:
-                continue
-            seen_ids.add(ev_id)
-            all_events.append(ev)
+        events = collect_events_from_feed(src)
+        all_events.extend(events)
 
-    logger.info(f"Total unique events collected from all feeds: {len(all_events)}")
-    return all_events
+    unique: Dict[str, Dict[str, Any]] = {}
+    for e in all_events:
+        unique[e["id"]] = e
+
+    deduped = list(unique.values())
+    logger.info(f"Total unique events collected from all feeds: {len(deduped)}")
+    return deduped
 
 
 def save_events(events: List[Dict[str, Any]], path: Path, label: str):

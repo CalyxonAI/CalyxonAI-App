@@ -1,5 +1,30 @@
 [
   {
+    "id": "funding:YO Labs:https://www.coindesk.com/web3/2025/12/13/yo-labs-raises-usd10m-to-scale-cross-chain-crypto-yield-optimization-protocol",
+    "event_type": "funding",
+    "project_name": "YO Labs",
+    "project_slug": "yo-labs",
+    "website": null,
+    "round_type": null,
+    "amount_raised_usd": 10000000.0,
+    "raised_currency": "USD",
+    "raised_amount_original": 10000000.0,
+    "announcement_date": null,
+    "investors_lead": [],
+    "investors_others": [],
+    "sector_tags": [],
+    "source_name": "CoinDesk",
+    "source_url": "https://www.coindesk.com/web3/2025/12/13/yo-labs-raises-usd10m-to-scale-cross-chain-crypto-yield-optimization-protocol",
+    "created_at": "2025-12-14T15:42:20.691004+00:00",
+    "raw": {
+      "title": "YO Labs Raises $10M to Scale Cross-Chain Crypto Yield Optimization Protocol",
+      "description": "",
+      "pubDate": "Sun, 14 Dec 2025 15:00:00 +0000"
+    },
+    "article_title_full": "YO Labs Raises $10M to Scale Cross-Chain Crypto Yield Optimization Protocol",
+    "article_text_excerpt": "YO Labs, the development team behind YO Protocol, has raised $10 million in a Series A round to expand its crypto yield optimization platform. Venture capital firm Foundation Capital led the round, joined by Coinbase Ventures, Scribble Ventures, and Launchpad Capital. The San Francisco-based company plans to use the funding to bring its yield optimization protocol to more blockchains and improve its infrastructure. YO Protocol is designed to help users earn yield on crypto assets by automatically rebalancing capital across multiple decentralized finance (DeFi) protocols while factoring in risk. It currently offers users access to USD, EUR, BTC, and gold-based yield products. Unlike most DeFi yield aggregators that operate within a single blockchain, YO’s system works across chains. Its vaults — yoETH, yoUSD, yoBTC, yoEUR, and yoGOLD — dynamically allocate capital to wherever the risk-adjusted yield is most favorable, according to a press release shared with CoinDesk. This is powered by Exponential.fi, a platform built by the same team to assign transparent risk scores to DeFi protocols. The protocol’s core innovation lies in its calculation of \"Risk Adjusted Yield,\" a metric derived from the team's background in building risk ratings for DeFi pools, the protocol’s co-founder and CIO, Mehdi Lebbar, told CoinDesk in an interview. Rather than chasing the highest advertised percentages, the system calculates a probability of default based on thousands of risk vectors, which range from a protocol’s age to its code audit history. To mitigate the security vulnerabilities often associated with moving assets between blockchains, YO Labs employs a unique architecture that minimizes reliance on bridges, Lebbar said. Instead of constantly moving funds across chains, the protocol establishes what the team describes as \"embassies\" —independent vaults holding native assets on each blockchain. \"If you bridge a pool, you have exposure to the risk of the bridge... We needed to create these 'embassies' across multiple planets, these vaults across multiple chains that hold native assets,\" Lebbar said. \"If you have USDC on Arbitrum, that is the same USDC as on Ethereum, and you no longer have the bridge in the middle... that's much safer.\" Beyond architecture, the system employs a 'DeFi Graph' to manage active risks during market volatility or protocol failures—what Lebbar calls 'Armageddon scenarios.’ This system monitors dependencies up to five levels deep, allowing the protocol to trigger automated withdrawals if a pool is indirectly exposed to a failing asset, Lebbar said. The funding round brings YO Labs’ total raised to $24 million, including a previous seed round led by Paradigm. With the new capital, the company is positioning YO as core infrastructure for fintechs, wallets, and developers looking to embed sustainable yield into their products. Backed, Chainlink Unveil xBridge to Move Tokenized Stocks Between Solana and Ethereum The bridge uses Chainlink's CCIP to ensure consistent behavior across chains, mirroring the behavior of underlying assets. Disclosure & Polices : CoinDesk is an award-winning media outlet that covers the cryptocurrency industry. Its journalists abide by a strict set of editorial policies . CoinDesk has adopted a set"
+  },
+  {
     "id": "funding:has:https://cryptonews.com/news/next-meme-coin-to-turn-100-into-10000-12-december/",
     "event_type": "funding",
     "project_name": "has",
@@ -15,7 +40,7 @@
     "sector_tags": [],
     "source_name": "CryptoNews",
     "source_url": "https://cryptonews.com/news/next-meme-coin-to-turn-100-into-10000-12-december/",
-    "created_at": "2025-12-13T16:36:03.974739+00:00",
+    "created_at": "2025-12-14T15:46:19.562501+00:00",
     "raw": {
       "title": "Next Meme Coin to Turn $100 into $10,000 – 12 December",
       "description": "<p>Crypto markets have gained about 2% in 24 hours, after this week’s Federal Reserve rate cut, with Bitcoin up 2%, Ethereum 1.5%, XRP 1.7% and Solana 5.5%. PEPENODE, an ERC-20 meme token, has raised $2.3M in presale, with virtual mining nodes and 557% APY staking next. Price is $0.001192; supply 210B.</p>\n<p>The post <a href=\"https://cryptonews.com/news/next-meme-coin-to-turn-100-into-10000-12-december/\">Next Meme Coin to Turn $100 into $10,000 – 12 December</a> appeared first on <a href=\"https://cryptonews.com\">Cryptonews</a>.</p>",
@@ -40,7 +65,7 @@
     "sector_tags": [],
     "source_name": "CryptoPotato",
     "source_url": "https://cryptopotato.com/testmachine-secures-over-6-5m-in-venture-funding-to-expand-ai-driven-blockchain-security-solutions/",
-    "created_at": "2025-12-13T16:36:12.833861+00:00",
+    "created_at": "2025-12-14T15:46:46.763264+00:00",
     "raw": {
       "title": "TestMachine Secures Over $6.5M In Venture Funding To Expand AI-driven Blockchain Security Solutions",
       "description": "[PRESS RELEASE &#8211; New York, United States, December 11th, 2025] TestMachine, the AI-driven blockchain security company safeguarding billions in digital assets, today announced it has raised $6.5 million in venture funding to accelerate the global rollout of its flagship platform, Predator. The round was led by Blockchange Ventures, Decasonic, Delphi Ventures, and New Form Capital. [&#8230;]",
@@ -48,30 +73,5 @@
     },
     "article_title_full": "TestMachine Secures Over $6.5M In Venture Funding To Expand AI-driven Blockchain Security Solutions",
     "article_text_excerpt": "[PRESS RELEASE &#8211; New York, United States, December 11th, 2025] TestMachine, the AI-driven blockchain security company safeguarding billions in digital assets, today announced it has raised $6.5 million in venture funding to accelerate the global rollout of its flagship platform, Predator. The round was led by Blockchange Ventures, Decasonic, Delphi Ventures, and New Form Capital. [&#8230;]"
-  },
-  {
-    "id": "funding:Zed:https://news.crunchbase.com/fintech/zed-raise-asia-pacific-credit-products-abraham/",
-    "event_type": "funding",
-    "project_name": "Zed",
-    "project_slug": "zed",
-    "website": null,
-    "round_type": null,
-    "amount_raised_usd": 16500000.0,
-    "raised_currency": "USD",
-    "raised_amount_original": 16500000.0,
-    "announcement_date": null,
-    "investors_lead": [],
-    "investors_others": [],
-    "sector_tags": [],
-    "source_name": "Crunchbase News",
-    "source_url": "https://news.crunchbase.com/fintech/zed-raise-asia-pacific-credit-products-abraham/",
-    "created_at": "2025-12-13T16:36:30.838419+00:00",
-    "raw": {
-      "title": "Exclusive: Founded By Husband And Wife Team, Zed Raises $16.5M To Give Young Professionals In Asia Access to Credit",
-      "description": "Zed, a Philippines-based startup building credit products for young professionals across the Asia-Pacific region, has raised $16.5 million in a Series A funding round, it tells Crunchbase News exclusively.",
-      "pubDate": "Tue, 09 Dec 2025 14:00:22 +0000"
-    },
-    "article_title_full": "Exclusive: Founded By Husband And Wife Team, Zed Raises $16.5M To Give Young Professionals In Asia Access to Credit",
-    "article_text_excerpt": "Zed, a Philippines-based startup building credit products for young professionals across the Asia-Pacific region, has raised $16.5 million in a Series A funding round, it tells Crunchbase News exclusively."
   }
 ]

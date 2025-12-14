@@ -25,134 +25,15 @@
    - Data/funding_by_segment.csv
 """
 
+import json
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from collections import defaultdict
+
 from rapidfuzz import fuzz, process
 import pandas as pd
-import re, json, hashlib
-from pathlib import Path
-from datetime import datetime, timezone
-
-def _utc_now_iso():
-    return datetime.now(timezone.utc).isoformat()
-
-def _norm_text(s):
-    if not s:
-        return ""
-    return " ".join(str(s).replace("\n", " ").replace("\r", " ").split()).strip()
-
-def _safe_get(d, *keys):
-    cur = d
-    for k in keys:
-        if not isinstance(cur, dict) or k not in cur:
-            return None
-        cur = cur[k]
-    return cur
-
-def _article_id_from_url(url: str) -> str:
-    url = _norm_text(url).lower()
-    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
-
-def _load_json(p: Path):
-    with p.open("r", encoding="utf-8") as f:
-        return json.load(f)
-
-def _score_text(title, body, rule, defaults):
-    title_w = float(defaults.get("title_weight", 2.0))
-    body_w  = float(defaults.get("body_weight", 1.0))
-
-    t = (title or "").lower()
-    b = (body or "").lower()
-
-    score = 0.0
-    signals = []
-
-    for kw in rule.get("keywords", []):
-        kw = kw.lower()
-        if kw and kw in t:
-            score += 1.0 * title_w
-            signals.append(f"title_kw:{kw}")
-        if kw and kw in b:
-            score += 1.0 * body_w
-            signals.append(f"body_kw:{kw}")
-
-    for rx in rule.get("regex", []):
-        try:
-            if re.search(rx, t, flags=re.IGNORECASE):
-                score += 1.0 * title_w
-                signals.append(f"title_rx:{rx}")
-            if re.search(rx, b, flags=re.IGNORECASE):
-                score += 1.0 * body_w
-                signals.append(f"body_rx:{rx}")
-        except re.error:
-            continue
-
-    # Optional exchange name boost
-    for ex in rule.get("exchange_names", []) or []:
-        ex = ex.lower()
-        if ex and (ex in t or ex in b):
-            score += 1.0 * body_w
-            signals.append(f"exchange:{ex}")
-            break
-
-    return score, signals
-
-def _categorize_event(ev, rules_obj):
-    defaults = rules_obj.get("defaults", {}) or {}
-    threshold = float(defaults.get("threshold", 2.0))
-    max_labels = int(defaults.get("max_labels", 2))
-    tie_priority = [int(x) for x in (rules_obj.get("tie_break_priority", []) or [])]
-    pr_index = {cid: i for i, cid in enumerate(tie_priority)}
-
-    # build best-effort text from your collector fields
-    title = _norm_text(ev.get("article_title_full") or _safe_get(ev, "raw", "title") or "")
-    body_parts = [
-        _norm_text(ev.get("article_text_excerpt") or ""),
-        _norm_text(_safe_get(ev, "raw", "description") or "")
-    ]
-    body = " | ".join([p for p in body_parts if p])
-
-    scores = {}
-    signals = {}
-
-    # base scoring per category
-    cats = rules_obj.get("categories", {}) or {}
-    for cid_str, rule in cats.items():
-        cid = int(cid_str)
-        s, sig = _score_text(title, body, rule, defaults)
-        if s > 0:
-            scores[cid] = scores.get(cid, 0.0) + s
-            signals.setdefault(cid, []).extend(sig)
-
-    # event_type boosts (your pipeline already uses event_type: funding/partnership/expansion)
-    et = ev.get("event_type")
-    boosts = (rules_obj.get("event_type_boosts", {}) or {}).get(et, []) or []
-    for b in boosts:
-        try:
-            cid = int(b["category_id"])
-            sc = float(b.get("score", 0.0))
-            scores[cid] = scores.get(cid, 0.0) + sc
-            signals.setdefault(cid, []).append(f"event_type:{et}")
-        except Exception:
-            pass
-
-    # choose top-N above threshold, deterministic tie-break
-    candidates = [(cid, s) for cid, s in scores.items() if s >= threshold]
-
-    def sort_key(item):
-        cid, s = item
-        return (-s, pr_index.get(cid, 10_000), cid)
-
-    candidates.sort(key=sort_key)
-    chosen = [cid for cid, _ in candidates[:max_labels]]
-
-    chosen_scores = {str(cid): round(scores.get(cid, 0.0), 3) for cid in chosen}
-    chosen_signals = {str(cid): signals.get(cid, []) for cid in chosen}
-
-    return chosen, chosen_scores, chosen_signals
-
 
 # ---------------- Logging -----
 
@@ -181,6 +62,11 @@ SECTOR_XLSX_PATH = DATA_DIR / "funding_by_sector.xlsx"
 SEGMENT_JSON_PATH = DATA_DIR / "funding_by_segment.json"
 SEGMENT_CSV_PATH = DATA_DIR / "funding_by_segment.csv"
 
+# ---- Categorization config (multi-label) ----
+CATEGORY_RULES_PATH = BASE_DIR / "category_rules.json"
+CATEGORY_MASTER_PATH = BASE_DIR / "category_master.json"
+
+
 
 # ---------------- Utility ----------------
 
@@ -189,6 +75,41 @@ def load_json(path: Path) -> Any:
         raise FileNotFoundError(f"File not found: {path}")
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_category_config() -> tuple[dict, dict]:
+    """Load category rules + master mapping (optional).
+
+    - category_rules.json controls scoring, thresholds, and multi-label selection.
+    - category_master.json maps category_id -> human-readable category_name.
+
+    Returns:
+      (rules_obj, id_to_name)
+    """
+    rules_obj: dict = {}
+    id_to_name: dict = {}
+
+    if CATEGORY_RULES_PATH.exists():
+        try:
+            rules_obj = _load_json(CATEGORY_RULES_PATH)
+        except Exception as e:
+            logger.warning(f"Could not read {CATEGORY_RULES_PATH}: {e}")
+
+    if CATEGORY_MASTER_PATH.exists():
+        try:
+            master = _load_json(CATEGORY_MASTER_PATH) or {}
+            for row in (master.get("categories") or []):
+                try:
+                    cid = int(row.get("category_id"))
+                    nm = str(row.get("category_name") or "").strip()
+                    if cid and nm:
+                        id_to_name[cid] = nm
+                except Exception:
+                    continue
+        except Exception as e:
+            logger.warning(f"Could not read {CATEGORY_MASTER_PATH}: {e}")
+
+    return rules_obj, id_to_name
 
 
 def is_obvious_non_web3_noise(ev: Dict[str, Any]) -> bool:
@@ -332,6 +253,8 @@ def enrich_events_generic(
     events: List[Dict[str, Any]],
     protocols: List[Dict[str, Any]],
     fuzzy_threshold: int = 80,
+    rules_obj: Optional[dict] = None,
+    category_id_to_name: Optional[dict] = None,
 ) -> List[Dict[str, Any]]:
     """Enrich ANY event list (funding / partnership / expansion)."""
     (
@@ -383,6 +306,31 @@ def enrich_events_generic(
             ev_enriched["primary_chain"] = ev_enriched.get("primary_chain")
             ev_enriched["protocol_tvl_usd"] = None
             ev_enriched["protocol_segment"] = None
+
+
+        # ---- Multi-label categorization (optional) ----
+        rules = rules_obj or {}
+        id_to_name = category_id_to_name or {}
+        chosen_ids: List[int] = []
+        chosen_scores: Dict[str, float] = {}
+        chosen_signals: Dict[str, List[str]] = {}
+
+        if rules:
+            try:
+                chosen_ids, chosen_scores, chosen_signals = _categorize_event(ev_enriched, rules)
+            except Exception:
+                chosen_ids, chosen_scores, chosen_signals = [], {}, {}
+
+        category_names = [id_to_name.get(cid, str(cid)) for cid in chosen_ids]
+
+        ev_enriched["category_ids"] = chosen_ids
+        ev_enriched["category_names"] = category_names
+        ev_enriched["category_scores"] = chosen_scores
+        ev_enriched["category_signals"] = chosen_signals
+        ev_enriched["primary_category_id"] = chosen_ids[0] if chosen_ids else None
+        ev_enriched["primary_category_name"] = category_names[0] if category_names else None
+        if rules.get("version"):
+            ev_enriched["category_rules_version"] = rules.get("version")
 
         enriched.append(ev_enriched)
 
@@ -509,6 +457,13 @@ def main():
         raise ValueError("protocols.json is expected to be a JSON array (list).")
     logger.info(f"Protocols loaded: {len(protocols)}")
 
+    # Load categorization rules (optional)
+    rules_obj, category_id_to_name = load_category_config()
+    if rules_obj:
+        logger.info(f"Loaded category rules version: {rules_obj.get('version')}")
+    if category_id_to_name:
+        logger.info(f"Loaded category master: {len(category_id_to_name)} categories")
+
     # ---- 1) Enrich FUNDING events ----
     logger.info(f"Loading funding events from {FUNDING_PATH}")
     funding_events = load_json(FUNDING_PATH)
@@ -520,6 +475,8 @@ def main():
         funding_events,
         protocols,
         fuzzy_threshold=80,
+        rules_obj=rules_obj,
+        category_id_to_name=category_id_to_name,
     )
 
     FUNDING_ENRICHED_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -568,6 +525,8 @@ def main():
             events,
             protocols,
             fuzzy_threshold=80,
+            rules_obj=rules_obj,
+            category_id_to_name=category_id_to_name,
         )
 
         EVENTS_ENRICHED_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -580,4 +539,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

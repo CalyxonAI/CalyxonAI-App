@@ -1,36 +1,41 @@
 {
   "by_project": {
-    "El Salvador": 1,
+    "Regulations must evolve": 1,
     "Kalshi": 1,
     "Myriad": 1,
     "and Securitize": 1,
+    "Backed": 1,
     "Ethereum": 1,
     "Gunzilla Games has": 1,
-    "UPTN to be": 1
+    "UPTN": 1
   },
   "by_partner": {
-    "Elon Musk": 1,
+    "DeFi": 1,
     "CNN": 1,
     "Trust Wallet": 1,
-    "Plume to expand real-world-asset": 1,
-    "R3CEV on Lizardcoin": 1,
-    "Avalanche to build the": 1,
+    "Plume": 1,
+    "Chainlink": 1,
+    "R3CEV": 1,
+    "Avalanche": 1,
     "the Largest Loyalty Program": 1
   },
   "by_sector": {
     "Unknown": 4,
     "Prediction Market": 1,
-    "Chain": 2
+    "Chain": 2,
+    "NFT Lending": 1
   },
   "by_chain": {
-    "Unknown": 7
+    "Unknown": 7,
+    "Ethereum": 1
   },
   "by_month": {
-    "Unknown": 7
+    "Unknown": 8
   },
   "by_segment": {
     "Unknown": 4,
     "other": 1,
-    "infra": 2
+    "infra": 2,
+    "defi": 1
   }
 }
