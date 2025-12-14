@@ -28,7 +28,7 @@
   },
   "apiEndpoints": {
     "signup": "/api/private/user/signup",
-    "getAvailiableOpportunities": "api/private/getAvailiableOpportunities"
+    "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
   },
   "paths": {
     "logs": "/logs",
