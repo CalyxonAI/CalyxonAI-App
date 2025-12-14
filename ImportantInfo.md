@@ -49,10 +49,11 @@ Change active system user to {user}
 
 ---
 
-### Services
+## Services
 
     - xrdp
     - postgresql
+    - nginx
 
 ### Git
 
@@ -120,3 +121,19 @@ psql
 exit # To exit user
 
 ```
+
+---
+
+## Used Ports
+
+### Main System Ports
+
+443 - HTTPS
+80 - HTTP
+5432 - Postgres
+
+### Backend (for Website)
+
+3000 - Backend Home Page Renderer
+
+## API Endpoints

@@ -1,0 +1,33 @@
+{
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "users": {
+      "production": {
+        "username": "appuser",
+        "password": ".env/appuserpass"
+      },
+      "stage": {
+        "username": "appuser",
+        "password": ".env/appuserpass"
+      },
+      "development": {
+        "username": "devmain",
+        "password": ".env/devmainpass"
+      }
+    },
+    "dbNames": {
+      "production": "productionmain",
+      "stage": "stagedb",
+      "development": "testdb"
+    }
+  },
+  "ports": {
+    "serveHomePage": 3000,
+    "apiPrivate": 4000
+  },
+  "apiEndpoints": {
+    "signup": "/api/private/user/signup",
+    "getAvailiableOpportunities": "api/private/getAvailiableOpportunities"
+  }
+}
