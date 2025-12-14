@@ -6,7 +6,7 @@ const conf = require("../../conf.json");
 // Import Functionalities
 common = require("./common");
 userSystem = require("./userSystem");
-getAvailOppors = require("./get_availiable_opportunity_sectors");
+getAvailOppors = require("./getAvailiableOpportunities");
 
 const app = express();
 const pgPool = common.createPSQLPool();
