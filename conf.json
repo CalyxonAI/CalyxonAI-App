@@ -23,7 +23,7 @@
     }
   },
   "ports": {
-    "serveHomePage": 3000,
+    "servePages": 3000,
     "apiPrivate": 4000
   },
   "apiEndpoints": {

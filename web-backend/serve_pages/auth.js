@@ -18,6 +18,10 @@ function renderAuthPage(signup = true) {
   );
 
   html = html.replace("[[currentMode]]", signup == "true" ? "signup" : "login");
+  html = html.replace(
+    "[[getAvailOpporEndpoint]]",
+    conf["apiEndpoints"]["getAvailiableOpportunities"]
+  );
 
   return html;
 }
