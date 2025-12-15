@@ -17,7 +17,7 @@ function renderAuthPage(signup = true) {
     fs.readFileSync(path.join(authPageComponents, "script.js"), "utf8")
   );
 
-  html = html.replace("[[currentMode]]", signup ? "signup" : "login");
+  html = html.replace("[[currentMode]]", signup == "true" ? "signup" : "login");
 
   return html;
 }
