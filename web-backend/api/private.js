@@ -12,26 +12,37 @@ const app = common.createApp();
 const pgPool = common.createPSQLPool();
 
 // User System
-app.post(conf["apiEndpoints"]["sendAuthOTPtoUser"], async (req, res) => {
-  const response = await userSystem.sendAuthOTPtoUser(req.body, pgPool);
+app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
+  const response = await userSystem.sendAuthOTPtoUser(
+    req.body,
+    pgPool,
+    req.requestId
+  );
   res.status(response.status).json(response.body);
 });
 
-app.post(conf["apiEndpoints"]["verifyAuthOTPbyUser"], async (req, res) => {
-  const response = await userSystem.sendAuthOTPtoUser(req.body, pgPool);
+app.post(conf.apiEndpoints.user.verifyAuthOTPbyUser, async (req, res) => {
+  const response = await userSystem.sendAuthOTPtoUser(
+    req.body,
+    pgPool,
+    req.requestId
+  );
   res.status(response.status).json(response.body);
 });
 
 // Get Availiable Opportunities
 app.get(
-  conf["apiEndpoints"]["getAvailiableOpportunities"],
+  conf.apiEndpoints.other.getAvailiableOpportunities,
   async (req, res) => {
-    const response = await getAvailOppors.getAvailiableOpportunities(pgPool);
+    const response = await getAvailOppors.getAvailiableOpportunities(
+      pgPool,
+      req.requestId
+    );
     res.status(response.status).json(response.body);
   }
 );
 
-const PORT = 4000;
+const PORT = conf.ports.servePages || 4000;
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
 });

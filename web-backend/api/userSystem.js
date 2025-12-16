@@ -1,4 +1,4 @@
-async function sendOTPtoUser(reqBody) {
+async function sendOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
   const { email } = reqBody;
 
   try {
@@ -15,20 +15,33 @@ async function sendOTPtoUser(reqBody) {
         }),
       }
     );
-
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Auth0 OTP error:", data);
-
-      return res.status(429).json({
-        error: "Unable to send OTP right now. Try again later.",
-      });
+      let returnError = common.logError(data);
+      return {
+        status: 500,
+        body: {
+          success: false,
+          body: { errorCode: returnError.code, error: returnError.body },
+        },
+      };
     }
 
-    // Always respond success (even if email doesn't exist)
-    res.json({ ok: true });
-  } catch (err) {}
+    return {
+      status: 200,
+      body: { success: true, body: {} },
+    };
+  } catch (err) {
+    let returnError = common.logError(err);
+    return {
+      status: 500,
+      body: {
+        success: false,
+        body: { errorCode: returnError.code, error: returnError.body },
+      },
+    };
+  }
 }
 
 async function signUpUser(reqBody) {
