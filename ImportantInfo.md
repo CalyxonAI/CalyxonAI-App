@@ -20,6 +20,9 @@
 
 - **_ChatGPT_**: `admin@calyxonai.com` / `N3#FqMhaW1c4v`
 
+- **_Bolt.new_**: `cameron@neoviaglobal.com`/`puTEdKJ2vyv%D`
+- **_Auth0_**: ` admin@calyxonai.com` /`&e21u5V5QJd!^`
+
 - **_Emails_**:
 
   - `support@calyxonai.com` / `XEy%9pGhL7YQ7`

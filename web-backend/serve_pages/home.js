@@ -69,6 +69,13 @@ function renderHomePage() {
     )
   );
   html = html.replace(
+    "[[login-modal]]",
+    fs.readFileSync(
+      path.join(homePageComponents, "Components/login-modal.html"),
+      "utf8"
+    )
+  );
+  html = html.replace(
     "[[t&c-modal]]",
     fs.readFileSync(
       path.join(homePageComponents, "Components/t&c-modal.html"),

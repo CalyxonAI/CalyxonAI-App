@@ -27,7 +27,7 @@
     "apiPrivate": 4000
   },
   "apiEndpoints": {
-    "signup": "/api/private/user/signup",
+    "sendAuthOTPtoUser": "/api/private/user/signup",
     "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
   },
   "paths": {
