@@ -1,5 +1,6 @@
 const express = require("express");
-const app = express();
+const common = require("../common/common.js");
+const app = common.createApp();
 
 // Import page renders
 const { renderHomePage } = require("./home");

@@ -1,10 +1,5 @@
 const { Pool } = require("pg");
 
-function logError(err) {
-  console.error("DB error:", err);
-  return "DB Error";
-}
-
 function createPSQLPool(host, port, user, password, database) {
   const pool = new Pool({
     connectionString:
@@ -15,5 +10,4 @@ function createPSQLPool(host, port, user, password, database) {
 
 module.exports = {
   createPSQLPool,
-  logError,
 };

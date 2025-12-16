@@ -27,7 +27,10 @@
     "apiPrivate": 4000
   },
   "apiEndpoints": {
-    "sendAuthOTPtoUser": "/api/private/user/signup",
+    "sendAuthOTPtoUser": "/api/private/user/sendOTP",
+    "verifyAuthOTPbyUser": "/api/private/user/verifyOTP",
+    "signupUser": "/api/private/user/signup",
+    "loginUser": "/api/private/user/login",
     "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
   },
   "paths": {
@@ -43,5 +46,11 @@
     "homePage": "https://calyxonai.com",
     "signupPage": "https://calyxonai.com/auth?signup=true",
     "loginPage": "https://calyxonai.com/auth?signup=false"
+  },
+  "errorIDs": {
+    "NULL": "ERR_NULL",
+    "AUTH": {
+      "NULL": "ERR_AUTH_000"
+    }
   }
 }

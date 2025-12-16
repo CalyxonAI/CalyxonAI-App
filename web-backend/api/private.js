@@ -4,43 +4,30 @@ const cors = require("cors");
 const conf = require("../../conf.json");
 
 // Import Functionalities
-common = require("./common");
+common = require("../common/common.js");
 userSystem = require("./userSystem");
 getAvailOppors = require("./getAvailiableOpportunities");
 
-const app = express();
+const app = common.createApp();
 const pgPool = common.createPSQLPool();
 
-// middleware
-app.use(cors()); // Cross-Origin Resource Sharing
-app.use(express.json()); // to parse JSON bodies
-
 // User System
-app.post(conf["apiEndpoints"]["signup"], async (req, res) => {
-  // Sign Up of User
-  try {
-    // const { name, email, company, website, categories } = req.body;
-    userSystem.signUpUser(req.body, pgPool);
-    res.json({ success: true, message: "User signed up successfully" });
-  } catch (err) {
-    let returnError = common.logError(err);
-    res.status(500).json({ success: false, error: returnError });
-  }
+app.post(conf["apiEndpoints"]["sendAuthOTPtoUser"], async (req, res) => {
+  const response = await userSystem.sendAuthOTPtoUser(req.body, pgPool);
+  res.status(response.status).json(response.body);
+});
+
+app.post(conf["apiEndpoints"]["verifyAuthOTPbyUser"], async (req, res) => {
+  const response = await userSystem.sendAuthOTPtoUser(req.body, pgPool);
+  res.status(response.status).json(response.body);
 });
 
 // Get Availiable Opportunities
 app.get(
   conf["apiEndpoints"]["getAvailiableOpportunities"],
   async (req, res) => {
-    try {
-      const opportunities = await getAvailOppors.getAvailiableOpportunities(
-        pgPool
-      );
-      res.json({ success: true, opportunities });
-    } catch (err) {
-      let returnError = common.logError(err);
-      res.status(500).json({ success: false, error: returnError });
-    }
+    const response = await getAvailOppors.getAvailiableOpportunities(pgPool);
+    res.status(response.status).json(response.body);
   }
 );
 

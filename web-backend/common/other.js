@@ -1,0 +1,36 @@
+const express = require("express");
+const crypto = require("crypto");
+const cors = require("cors");
+
+function generateRequestId() {
+  const ts =
+    new Date()
+      .toISOString() // 2025-12-16T10:45:33.123Z
+      .replace(/[-:.]/g, "") // 20251216T104533123Z
+      .slice(0, 15) + "Z"; // 20251216T104533Z
+
+  const rand = crypto.randomBytes(3).toString("hex"); // 6 chars
+
+  return `req_${ts}_${rand}`;
+}
+
+function requestIdMiddleware(req, res, next) {
+  const incomingId = req.headers["x-request-id"];
+  req.requestId = incomingId || generateRequestId();
+  res.setHeader("X-Request-ID", req.requestId);
+  next();
+}
+
+function createApp() {
+  const app = express();
+
+  app.use(cors()); // Cross-Origin Resource Sharing
+  app.use(requestIdMiddleware); // Attach Request ID to every request
+  app.use(express.json());
+
+  return app;
+}
+
+module.exports = {
+  createApp,
+};
