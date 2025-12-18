@@ -23,18 +23,42 @@
     }
   },
   "ports": {
-    "serveHomePage": 3000,
+    "servePages": 3000,
     "apiPrivate": 4000
   },
   "apiEndpoints": {
-    "signup": "/api/private/user/signup",
-    "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
+    "user": {
+      "sendAuthOTPtoUser": "/api/private/user/sendOTP",
+      "verifyAuthOTPbyUser": "/api/private/user/verifyOTP",
+      "signupUser": "/api/private/user/signup",
+      "loginUser": "/api/private/user/login"
+    },
+    "other": {
+      "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
+    }
   },
   "paths": {
     "logs": "/logs",
     "Frontend": {
       "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
-      "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home"
+      "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home",
+      "authPage": "/home/webmain/htdocs/calyxonai.com/auth.html",
+      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth"
     }
+  },
+  "urls": {
+    "homePage": "https://calyxonai.com",
+    "signupPage": "https://calyxonai.com/auth?signup=true",
+    "loginPage": "https://calyxonai.com/auth?signup=false"
+  },
+  "errorIDs": {
+    "NULL": "ERR_NULL",
+    "AUTH": {
+      "NULL": "ERR_AUTH_000"
+    }
+  },
+  "Auth0": {
+    "domain": "calyxonai.eu.auth0.com",
+    "clientID": ".env/auth0_clientid"
   }
 }

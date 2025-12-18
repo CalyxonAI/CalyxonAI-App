@@ -1,14 +1,11 @@
-const express = require("express");
-const fs = require("fs");
-const path = require("path");
-const conf = require("../../conf.json");
+function renderHomePage() {
+  const fs = require("fs");
+  const path = require("path");
+  const conf = require("../../conf.json");
 
-const app = express();
+  const mainHomePage = conf["paths"]["Frontend"]["homePage"];
+  const homePageComponents = conf["paths"]["Frontend"]["homePageDir"];
 
-const mainHomePage = conf["paths"]["Frontend"]["homePage"]; // "/home/webmain/htdocs/calyxonai.com/index copy.html";
-const homePageComponents = conf["paths"]["Frontend"]["homePageDir"];
-
-function renderPage() {
   let html = fs.readFileSync(mainHomePage, "utf8");
 
   html = html.replace(
@@ -72,6 +69,13 @@ function renderPage() {
     )
   );
   html = html.replace(
+    "[[login-modal]]",
+    fs.readFileSync(
+      path.join(homePageComponents, "Components/login-modal.html"),
+      "utf8"
+    )
+  );
+  html = html.replace(
     "[[t&c-modal]]",
     fs.readFileSync(
       path.join(homePageComponents, "Components/t&c-modal.html"),
@@ -83,20 +87,12 @@ function renderPage() {
     fs.readFileSync(path.join(homePageComponents, "script.js"), "utf8")
   );
 
-  html = html.replace(
-    "[[get_avail_oppor_endpoint]]",
-    conf["apiEndpoints"]["getAvailiableOpportunities"]
-  );
-  html = html.replace("[[signup_endpoint]]", conf["apiEndpoints"]["signup"]);
+  html = html.replace("[[signup_url]]", conf["urls"]["signupPage"]);
+  html = html.replace("[[login_url]]", conf["urls"]["loginPage"]);
 
   return html;
 }
 
-app.get("/", (req, res) => {
-  const html = renderPage();
-  res.send(html);
-});
-
-app.listen(3000, () => {
-  console.log("Home Page backend renderer running in port 3000");
-});
+module.exports = {
+  renderHomePage,
+};
