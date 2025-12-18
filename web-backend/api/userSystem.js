@@ -57,7 +57,6 @@ async function verifyAuthOTPbyUser(
       body: JSON.stringify({
         grant_type: "http://auth0.com/oauth/grant-type/passwordless/otp",
         client_id: auth0ClientID,
-        client_secret: auth0ClientSecret,
         username: email,
         otp,
         realm: "email",
@@ -77,7 +76,7 @@ async function verifyAuthOTPbyUser(
       };
     }
 
-    const { id_token } = await tokenRes.json();
+    const { id_token } = data;
     // const decoded = jwt.decode(id_token);
 
     // const auth0Id = decoded.sub;
