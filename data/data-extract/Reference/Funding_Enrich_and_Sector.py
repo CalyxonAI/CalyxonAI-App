@@ -91,13 +91,13 @@ def load_category_config() -> tuple[dict, dict]:
 
     if CATEGORY_RULES_PATH.exists():
         try:
-            rules_obj = _load_json(CATEGORY_RULES_PATH)
+            rules_obj = load_json(CATEGORY_RULES_PATH)
         except Exception as e:
             logger.warning(f"Could not read {CATEGORY_RULES_PATH}: {e}")
 
     if CATEGORY_MASTER_PATH.exists():
         try:
-            master = _load_json(CATEGORY_MASTER_PATH) or {}
+            master = load_json(CATEGORY_MASTER_PATH) or {}
             for row in (master.get("categories") or []):
                 try:
                     cid = int(row.get("category_id"))
@@ -154,6 +154,125 @@ def normalize_name(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", " ", s)
     s = re.sub(r"\s+", " ", s)
     return s.strip()
+
+
+# ---------------- Categorization (multi-label) ----------------
+
+def _safe_text(ev: dict) -> tuple[str, str]:
+    """Return (title, body) text used for categorization."""
+    raw = ev.get("raw") or {}
+    title = (ev.get("title") or raw.get("title") or "")
+    body = (
+        ev.get("description")
+        or raw.get("description")
+        or raw.get("summary")
+        or ev.get("summary")
+        or ""
+    )
+    return str(title), str(body)
+
+
+def _categorize_event(ev: dict, rules_obj: dict):
+    """Return (chosen_ids, scores_by_category_id, signals_by_category_id).
+
+    - Supports keyword + regex matching in title/body.
+    - Applies event_type boosts.
+    - Multi-label selection controlled by rules_obj['defaults'].
+    """
+    defaults = (rules_obj.get("defaults") or {})
+    max_labels = int(defaults.get("max_labels", 2))
+    threshold = float(defaults.get("threshold", 2.0))
+    title_w = float(defaults.get("title_weight", 2.0))
+    body_w = float(defaults.get("body_weight", 1.0))
+    min_title_hits_for_auto = int(defaults.get("min_title_hits_for_auto", 1))
+
+    title, body = _safe_text(ev)
+    title_l = title.lower()
+    body_l = body.lower()
+
+    cat_cfg = rules_obj.get("categories") or {}
+    scores: dict[str, float] = {}
+    signals: dict[str, list[str]] = {}
+
+    # keyword/regex scoring
+    for cid_str, cfg in cat_cfg.items():
+        try:
+            cid_int = int(cid_str)
+        except Exception:
+            continue
+
+        kw_list = [str(x).lower() for x in (cfg.get("keywords") or []) if str(x).strip()]
+        rx_list = [str(x) for x in (cfg.get("regex") or []) if str(x).strip()]
+        ex_list = [str(x).lower() for x in (cfg.get("exchange_names") or []) if str(x).strip()]
+
+        title_hits = [kw for kw in kw_list if kw in title_l]
+        body_hits = [kw for kw in kw_list if kw in body_l and kw not in title_hits]
+
+        rx_hits = []
+        for rx in rx_list:
+            try:
+                if re.search(rx, title, flags=re.IGNORECASE):
+                    rx_hits.append(f"re:title:{rx}")
+                elif re.search(rx, body, flags=re.IGNORECASE):
+                    rx_hits.append(f"re:body:{rx}")
+            except re.error:
+                continue
+
+        ex_hits = [ex for ex in ex_list if ex in title_l or ex in body_l]
+
+        score = (len(title_hits) * title_w) + (len(body_hits) * body_w) + (len(rx_hits) * title_w)
+        # exchange names are strong signals; treat as title-weight hits
+        score += len(ex_hits) * title_w
+
+        if score > 0:
+            scores[str(cid_int)] = float(score)
+            sig = []
+            sig += [f"kw:title:{k}" for k in title_hits]
+            sig += [f"kw:body:{k}" for k in body_hits]
+            sig += rx_hits
+            sig += [f"exchange:{e}" for e in ex_hits]
+            signals[str(cid_int)] = sig
+
+    # event_type boosts
+    ev_type = (ev.get("event_type") or "").lower().strip()
+    boosts = (rules_obj.get("event_type_boosts") or {}).get(ev_type) or []
+    for b in boosts:
+        try:
+            cid = int(b.get("category_id"))
+            sc = float(b.get("score"))
+        except Exception:
+            continue
+        key = str(cid)
+        scores[key] = float(scores.get(key, 0.0) + sc)
+        signals.setdefault(key, []).append(f"boost:event_type:{ev_type}:{sc}")
+
+    # filter by threshold (with optional auto rule)
+    eligible = []
+    for cid_str, sc in scores.items():
+        # if it hit in title at least min_title_hits_for_auto, allow even slightly below threshold
+        auto_ok = False
+        sigs = signals.get(cid_str, [])
+        title_kw_hits = sum(1 for s in sigs if s.startswith('kw:title:'))
+        if title_kw_hits >= min_title_hits_for_auto:
+            auto_ok = True
+        if sc >= threshold or auto_ok:
+            eligible.append((cid_str, sc))
+
+    if not eligible:
+        return [], scores, signals
+
+    # sort with tie-break priority
+    priority = [int(x) for x in (rules_obj.get('tie_break_priority') or []) if str(x).isdigit()]
+    pr_index = {cid: i for i, cid in enumerate(priority)}
+
+    def sort_key(item):
+        cid_str, sc = item
+        cid = int(cid_str)
+        return (-sc, pr_index.get(cid, 10**9), cid)
+
+    eligible.sort(key=sort_key)
+    chosen = [int(cid_str) for cid_str, _ in eligible[:max_labels]]
+    return chosen, {k: float(v) for k, v in scores.items()}, signals
 
 
 # ---------------- Build protocol index ----------------

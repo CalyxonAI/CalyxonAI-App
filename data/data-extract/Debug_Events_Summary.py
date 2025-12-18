@@ -8,7 +8,8 @@ import json
 from pathlib import Path
 from collections import Counter
 
-DATA_DIR = Path("Data")
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "Data"
 EVENTS_PATH = DATA_DIR / "events.json"
 
 
