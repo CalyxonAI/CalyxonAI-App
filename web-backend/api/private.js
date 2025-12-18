@@ -47,7 +47,7 @@ app.get(
   }
 );
 
-const PORT = conf.ports.servePages || 4000;
+const PORT = conf.ports.apiPrivate || 4000;
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
 });
