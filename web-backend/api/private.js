@@ -11,17 +11,19 @@ const conf = common.loadConf();
 app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
   const response = await userSystem.sendAuthOTPtoUser(
     req.body,
-    pgPool,
+    conf.Auth0.domain,
+    conf.Auth0.clientID,
     req.requestId
   );
   res.status(response.status).json(response.body);
 });
 
 app.post(conf.apiEndpoints.user.verifyAuthOTPbyUser, async (req, res) => {
-  const response = await userSystem.sendAuthOTPtoUser(
+  const response = await userSystem.verifyAuthOTPbyUser(
     req.body,
     conf.Auth0.domain,
     conf.Auth0.clientID,
+    conf.Auth0.clientSecret,
     req.requestId
   );
   res.status(response.status).json(response.body);
