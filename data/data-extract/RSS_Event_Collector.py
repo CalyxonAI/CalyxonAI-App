@@ -1,136 +1,82 @@
 #!/usr/bin/env python3
 """
-Funding_RSS_Collector.py
+RSS_Event_Collector.py
 
-Fixes in this build:
-- Correct regex escaping (previous version had double-escaped backslashes, causing re.PatternError).
-- Keeps the stricter entity cleaning/validation to reduce false project/partner strings.
-- Paths anchored to script folder (BASE_DIR) so it runs from any CWD.
-- Better date normalization (uses feedparser parsed timestamps when available).
-- Uses a single requests.Session() for HTML fetch connection pooling (performance).
+Purpose
+-------
+Fetch RSS feeds from a configured list of sources and write a unified event stream.
+
+This collector is intentionally "dumb":
+- It does NOT try to detect funding/partnership/etc.
+- It emits one record per RSS item (entry).
+- It preserves raw RSS fields (often HTML) and adds minimal normalization.
+- Downstream steps (EventCleaner.py, EventCategorizerAI.py) perform cleaning + AI classification.
+
+Outputs
+-------
+Default output: Data/events.json  (JSON array)
+Optional output: Data/events.jsonl (JSON Lines)
+
+Config
+------
+Expects funding_rss_sources.json in the same folder as this script (kept for backwards compatibility).
+Format:
+[
+  {"name": "CoinDesk", "url": "https://example.com/rss"},
+  ...
+]
+
+Dependencies
+------------
+pip install feedparser requests beautifulsoup4 lxml python-dateutil
+
+Usage
+-----
+python RSS_Event_Collector.py
+python RSS_Event_Collector.py --output-format jsonl --dedupe --max-items-per-feed 50
+python RSS_Event_Collector.py --fetch-html  (optional; slower)
 """
 
+from __future__ import annotations
+
+import argparse
+import hashlib
 import json
 import logging
-import os
-import re
-import socket
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import feedparser
 import requests
 from bs4 import BeautifulSoup
+from dateutil import parser as dateparser
 
-# ------------- Logging -------------
 
-logging.basicConfig(level=logging.INFO, format="[%(asctime)s] [%(levelname)s] %(message)s")
-logger = logging.getLogger("web3_rss")
-
-# ------------- Paths / Config -------------
+# ---------------- Paths ----------------
 
 BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = BASE_DIR / "funding_rss_sources.json"
-
 DATA_DIR = BASE_DIR / "Data"
-EVENTS_OUTPUT_PATH = DATA_DIR / "events.json"
-FUNDING_OUTPUT_PATH = DATA_DIR / "funding.json"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-HTML_SCRAPE_ENABLED = os.environ.get("HTML_SCRAPE_ENABLED", "1") == "1"
-try:
-    MAX_HTML_FETCHES = int(os.environ.get("MAX_HTML_FETCHES", "200"))
-except ValueError:
-    MAX_HTML_FETCHES = 200
-
-_html_fetch_count = 0
-
-HTML_TAG_RE = re.compile(r"<[^>]+>")
-
-# Connection pooling for HTML fetches
-_SESSION = requests.Session()
-_SESSION.headers.update({"User-Agent": "Mozilla/5.0 (compatible; Web3IntelBot/1.0)"})
+CONFIG_PATH = BASE_DIR / "funding_rss_sources.json"   # keep existing name to avoid breaking setup
+EVENTS_JSON_PATH = DATA_DIR / "events.json"
+EVENTS_JSONL_PATH = DATA_DIR / "events.jsonl"
 
 
-# ---------------- Utilities ----------------
+# ---------------- Logging ----------------
 
-def clean_html_like(text: str) -> str:
-    if not text:
-        return ""
-    text = re.sub(HTML_TAG_RE, "", text)
-    text = text.replace("&amp;", "&").replace("&nbsp;", " ")
-    return " ".join(text.split())
-
-
-_BAD_TOKENS = {
-    "must", "should", "could", "would", "will", "may", "might",
-    "evolve", "benefits", "benefit", "light", "first", "but",
-    "expand", "expands", "expanding", "democratized", "democratised",
-    "announces", "announced", "launch", "launches", "launched",
-    "build", "builds", "building", "introduces", "introduction",
-    "kicking", "include", "includes", "including"
-}
-
-_CONNECTOR_PHRASES = [
-    " to ", " for ", " with ", " on ", " in ", " into ",
-    " has ", " have ", " will ", " is ", " are ", " as part of "
-]
+logging.basicConfig(
+    level=logging.INFO,
+    format="[%(asctime)s] [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger("RSS_Event_Collector")
 
 
-def clean_entity_name(name: str) -> str:
-    if not name:
-        return ""
-    name = clean_html_like(name).strip(" \t-,:.!?")
-
-    lowered = name.lower()
-    for prefix in ("the post ", "breaking: ", "news: "):
-        if lowered.startswith(prefix):
-            name = name[len(prefix):].lstrip(" \t-,:.!?")
-            lowered = name.lower()
-            break
-
-    for sep in (" - ", " — ", " – ", " | ", ": "):
-        if sep in name:
-            name = name.split(sep)[0].strip(" \t-,:.!?")
-            lowered = name.lower()
-            break
-
-    for conn in _CONNECTOR_PHRASES:
-        idx = lowered.find(conn)
-        if idx != -1:
-            name = name[:idx].strip(" \t-,:.!?")
-            lowered = name.lower()
-            break
-
-    tokens = name.split()
-    while tokens and tokens[-1].lower() in {"for", "to", "with", "on", "in", "into", "and"}:
-        tokens = tokens[:-1]
-
-    while tokens and tokens[0].lower() in {"the", "a", "an"}:
-        tokens = tokens[1:]
-
-    if len(tokens) > 4:
-        tokens = tokens[:4]
-
-    return " ".join(tokens)
+UTC = timezone.utc
 
 
-def is_reasonable_entity(name: str) -> bool:
-    if not name:
-        return False
-    s = name.strip()
-    if not s or len(s) < 2:
-        return False
-    low = s.lower()
-    if low.startswith("the "):
-        return False
-    toks = [t.lower() for t in s.split()]
-    if any(t in _BAD_TOKENS for t in toks):
-        return False
-    return True
-
-
-# ---------------- Date parsing ----------------
+# ---------------- Helpers ----------------
 
 def _dt_from_parsed_tuple(t: Optional[Tuple]) -> Optional[datetime]:
     if not t:
@@ -141,334 +87,290 @@ def _dt_from_parsed_tuple(t: Optional[Tuple]) -> Optional[datetime]:
         return None
 
 
-def parse_announcement_date(pub_date_str: Optional[str], entry: Optional[dict] = None) -> Optional[str]:
-    # Prefer feedparser parsed tuple
-    if entry:
-        dt = _dt_from_parsed_tuple(entry.get("published_parsed")) or _dt_from_parsed_tuple(entry.get("updated_parsed"))
-        if dt:
-            return dt.date().isoformat()
+def parse_published_at(entry: dict) -> Tuple[str, str]:
+    """
+    Return (published_at_iso_utc, published_at_source).
+    Prefer feedparser parsed tuples. Fall back to parsing strings. Final fallback = now.
+    """
+    dt = _dt_from_parsed_tuple(entry.get("published_parsed")) or _dt_from_parsed_tuple(entry.get("updated_parsed"))
+    if dt:
+        return dt.astimezone(UTC).isoformat(), "feedparser_parsed"
 
-    if not pub_date_str:
-        return None
-
-    try:
-        t = feedparser._parse_date(pub_date_str)
-        dt = _dt_from_parsed_tuple(t)
-        return dt.date().isoformat() if dt else None
-    except Exception:
-        return None
-
-
-# ---------------- HTML article extraction ----------------
-
-def fetch_article_title_and_excerpt(url: str) -> Tuple[Optional[str], Optional[str]]:
-    global _html_fetch_count
-    if not HTML_SCRAPE_ENABLED or _html_fetch_count >= MAX_HTML_FETCHES:
-        return None, None
-
-    _html_fetch_count += 1
-    try:
-        resp = _SESSION.get(url, timeout=8)
-        resp.raise_for_status()
-    except Exception as e:
-        logger.debug(f"Could not fetch article HTML for {url}: {e}")
-        return None, None
-
-    soup = BeautifulSoup(resp.text, "html.parser")
-
-    title_text = None
-    h1 = soup.find("h1")
-    if h1 and h1.get_text(strip=True):
-        title_text = h1.get_text(strip=True)
-
-    if not title_text:
-        og = soup.find("meta", property="og:title")
-        if og and og.get("content"):
-            title_text = og["content"].strip()
-
-    if not title_text and soup.title and soup.title.get_text(strip=True):
-        title_text = soup.title.get_text(strip=True)
-
-    MAX_WORDS = 500
-    pieces = []
-    total = 0
-    for p in soup.find_all("p"):
-        txt = p.get_text(" ", strip=True)
-        if not txt or len(txt) < 40:
+    # Try common string fields
+    for k in ("published", "updated", "pubDate", "date"):
+        s = entry.get(k)
+        if not s:
             continue
-        words = txt.split()
-        remain = MAX_WORDS - total
-        if remain <= 0:
-            break
-        if len(words) > remain:
-            words = words[:remain]
-            txt = " ".join(words)
-        pieces.append(txt)
-        total += len(words)
-        if total >= MAX_WORDS:
-            break
-
-    excerpt = " ".join(pieces) if pieces else None
-    return title_text, excerpt
-
-
-# ---------------- Funding detection ----------------
-# IMPORTANT: correct escaping (single backslashes inside raw string)
-FUNDING_REGEX = re.compile(
-    r"(?P<project>[\w\-\&\s\.]+?)\s+(raises|raised|lands?|bags?|secures?|closes?)\s+"
-    r"(?P<amount>\$?\d[\d,\.]*)\s*(?P<unit>k|K|thousand|m|M|mm|MM|million|b|B|bn|BN|billion)?",
-    re.IGNORECASE,
-)
-
-def parse_funding_amount(amount_str: str, unit: Optional[str]) -> float:
-    if not amount_str:
-        return 0.0
-    amount_str = amount_str.replace("$", "").replace(",", "")
-    try:
-        base = float(amount_str)
-    except ValueError:
-        return 0.0
-    u = (unit or "").lower().strip()
-    if u in ("k", "thousand"):
-        return base * 1_000
-    if u in ("m", "mm", "million"):
-        return base * 1_000_000
-    if u in ("b", "bn", "billion"):
-        return base * 1_000_000_000
-    return base
-
-
-def parse_funding_event_from_text(title: str, description: str, link: str, pub_date: Optional[str], source: str, entry: Optional[dict]) -> Optional[Dict[str, Any]]:
-    text = f"{clean_html_like(title)}. {clean_html_like(description)}"
-    m = FUNDING_REGEX.search(text)
-    if not m:
-        return None
-
-    project_name = clean_entity_name(m.group("project") or "")
-    if not is_reasonable_entity(project_name):
-        return None
-
-    amount_usd = parse_funding_amount(m.group("amount") or "", m.group("unit"))
-    if amount_usd <= 0:
-        return None
-
-    ann = parse_announcement_date(pub_date, entry)
-    return {
-        "id": f"funding:{project_name}:{link}",
-        "event_type": "funding",
-        "project_name": project_name,
-        "project_slug": project_name.lower().replace(" ", "-"),
-        "amount_raised_usd": amount_usd,
-        "raised_currency": "USD",
-        "announcement_date": ann,
-        "source_name": source,
-        "source_url": link,
-        "created_at": datetime.now(UTC).isoformat(),
-        "raw": {"title": title, "description": description, "pubDate": pub_date},
-    }
-
-
-# ---------------- Partnership detection ----------------
-
-ENTITY_PATTERN = r"[A-Z][\w\-\& ]{1,80}"
-
-_PARTNER_PATTERN = re.compile(
-    rf"({ENTITY_PATTERN})\s+"
-    r"(partners? up\s+with|partners?\s+with|partnered\s+with|teams?\s+up\s+with|teamed\s+up\s+with|"
-    r"collaborat(?:es|ed)\s+with|integrat(?:es|ed)\s+with|joins?\s+forces\s+with)"
-    rf"\s+({ENTITY_PATTERN})",
-    re.IGNORECASE,
-)
-
-def parse_partnership_events_from_text(title: str, description: str, link: str, pub_date: Optional[str], source: str, entry: Optional[dict]) -> List[Dict[str, Any]]:
-    clean_title = clean_html_like(title)
-    clean_desc = clean_html_like(description)
-    text = f"{clean_title}. {clean_desc}"
-
-    matches = list(_PARTNER_PATTERN.finditer(text))
-    if not matches:
-        return []
-
-    ann = parse_announcement_date(pub_date, entry)
-    out: List[Dict[str, Any]] = []
-
-    for m in matches:
-        left = clean_entity_name(m.group(1))
-        right = clean_entity_name(m.group(3))
-        verb = (m.group(2) or "").lower()
-
-        if not (is_reasonable_entity(left) and is_reasonable_entity(right)):
-            continue
-
-        project = left
-        partner = right
-        if right and clean_title.lower().startswith(right.lower()):
-            project, partner = right, left
-
-        out.append({
-            "id": f"partnership:{project}:{partner}:{link}",
-            "event_type": "partnership",
-            "project_name": project,
-            "project_slug": project.lower().replace(" ", "-"),
-            "partner_name": partner,
-            "partner_slug": partner.lower().replace(" ", "-"),
-            "partnership_verb": verb,
-            "announcement_date": ann,
-            "source_name": source,
-            "source_url": link,
-            "created_at": datetime.now(UTC).isoformat(),
-            "raw": {"title": title, "description": description, "pubDate": pub_date},
-        })
-
-    return out
-
-
-# ---------------- Expansion detection ----------------
-
-_EXP_PATTERNS = [
-    (re.compile(rf"({ENTITY_PATTERN})\s+expands?\s+to\s+({ENTITY_PATTERN})", re.IGNORECASE), "expands to"),
-    (re.compile(rf"({ENTITY_PATTERN})\s+launches?\s+in\s+({ENTITY_PATTERN})", re.IGNORECASE), "launches in"),
-    (re.compile(rf"({ENTITY_PATTERN})\s+deploys?\s+on\s+({ENTITY_PATTERN})", re.IGNORECASE), "deploys on"),
-    (re.compile(rf"({ENTITY_PATTERN})\s+goes?\s+live\s+on\s+({ENTITY_PATTERN})", re.IGNORECASE), "goes live on"),
-]
-
-def parse_expansion_events_from_text(title: str, description: str, link: str, pub_date: Optional[str], source: str, entry: Optional[dict]) -> List[Dict[str, Any]]:
-    clean_title = clean_html_like(title)
-    clean_desc = clean_html_like(description)
-    text = f"{clean_title}. {clean_desc}"
-
-    ann = parse_announcement_date(pub_date, entry)
-    out: List[Dict[str, Any]] = []
-
-    for regex, verb in _EXP_PATTERNS:
-        for m in regex.finditer(text):
-            left = clean_entity_name(m.group(1))
-            right = clean_entity_name(m.group(2))
-            if not (is_reasonable_entity(left) and is_reasonable_entity(right)):
+        try:
+            parsed = dateparser.parse(str(s))
+            if parsed is None:
                 continue
-            out.append({
-                "id": f"expansion:{left}:{right}:{link}",
-                "event_type": "expansion",
-                "project_name": left,
-                "project_slug": left.lower().replace(" ", "-"),
-                "expansion_target": right,
-                "expansion_verb": verb,
-                "announcement_date": ann,
-                "source_name": source,
-                "source_url": link,
-                "created_at": datetime.now(UTC).isoformat(),
-                "raw": {"title": title, "description": description, "pubDate": pub_date},
-            })
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=UTC)
+            return parsed.astimezone(UTC).isoformat(), f"dateutil:{k}"
+        except Exception:
+            continue
 
-    return out
+    return datetime.now(UTC).isoformat(), "fallback_now"
 
 
-# ---------------- Orchestrator ----------------
+def stable_event_id(source_name: str, guid: str, link: str, published_at: str, title: str) -> str:
+    """
+    Stable-ish unique ID for dedupe & downstream processing.
+    """
+    basis = "|".join([
+        (source_name or "").strip().lower(),
+        (guid or "").strip() or (link or "").strip(),
+        (published_at or "").strip(),
+        (title or "").strip()[:200],
+    ])
+    return hashlib.sha256(basis.encode("utf-8", errors="ignore")).hexdigest()[:24]
 
-def extract_events_from_article(title: str, description: str, link: str, pub_date: Optional[str], source: str, entry: Optional[dict]) -> List[Dict[str, Any]]:
-    events: List[Dict[str, Any]] = []
-    fe = parse_funding_event_from_text(title, description, link, pub_date, source, entry)
-    if fe:
-        events.append(fe)
-    events.extend(parse_partnership_events_from_text(title, description, link, pub_date, source, entry))
-    events.extend(parse_expansion_events_from_text(title, description, link, pub_date, source, entry))
-    return events
+
+def clean_html_like(html: str) -> str:
+    """
+    Lightweight HTML -> text cleanup for collector-level excerpting.
+    Full cleaning is done in EventCleaner.py; this is only to reduce noise in stored excerpts.
+    """
+    if not html:
+        return ""
+    soup = BeautifulSoup(html, "lxml")
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+    text = soup.get_text(separator=" ")
+    return " ".join(text.split()).strip()
+
+
+def fetch_article_title_and_excerpt(session: requests.Session, url: str, timeout: int = 15, max_chars: int = 2000) -> Tuple[str, str]:
+    """
+    Optional: fetch article page HTML and extract title + excerpt.
+    Note: This is best-effort and can be disabled for speed.
+    """
+    if not url:
+        return "", ""
+    try:
+        resp = session.get(url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        if resp.status_code >= 400:
+            return "", ""
+        soup = BeautifulSoup(resp.text, "lxml")
+        for tag in soup(["script", "style", "noscript"]):
+            tag.decompose()
+        page_title = ""
+        if soup.title and soup.title.string:
+            page_title = soup.title.string.strip()
+
+        # naive excerpt: collect paragraph text
+        paras = [p.get_text(" ", strip=True) for p in soup.find_all("p")]
+        excerpt = " ".join([p for p in paras if p])
+        excerpt = " ".join(excerpt.split()).strip()
+        if len(excerpt) > max_chars:
+            excerpt = excerpt[:max_chars].rstrip()
+
+        return page_title, excerpt
+    except Exception:
+        return "", ""
 
 
 def load_rss_sources(config_path: Path) -> List[Dict[str, str]]:
     if not config_path.exists():
-        logger.warning(f"Config file {config_path.name} not found. Using empty source list.")
+        logger.error(f"RSS sources config not found: {config_path}")
         return []
-    with config_path.open("r", encoding="utf-8") as f:
-        sources = json.load(f)
-    if not isinstance(sources, list):
-        logger.error("Config must be a JSON list of sources.")
-        return []
-    logger.info(f"Loaded {len(sources)} RSS sources from {config_path}")
-    return sources
-
-
-def collect_events_from_feed(source: Dict[str, str]) -> List[Dict[str, Any]]:
-    url = source["url"]
-    name = source.get("name", url)
-    logger.info(f"Fetching RSS feed: {name} ({url})")
-
-    old_timeout = socket.getdefaulttimeout()
-    socket.setdefaulttimeout(20)
-
     try:
-        feed = feedparser.parse(url)
-        if feed.bozo:
-            ex = getattr(feed, "bozo_exception", None)
-            if ex:
-                logger.info(f"Feed parsing issue for {url}: {ex}")
-
-        events: List[Dict[str, Any]] = []
-        for entry in feed.entries:
-            title = (entry.get("title") or "").strip()
-            description = (entry.get("summary") or entry.get("description") or "").strip()
-            link = (entry.get("link") or "").strip()
-            pub_date = (entry.get("published") or entry.get("pubDate") or entry.get("updated") or "").strip()
-
-            if not title or not link:
+        with config_path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, list):
+            logger.error("RSS sources config must be a JSON array.")
+            return []
+        sources: List[Dict[str, str]] = []
+        for obj in data:
+            if not isinstance(obj, dict):
                 continue
+            name = str(obj.get("name") or "").strip()
+            url = str(obj.get("url") or "").strip()
+            if name and url:
+                sources.append({"name": name, "url": url})
+        return sources
+    except Exception as e:
+        logger.exception(f"Failed to load RSS sources: {e}")
+        return []
 
-            article_title_full, article_text_excerpt = fetch_article_title_and_excerpt(link)
 
-            item_events = extract_events_from_article(title, description, link, pub_date, name, entry)
-            for ev in item_events:
-                ev["article_title_full"] = article_title_full or clean_html_like(title)
-                ev["article_text_excerpt"] = article_text_excerpt or clean_html_like(description)
+def entry_content_raw(entry: dict) -> str:
+    """
+    Extract HTML-ish content from a feedparser entry.
+    Prefers content[0].value; falls back to summary/detail.
+    """
+    # content:encoded often lands here
+    content = entry.get("content")
+    if isinstance(content, list) and content:
+        val = content[0].get("value")
+        if val:
+            return str(val)
 
-            events.extend(item_events)
+    # summary/detail
+    if entry.get("summary"):
+        return str(entry.get("summary"))
 
-        logger.info(f"Detected {len(events)} event(s) from feed: {name}")
+    sd = entry.get("summary_detail") or {}
+    if isinstance(sd, dict) and sd.get("value"):
+        return str(sd.get("value"))
+
+    # description sometimes exists
+    if entry.get("description"):
+        return str(entry.get("description"))
+
+    return ""
+
+
+def collect_feed_events(
+    session: requests.Session,
+    source_name: str,
+    feed_url: str,
+    max_items: int,
+    fetch_html: bool,
+) -> List[Dict[str, Any]]:
+    events: List[Dict[str, Any]] = []
+
+    logger.info(f"Fetching RSS feed: {source_name} ({feed_url})")
+    try:
+        feed = feedparser.parse(feed_url)
+    except Exception as e:
+        logger.exception(f"Feed parse error for {source_name}: {e}")
         return events
 
-    except socket.timeout:
-        logger.error(f"Timeout while fetching RSS feed: {name} ({url}) - skipping this feed")
-        return []
-    except Exception as e:
-        logger.error(f"Error fetching RSS feed {name} ({url}): {e} - skipping this feed")
-        return []
-    finally:
-        socket.setdefaulttimeout(old_timeout)
+    entries = feed.entries or []
+    if max_items > 0:
+        entries = entries[:max_items]
+
+    for entry in entries:
+        title = str(entry.get("title") or "").strip()
+        link = str(entry.get("link") or "").strip()
+        guid = str(entry.get("id") or entry.get("guid") or "").strip()
+
+        published_at, published_src = parse_published_at(entry)
+
+        # RSS raw fields (often HTML)
+        description_raw = str(entry.get("summary") or entry.get("description") or "")
+        content_raw = entry_content_raw(entry)
+
+        # Optional: fetch full article and store an excerpt (best-effort)
+        page_title = ""
+        page_excerpt = ""
+        if fetch_html and link:
+            page_title, page_excerpt = fetch_article_title_and_excerpt(session, link)
+
+        event_id = stable_event_id(
+            source_name=source_name,
+            guid=guid,
+            link=link,
+            published_at=published_at,
+            title=title
+        )
+
+        events.append({
+            "event_id": event_id,
+            "source_name": source_name,
+            "feed_url": feed_url,
+            "link": link,
+            "guid": guid,
+            "published_at": published_at,
+            "published_at_source": published_src,
+
+            # Raw RSS payload (keep for traceability)
+            "title_raw": title,
+            "description_raw": description_raw,
+            "content_raw": content_raw,
+
+            # Optional fetched page data (may be empty)
+            "page_title_raw": page_title,
+            "page_excerpt_raw": page_excerpt,
+
+            "created_at": datetime.now(UTC).isoformat(),
+
+            # Original entry snapshot (small subset to avoid bloat)
+            "raw_entry": {
+                "title": title,
+                "link": link,
+                "id": guid,
+                "published": entry.get("published"),
+                "updated": entry.get("updated"),
+            }
+        })
+
+    logger.info(f"Collected {len(events)} items from {source_name}")
+    return events
 
 
-def collect_all_events(sources: List[Dict[str, str]]) -> List[Dict[str, Any]]:
-    all_events: List[Dict[str, Any]] = []
+def dedupe_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     seen = set()
-    for src in sources:
-        for ev in collect_events_from_feed(src):
-            eid = ev.get("id")
-            if eid and eid in seen:
-                continue
-            if eid:
-                seen.add(eid)
-            all_events.append(ev)
-    logger.info(f"Total unique events collected from all feeds: {len(all_events)}")
-    return all_events
+    out: List[Dict[str, Any]] = []
+    for e in events:
+        eid = e.get("event_id") or ""
+        if not eid:
+            continue
+        if eid in seen:
+            continue
+        seen.add(eid)
+        out.append(e)
+    return out
 
 
-def save_events(events: List[Dict[str, Any]], path: Path, label: str):
+def save_events_json(events: List[Dict[str, Any]], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as f:
         json.dump(events, f, ensure_ascii=False, indent=2)
-    logger.info(f"Saved {len(events)} {label} to {path}")
+    logger.info(f"Saved {len(events)} events to {path}")
 
 
-def main():
+def save_events_jsonl(events: List[Dict[str, Any]], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for e in events:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    logger.info(f"Saved {len(events)} events to {path}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Collect RSS items as events (one per entry).")
+    ap.add_argument("--output-format", choices=["json", "jsonl"], default="json", help="Output file format")
+    ap.add_argument("--max-items-per-feed", type=int, default=100, help="Max items per feed (0 = no limit)")
+    ap.add_argument("--dedupe", action="store_true", help="De-duplicate by event_id")
+    ap.add_argument("--fetch-html", action="store_true", help="Fetch article HTML for excerpt (slower)")
+    args = ap.parse_args()
+
     sources = load_rss_sources(CONFIG_PATH)
     if not sources:
         logger.error("No RSS sources configured. Exiting.")
         return
 
-    events = collect_all_events(sources)
-    save_events(events, EVENTS_OUTPUT_PATH, "events")
+    all_events: List[Dict[str, Any]] = []
+    with requests.Session() as session:
+        for src in sources:
+            name = src["name"]
+            url = src["url"]
+            all_events.extend(collect_feed_events(
+                session=session,
+                source_name=name,
+                feed_url=url,
+                max_items=args.max_items_per_feed,
+                fetch_html=args.fetch_html,
+            ))
 
-    funding_events = [e for e in events if (e.get("event_type") == "funding")]
-    save_events(funding_events, FUNDING_OUTPUT_PATH, "funding events")
+    if args.dedupe:
+        all_events = dedupe_events(all_events)
+
+    # Sort newest first
+    def _key(e: Dict[str, Any]) -> str:
+        return str(e.get("published_at") or "")
+
+    all_events.sort(key=_key, reverse=True)
+
+    if args.output_format == "jsonl":
+        save_events_jsonl(all_events, EVENTS_JSONL_PATH)
+    else:
+        save_events_json(all_events, EVENTS_JSON_PATH)
 
 
 if __name__ == "__main__":
     main()
+
