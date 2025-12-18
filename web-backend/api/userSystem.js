@@ -106,7 +106,7 @@ async function verifyAuthOTPbyUser(
 
     return {
       status: 200,
-      body: { success: true, body: {} },
+      body: { success: true, body: { id: id_token } },
     };
   } catch (err) {
     let returnError = common.logError(err);
@@ -135,4 +135,5 @@ async function signUpUser(reqBody) {
 module.exports = {
   signUpUser,
   sendAuthOTPtoUser,
+  verifyAuthOTPbyUser,
 };
