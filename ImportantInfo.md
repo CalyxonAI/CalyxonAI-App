@@ -23,6 +23,9 @@
 - **_Bolt.new_**: `cameron@neoviaglobal.com`/`puTEdKJ2vyv%D`
 - **_Auth0_**: ` admin@calyxonai.com` /`&e21u5V5QJd!^`
 
+  - **Client ID**: ZE115VXDFI6kfS3uGxbp7UD7TMm1vzcM
+  - **Client Secret**: pdPEIFUM8F3U4vqT7JXwXcfucBqKW5zw4_q-bodK6P-bgho7TIJJFQgobPpZX0yJ
+
 - **_Emails_**:
 
   - `support@calyxonai.com` / `XEy%9pGhL7YQ7`
