@@ -57,6 +57,7 @@ async function verifyAuthOTPbyUser(
       body: JSON.stringify({
         grant_type: "http://auth0.com/oauth/grant-type/passwordless/otp",
         client_id: auth0ClientID,
+        client_secret: auth0ClientSecret,
         username: email,
         otp,
         realm: "email",
