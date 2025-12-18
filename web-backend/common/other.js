@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const cors = require("cors");
+require("dotenv").config();
 
 function generateRequestId() {
   const ts =
@@ -31,6 +32,30 @@ function createApp() {
   return app;
 }
 
+function loadConf() {
+  const conf = require("../../conf.json");
+  function walkAndClone(value, transformFn) {
+    if (Array.isArray(value)) {
+      return value.map((item) => walkAndClone(item, transformFn));
+    }
+
+    if (value !== null && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [k, walkAndClone(v, transformFn)])
+      );
+    }
+
+    return transformFn(value);
+  }
+  return walkAndClone(conf, (val) => {
+    if (typeof val === "string" && val.startsWith(".env/")) {
+      const envVarName = val.slice(5);
+      return process.env[envVarName] || null;
+    }
+  });
+}
+
 module.exports = {
   createApp,
+  loadConf,
 };

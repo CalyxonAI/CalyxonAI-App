@@ -2,19 +2,16 @@ async function sendOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
   const { email } = reqBody;
 
   try {
-    const response = await fetch(
-      `https://${process.env.AUTH0_DOMAIN}/passwordless/start`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          client_id: process.env.AUTH0_CLIENT_ID,
-          connection: "email",
-          email,
-          send: "code",
-        }),
-      }
-    );
+    const response = await fetch(`https://${auth0Domain}/passwordless/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: auth0ClientID,
+        connection: "email",
+        email,
+        send: "code",
+      }),
+    });
     const data = await response.json();
 
     if (!response.ok) {

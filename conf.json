@@ -59,6 +59,7 @@
   },
   "Auth0": {
     "domain": "calyxonai.eu.auth0.com",
-    "clientID": ".env/auth0_clientid"
+    "clientID": ".env/auth0_clientid",
+    "clientSecret": ".env/auth0_clientSecret"
   }
 }

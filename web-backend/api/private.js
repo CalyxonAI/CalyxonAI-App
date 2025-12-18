@@ -1,8 +1,3 @@
-// Import Libraries
-const express = require("express");
-const cors = require("cors");
-const conf = require("../../conf.json");
-
 // Import Functionalities
 common = require("../common/common.js");
 userSystem = require("./userSystem");
@@ -10,6 +5,7 @@ getAvailOppors = require("./getAvailiableOpportunities");
 
 const app = common.createApp();
 const pgPool = common.createPSQLPool();
+const conf = common.loadConf();
 
 // User System
 app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
@@ -24,7 +20,8 @@ app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
 app.post(conf.apiEndpoints.user.verifyAuthOTPbyUser, async (req, res) => {
   const response = await userSystem.sendAuthOTPtoUser(
     req.body,
-    pgPool,
+    conf.Auth0.domain,
+    conf.Auth0.clientID,
     req.requestId
   );
   res.status(response.status).json(response.body);
