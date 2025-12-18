@@ -55,4 +55,5 @@ async function signUpUser(reqBody) {
 
 module.exports = {
   signUpUser,
+  sendOTPtoUser,
 };
