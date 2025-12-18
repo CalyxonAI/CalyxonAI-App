@@ -1,4 +1,4 @@
-async function sendOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
+async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
   const { email } = reqBody;
 
   try {
@@ -134,5 +134,5 @@ async function signUpUser(reqBody) {
 
 module.exports = {
   signUpUser,
-  sendOTPtoUser,
+  sendAuthOTPtoUser,
 };
