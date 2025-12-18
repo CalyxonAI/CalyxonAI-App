@@ -7,11 +7,11 @@ const app = common.createApp();
 const pgPool = common.createPSQLPool();
 const conf = common.loadConf();
 
-console.log(conf);
-console.log(conf.apiEndpoints.user.sendAuthOTPtoUser);
-console.log(conf.Auth0.clientSecret);
-console.log(conf.Auth0.clientID);
-console.log(conf.Auth0.domain);
+// console.log(conf);
+// console.log(conf.apiEndpoints.user.sendAuthOTPtoUser);
+// console.log(conf.Auth0.clientSecret);
+// console.log(conf.Auth0.clientID);
+// console.log(conf.Auth0.domain);
 
 // User System
 app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {

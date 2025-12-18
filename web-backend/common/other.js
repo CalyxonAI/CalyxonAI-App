@@ -34,6 +34,7 @@ function createApp() {
 
 function loadConf() {
   const conf = require("../../conf.json");
+  // console.log(conf);
   function walkAndClone(value, transformFn) {
     if (Array.isArray(value)) {
       return value.map((item) => walkAndClone(item, transformFn));
@@ -50,8 +51,9 @@ function loadConf() {
   return walkAndClone(conf, (val) => {
     if (typeof val === "string" && val.startsWith(".env/")) {
       const envVarName = val.slice(5);
-      return process.env[envVarName] || null;
+      return process.env[envVarName] ?? null;
     }
+    return val;
   });
 }
 
