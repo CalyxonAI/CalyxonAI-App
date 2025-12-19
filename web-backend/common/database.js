@@ -39,7 +39,7 @@ async function addRowToTable(pgPool, tableName, columns = undefined, values) {
     RETURNING *
   `;
 
-  return runQuery(pgPool, query, values)[0];
+  await runQuery(pgPool, query, values);
 }
 
 module.exports = {

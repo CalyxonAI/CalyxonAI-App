@@ -137,7 +137,7 @@ async function signup(
   }
 
   const decoded = jwt.decode(userIDToken);
-  const auth0Id = decoded.sub;
+  const auth0ID = decoded.sub;
 
   let user = await common.runQuery(
     pgPool,
@@ -152,8 +152,15 @@ async function signup(
   await common.addRowToTable(
     pgPool,
     usersTableName,
-    ["auth0_id", "email", "name", "company_name", "website_url"],
-    [auth0Id, email.toLowerCase(), name, company, website, opportunities]
+    [
+      "auth0_id",
+      "email",
+      "name",
+      "company_name",
+      "website_url",
+      "opportunities",
+    ],
+    [auth0ID, email.toLowerCase(), name, company, website, opportunities]
   );
 
   response = await login(
