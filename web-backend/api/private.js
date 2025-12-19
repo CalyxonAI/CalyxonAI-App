@@ -4,6 +4,7 @@ userSystem = require("./userSystem");
 getAvailOppors = require("./getAvailiableOpportunities");
 
 const app = common.createApp();
+const conf = common.loadConf();
 const pgPool = common.createPSQLPool(
   conf.database.host,
   conf.database.port,
@@ -11,7 +12,6 @@ const pgPool = common.createPSQLPool(
   conf.database.users[conf.env].password,
   conf.database.dbNames[conf.env]
 );
-const conf = common.loadConf();
 
 // User System
 app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
