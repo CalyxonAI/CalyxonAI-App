@@ -12,7 +12,7 @@ function jsonErrorRes(status, code, body) {
 }
 
 function handleError(err) {
-  common.handleError(err);
+  common.logError(err);
   return jsonErrorRes(500, conf.errorIDs.NULL, "Error");
 }
 
