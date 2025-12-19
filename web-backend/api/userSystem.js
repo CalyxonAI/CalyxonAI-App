@@ -221,7 +221,7 @@ function logout() {
 async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   let decoded;
 
-  const validationError = common.validateValue("session", token);
+  const validationError = common.validateValue("session", session);
   if (validationError) return validationError;
 
   try {
