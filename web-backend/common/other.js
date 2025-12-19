@@ -60,9 +60,11 @@ function loadConf() {
 
 async function apiFunc(func, res, args) {
   const response = await func(...args);
-  response.cookies.forEach((cookie) => {
-    res.cookie(cookie.name, cookie.value, cookie.options);
-  });
+  if (response.cookie) {
+    response.cookies.forEach((cookie) => {
+      res.cookie(cookie.name, cookie.value, cookie.options);
+    });
+  }
   res.status(response.status).json(response.body);
 }
 
