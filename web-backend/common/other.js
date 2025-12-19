@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
 const common = require("./common");
 require("dotenv").config();
 
@@ -45,6 +46,7 @@ function createApp() {
   );
   app.use(requestIdMiddleware); // Attach Request ID to every request
   app.use(express.json());
+  app.use(cookieParser());
 
   return app;
 }
