@@ -2,7 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
-const common = require("./common");
+const errorHandling = require("./errorHandling");
 require("dotenv").config();
 
 function generateRequestId() {
@@ -74,17 +74,17 @@ async function apiFunc(func, res, args) {
 function validateValue(type, value) {
   if (type === "email") {
     if (!value || typeof value !== "string" || !value.includes("@")) {
-      return common.handleError("INVALID_EMAIL");
+      return errorHandling.handleError("INVALID_EMAIL");
     }
   }
   if (type === "accountexists") {
     if (!value || value === 0) {
-      return common.handleError("ACCOUNT_NOT_FOUND");
+      return errorHandling.handleError("ACCOUNT_NOT_FOUND");
     }
   }
   if (type === "accountnotexists") {
     if (value && value > 0) {
-      return common.handleError("ACCOUNT_ALREADY_EXISTS");
+      return errorHandling.handleError("ACCOUNT_ALREADY_EXISTS");
     }
   }
 

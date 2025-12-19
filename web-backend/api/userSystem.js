@@ -5,7 +5,7 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
   const { email } = reqBody;
 
   try {
-    if (!common.validateValue("email", email)) {
+    if (common.validateValue("email", email) != email) {
       return common.validateValue("email", email);
     }
 
@@ -44,7 +44,7 @@ async function verifyAuthOTPbyUser(
   const { email, otp } = reqBody;
 
   try {
-    if (!common.validateValue("email", email)) {
+    if (common.validateValue("email", email) != true) {
       return common.validateValue("email", email);
     }
 
@@ -100,7 +100,7 @@ async function signup(
 ) {
   const { name, email, company, website, opportunities } = reqBody;
 
-  if (!common.validateValue("email", email)) {
+  if (common.validateValue("email", email) != true) {
     return common.validateValue("email", email);
   }
 
@@ -113,7 +113,7 @@ async function signup(
     [auth0ID]
   );
 
-  if (!common.validateValue("accountnotexists", user.length)) {
+  if (common.validateValue("accountnotexists", user.length) != true) {
     return common.validateValue("accountnotexists", user.length);
   }
 
@@ -153,7 +153,7 @@ async function login(
 ) {
   const { email } = reqBody;
 
-  if (!common.validateValue("email", email)) {
+  if (common.validateValue("email", email) != true) {
     return common.validateValue("email", email);
   }
 
@@ -165,7 +165,7 @@ async function login(
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
     [auth0ID]
   );
-  if (!common.validateValue("accountexists", user.length)) {
+  if (common.validateValue("accountexists", user.length) != true) {
     return common.validateValue("accountexists", user.length);
   }
 
@@ -238,7 +238,7 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
     [auth0ID]
   );
-  if (!common.validateValue("accountexists", user.length)) {
+  if (common.validateValue("accountexists", user.length) != true) {
     return common.validateValue("accountexists", user.length);
   }
 
