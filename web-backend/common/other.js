@@ -45,7 +45,6 @@ function createApp() {
   );
   app.use(requestIdMiddleware); // Attach Request ID to every request
   app.use(express.json());
-  app.options("*", cors());
 
   return app;
 }
