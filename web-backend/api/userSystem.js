@@ -100,7 +100,12 @@ async function verifyAuthOTPbyUser(
         {
           name: "userIDToken",
           value: id_token,
-          options: { httpOnly: true, secure: true, sameSite: "none" },
+          options: {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            maxAge: 600 * 1000,
+          },
         },
       ],
     };
@@ -131,7 +136,12 @@ async function signup(
     return common.validateValue("email", email);
   }
 
-  const decoded = jwt.decode(userIDToken);
+  let decoded;
+  try {
+    decoded = jwt.verify(userIDToken, sessionSecret);
+  } catch (err) {
+    return common.handleError(err);
+  }
   const auth0Id = decoded.sub;
 
   let user = await common.runQuery(
@@ -146,7 +156,7 @@ async function signup(
 
   await common.addRowToTable(pgPool, usersTableName, undefined, [
     auth0Id,
-    email,
+    email.toLowerCase(),
     name,
     company,
     website,
@@ -179,13 +189,18 @@ async function login(
     return common.validateValue("email", email);
   }
 
-  const decoded = jwt.decode(userIDToken);
+  let decoded;
+  try {
+    decoded = jwt.verify(userIDToken, sessionSecret);
+  } catch (err) {
+    return common.handleError(err);
+  }
   const auth0ID = decoded.sub;
 
   let user = await common.runQuery(
     pgPool,
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
-    [auth0Id]
+    [auth0ID]
   );
   if (!common.validateValue("accountexists", user.rows.length)) {
     return common.validateValue("accountexists", user.rows.length);

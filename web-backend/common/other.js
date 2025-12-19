@@ -76,7 +76,7 @@ function loadConf() {
 
 async function apiFunc(func, res, args) {
   const response = await func(...args);
-  if (response.cookie) {
+  if (response.cookies && Array.isArray(response.cookies)) {
     response.cookies.forEach((cookie) => {
       res.cookie(cookie.name, cookie.value, cookie.options);
     });
@@ -84,20 +84,23 @@ async function apiFunc(func, res, args) {
   res.status(response.status).json(response.body);
 }
 
-function validateValue(validateWhat, value) {
-  if (validateWhat == "email") {
-    if (!value || !value.includes("@")) {
-      return common.handleError("Invalid Email");
-    }
-  } else if (validateWhat == "accountexists") {
-    if (!rowLength) {
-      return common.handleError("Invalid User");
-    }
-  } else if (validateWhat == "accountnotexists") {
-    if (rowLength) {
-      return common.handleError("User exists");
+function validateValue(type, value) {
+  if (type === "email") {
+    if (!value || typeof value !== "string" || !value.includes("@")) {
+      return handleError("INVALID_EMAIL");
     }
   }
+  if (type === "accountexists") {
+    if (!value || value === 0) {
+      return handleError("ACCOUNT_NOT_FOUND");
+    }
+  }
+  if (type === "accountnotexists") {
+    if (value && value > 0) {
+      return handleError("ACCOUNT_ALREADY_EXISTS");
+    }
+  }
+
   return true;
 }
 
