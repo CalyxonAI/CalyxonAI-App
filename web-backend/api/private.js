@@ -64,6 +64,7 @@ app.get(conf.apiEndpoints.user.getUser, async (req, res) => {
     req.cookies.session,
     conf.other.sessionSecret,
     pgPool,
+    conf.database.tableNames.users,
     req.requestId,
   ]);
 });

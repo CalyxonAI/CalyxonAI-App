@@ -224,7 +224,7 @@ function logout() {
   };
 }
 
-async function getUser(session, sessionSecret, pgPool, reqID) {
+async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   let decoded;
   try {
     decoded = jwt.verify(session, sessionSecret);
