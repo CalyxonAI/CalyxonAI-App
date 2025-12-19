@@ -87,7 +87,7 @@ function validateValue(type, value) {
       return errorHandling.handleError("ACCOUNT_ALREADY_EXISTS");
     }
   }
-  if (type === "sessiom") {
+  if (type === "session") {
     if (!session) {
       return errorHandling.handleError("NOT_AUTHENTICATED");
     }
