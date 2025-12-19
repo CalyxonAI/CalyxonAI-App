@@ -100,7 +100,7 @@ async function verifyAuthOTPbyUser(
         {
           name: "userIDToken",
           value: id_token,
-          options: { httpOnly: true, secure: true, sameSite: "lax" },
+          options: { httpOnly: true, secure: true, sameSite: "none" },
         },
       ],
     };
@@ -200,7 +200,7 @@ async function login(
       {
         name: "session",
         value: sessionToken,
-        options: { httpOnly: true, secure: true, sameSite: "lax" },
+        options: { httpOnly: true, secure: true, sameSite: "none" },
       },
     ],
   };
