@@ -149,14 +149,12 @@ async function signup(
     return common.validateValue("accountnotexists", user.length);
   }
 
-  await common.addRowToTable(pgPool, usersTableName, undefined, [
-    auth0Id,
-    email.toLowerCase(),
-    name,
-    company,
-    website,
-    opportunities,
-  ]);
+  await common.addRowToTable(
+    pgPool,
+    usersTableName,
+    ["auth0_id", "email", "name", "company_name", "website_url"],
+    [auth0Id, email.toLowerCase(), name, company, website, opportunities]
+  );
 
   response = await login(
     reqBody,
@@ -192,8 +190,8 @@ async function login(
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
     [auth0ID]
   );
-  if (!common.validateValue("accountexists", user.rows.length)) {
-    return common.validateValue("accountexists", user.rows.length);
+  if (!common.validateValue("accountexists", user.length)) {
+    return common.validateValue("accountexists", user.length);
   }
 
   const sessionToken = createSession(user[0].id, auth0ID, sessionSecret);
