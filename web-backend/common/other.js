@@ -54,7 +54,8 @@ function loadConf() {
   return walkAndClone(conf, (val) => {
     if (typeof val === "string" && val.startsWith(".env/")) {
       const envVarName = val.slice(5);
-      return process.env[envVarName] ?? null;
+      const envVal = process.env[envVarName];
+      return envVal ? envVal.trim() : null;
     }
     return val;
   });
