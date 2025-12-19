@@ -110,7 +110,7 @@ async function signup(
     [auth0ID]
   );
 
-  const validationError = common.validateValue("accountnotexists", user.length);
+  validationError = common.validateValue("accountnotexists", user.length);
   if (validationError) return validationError;
 
   await common.addRowToTable(
