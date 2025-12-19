@@ -1,7 +1,14 @@
+common = require("../common/common.js");
+jwt = require("jsonwebtoken");
+
 async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
   const { email } = reqBody;
 
   try {
+    if (!common.validateValue("email", email)) {
+      return common.validateValue("email", email);
+    }
+
     const response = await fetch(`https://${auth0Domain}/passwordless/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -15,14 +22,15 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
     const data = await response.json();
 
     if (!response.ok) {
-      let returnError = common.logError(data);
-      return {
-        status: 500,
-        body: {
-          success: false,
-          body: { errorCode: returnError.code, error: returnError.body },
-        },
-      };
+      // let returnError = common.logError(data);
+      // return {
+      //   status: returnError.status,
+      //   body: {
+      //     success: false,
+      //     body: { errorCode: returnError.code, error: returnError.body },
+      //   },
+      // };
+      return common.handleError(data);
     }
 
     return {
@@ -30,14 +38,15 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
       body: { success: true, body: {} },
     };
   } catch (err) {
-    let returnError = common.logError(err);
-    return {
-      status: 500,
-      body: {
-        success: false,
-        body: { errorCode: returnError.code, error: returnError.body },
-      },
-    };
+    // let returnError = common.logError(err);
+    // return {
+    //   status: returnError.status,
+    //   body: {
+    //     success: false,
+    //     body: { errorCode: returnError.code, error: returnError.body },
+    //   },
+    // };
+    return common.handleError(err);
   }
 }
 
@@ -51,6 +60,10 @@ async function verifyAuthOTPbyUser(
   const { email, otp } = reqBody;
 
   try {
+    if (!common.validateValue("email", email)) {
+      return common.validateValue("email", email);
+    }
+
     const tokenRes = await fetch(`https://${auth0Domain}/oauth/token`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -67,73 +80,146 @@ async function verifyAuthOTPbyUser(
     const data = await tokenRes.json();
 
     if (!tokenRes.ok) {
-      let returnError = common.logError(data);
-      return {
-        status: 500,
-        body: {
-          success: false,
-          body: { errorCode: returnError.code, error: returnError.body },
-        },
-      };
+      // let returnError = common.logError(data);
+      // return {
+      //   status: returnError.status,
+      //   body: {
+      //     success: false,
+      //     body: { errorCode: returnError.code, error: returnError.body },
+      //   },
+      // };
+      return common.handleError(data);
     }
 
     const { id_token } = data;
-    // const decoded = jwt.decode(id_token);
-
-    // const auth0Id = decoded.sub;
-    // const userEmail = decoded.email;
-
-    // let user = await db.query("SELECT * FROM users WHERE auth0_id = $1", [
-    //   auth0Id,
-    // ]);
-
-    // if (!user.rows.length) {
-    //   await db.query(
-    //     `INSERT INTO users (auth0_id, email, name, company_name, opportunities)
-    //  VALUES ($1, $2, $3, $4, $5)`,
-    //     [auth0Id, userEmail, name, company, opportunities]
-    //   );
-    // }
-    // const sessionToken = createSignedSession({ auth0Id });
-
-    // res.cookie("session", sessionToken, {
-    //   httpOnly: true,
-    //   secure: true,
-    //   sameSite: "lax",
-    // });
-
-    // res.json({ ok: true });
 
     return {
       status: 200,
       body: { success: true, body: { id: id_token } },
+      cookies: [
+        {
+          name: "userIDToken",
+          value: id_token,
+          options: { httpOnly: true, secure: true, sameSite: "lax" },
+        },
+      ],
     };
   } catch (err) {
-    let returnError = common.logError(err);
-    return {
-      status: 500,
-      body: {
-        success: false,
-        body: { errorCode: returnError.code, error: returnError.body },
-      },
-    };
+    //   let returnError = common.logError(err);
+    //   return {
+    //     status: returnError.status,
+    //     body: {
+    //       success: false,
+    //       body: { errorCode: returnError.code, error: returnError.body },
+    //     },
+    //   };
+    return common.handleError(err);
   }
 }
 
-async function signUpUser(reqBody) {
-  const { name, email, company, website, categories } = reqBody;
+async function signup(
+  reqBody,
+  userIDToken,
+  pgPool,
+  usersTableName,
+  sessionSecret,
+  reqId
+) {
+  const { name, email, company, website, opportunities } = reqBody;
 
-  console.log("Received signup data:", {
-    name,
+  if (!common.validateValue("email", email)) {
+    return common.validateValue("email", email);
+  }
+
+  const decoded = jwt.decode(userIDToken);
+  const auth0Id = decoded.sub;
+
+  let user = await common.runQuery(
+    pgPool,
+    `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+    [auth0Id]
+  );
+
+  if (!common.validateValue("accountnotexists", user.rows.length)) {
+    return common.validateValue("accountnotexists", user.rows.length);
+  }
+
+  await common.addRowToTable(pgPool, usersTableName, undefined, [
+    auth0Id,
     email,
+    name,
     company,
     website,
-    categories,
-  });
+    opportunities,
+  ]);
+
+  response = await login(
+    reqBody,
+    userIDToken,
+    pgPool,
+    usersTableName,
+    sessionSecret,
+    reqID
+  );
+
+  return response;
+}
+
+async function login(
+  reqBody,
+  userIDToken,
+  pgPool,
+  usersTableName,
+  sessionSecret,
+  reqID
+) {
+  const { email } = reqBody;
+
+  if (!common.validateValue("email", email)) {
+    return common.validateValue("email", email);
+  }
+
+  const decoded = jwt.decode(userIDToken);
+  const auth0ID = decoded.sub;
+
+  let user = await common.runQuery(
+    pgPool,
+    `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+    [auth0Id]
+  );
+  if (!common.validateValue("accountexists", user.rows.length)) {
+    return common.validateValue("accountexists", user.rows.length);
+  }
+
+  const sessionToken = createSession(user[0].id, auth0ID, sessionSecret);
+
+  return {
+    status: 200,
+    body: { success: true, body: { ok: true } },
+    cookies: [
+      {
+        name: "session",
+        value: sessionToken,
+        options: { httpOnly: true, secure: true, sameSite: "lax" },
+      },
+    ],
+  };
+}
+
+function createSession(userID, auth0ID, sessionSecret) {
+  return jwt.sign(
+    {
+      uid: userID,
+      auth0_id: auth0ID,
+    },
+    sessionSecret,
+    { expiresIn: "7d" }
+  );
 }
 
 module.exports = {
-  signUpUser,
+  signup,
+  login,
   sendAuthOTPtoUser,
   verifyAuthOTPbyUser,
 };

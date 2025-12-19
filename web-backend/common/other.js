@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const cors = require("cors");
+const common = require("./common");
 require("dotenv").config();
 
 function generateRequestId() {
@@ -57,7 +58,34 @@ function loadConf() {
   });
 }
 
+async function apiFunc(func, res, args) {
+  const response = await func(...args);
+  response.cookies.forEach((cookie) => {
+    res.cookie(cookie.name, cookie.value, cookie.options);
+  });
+  res.status(response.status).json(response.body);
+}
+
+function validateValue(validateWhat, value) {
+  if (validateWhat == "email") {
+    if (!value || !value.includes("@")) {
+      return common.handleError("Invalid Email");
+    }
+  } else if (validateWhat == "accountexists") {
+    if (!rowLength) {
+      return common.handleError("Invalid User");
+    }
+  } else if (validateWhat == "accountnotexists") {
+    if (rowLength) {
+      return common.handleError("User exists");
+    }
+  }
+  return true;
+}
+
 module.exports = {
   createApp,
   loadConf,
+  apiFunc,
+  validateValue,
 };

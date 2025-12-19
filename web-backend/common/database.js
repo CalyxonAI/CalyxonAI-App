@@ -8,6 +8,42 @@ function createPSQLPool(host, port, user, password, database) {
   return pool;
 }
 
+async function runQuery(pgPool, query, args = undefined) {
+  const result = args
+    ? await pgPool.query(query, args)
+    : await pgPool.query(query);
+
+  return result.rows;
+}
+
+async function addRowToTable(pgPool, tableName, columns = undefined, values) {
+  if (!columns) {
+    const rows = await runQuery(
+      pgPool,
+      `
+      SELECT column_name
+      FROM information_schema.columns
+      WHERE table_name = $1
+      ORDER BY ordinal_position
+      `,
+      [tableName]
+    );
+    columns = rows.map((r) => r.column_name);
+  }
+
+  const placeholders = values.map((_, i) => `$${i + 1}`).join(", ");
+
+  const query = `
+    INSERT INTO ${tableName} (${columns.join(", ")})
+    VALUES (${placeholders})
+    RETURNING *
+  `;
+
+  return runQuery(pgPool, query, values)[0];
+}
+
 module.exports = {
   createPSQLPool,
+  addRowToTable,
+  runQuery,
 };

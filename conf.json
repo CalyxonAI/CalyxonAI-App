@@ -20,6 +20,10 @@
       "production": "productionmain",
       "stage": "stagedb",
       "development": "testdb"
+    },
+    "tableNames": {
+      "users": "users",
+      "availiableOpportunities": "opportunity_sectors"
     }
   },
   "ports": {
@@ -61,5 +65,8 @@
     "domain": "calyxonai.eu.auth0.com",
     "clientID": ".env/auth0_clientid",
     "clientSecret": ".env/auth0_clientSecret"
+  },
+  "other": {
+    "sessionSecret": ".env/sessionSecret"
   }
 }
