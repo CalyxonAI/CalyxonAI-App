@@ -136,12 +136,7 @@ async function signup(
     return common.validateValue("email", email);
   }
 
-  let decoded;
-  try {
-    decoded = jwt.verify(userIDToken, sessionSecret);
-  } catch (err) {
-    return common.handleError(err);
-  }
+  const decoded = jwt.decode(userIDToken);
   const auth0Id = decoded.sub;
 
   let user = await common.runQuery(
@@ -189,12 +184,7 @@ async function login(
     return common.validateValue("email", email);
   }
 
-  let decoded;
-  try {
-    decoded = jwt.verify(userIDToken, sessionSecret);
-  } catch (err) {
-    return common.handleError(err);
-  }
+  const decoded = jwt.decode(userIDToken);
   const auth0ID = decoded.sub;
 
   let user = await common.runQuery(
