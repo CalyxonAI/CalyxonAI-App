@@ -221,7 +221,7 @@ function logout() {
 async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   let decoded;
 
-  const validationError = common.validateValue("session", session);
+  let validationError = common.validateValue("session", session);
   if (validationError) return validationError;
 
   try {
@@ -236,10 +236,8 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
     [auth0ID]
   );
-  console.log(auth0ID, decoded, session, user);
-  if (common.validateValue("accountexists", user.length) != true) {
-    return common.validateValue("accountexists", user.length);
-  }
+  validationError = common.validateValue("accountexists", user.length);
+  if (validationError) return validationError;
 
   return {
     status: 200,
