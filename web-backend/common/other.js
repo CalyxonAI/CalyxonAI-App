@@ -88,7 +88,7 @@ function validateValue(type, value) {
     }
   }
   if (type === "session") {
-    if (!session) {
+    if (!value) {
       return errorHandling.handleError("NOT_AUTHENTICATED");
     }
   }
