@@ -228,7 +228,7 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   let decoded;
 
   if (common.validateValue("session", session) != true) {
-    return common.validateValue("accountexists", user.length);
+    return common.validateValue("session", session);
   }
 
   try {
