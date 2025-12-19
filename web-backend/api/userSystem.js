@@ -226,6 +226,11 @@ function logout() {
 
 async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   let decoded;
+
+  if (common.validateValue("session", session) != true) {
+    return common.validateValue("accountexists", user.length);
+  }
+
   try {
     decoded = jwt.verify(session, sessionSecret);
   } catch (err) {
