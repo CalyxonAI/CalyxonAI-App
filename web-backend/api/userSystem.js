@@ -261,6 +261,7 @@ module.exports = {
   signup,
   login,
   logout,
+  getUser,
   sendAuthOTPtoUser,
   verifyAuthOTPbyUser,
 };
