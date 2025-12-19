@@ -22,30 +22,14 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
     const data = await response.json();
 
     if (!response.ok) {
-      // let returnError = common.logError(data);
-      // return {
-      //   status: returnError.status,
-      //   body: {
-      //     success: false,
-      //     body: { errorCode: returnError.code, error: returnError.body },
-      //   },
-      // };
       return common.handleError(data);
     }
 
     return {
       status: 200,
-      body: { success: true, body: {} },
+      body: { success: true, body: { sendOTP: true } },
     };
   } catch (err) {
-    // let returnError = common.logError(err);
-    // return {
-    //   status: returnError.status,
-    //   body: {
-    //     success: false,
-    //     body: { errorCode: returnError.code, error: returnError.body },
-    //   },
-    // };
     return common.handleError(err);
   }
 }
@@ -80,14 +64,6 @@ async function verifyAuthOTPbyUser(
     const data = await tokenRes.json();
 
     if (!tokenRes.ok) {
-      // let returnError = common.logError(data);
-      // return {
-      //   status: returnError.status,
-      //   body: {
-      //     success: false,
-      //     body: { errorCode: returnError.code, error: returnError.body },
-      //   },
-      // };
       return common.handleError(data);
     }
 
@@ -95,7 +71,7 @@ async function verifyAuthOTPbyUser(
 
     return {
       status: 200,
-      body: { success: true, body: { id: id_token } },
+      body: { success: true, body: { verifiedOTP: true } },
       cookies: [
         {
           name: "userIDToken",
@@ -110,14 +86,6 @@ async function verifyAuthOTPbyUser(
       ],
     };
   } catch (err) {
-    //   let returnError = common.logError(err);
-    //   return {
-    //     status: returnError.status,
-    //     body: {
-    //       success: false,
-    //       body: { errorCode: returnError.code, error: returnError.body },
-    //     },
-    //   };
     return common.handleError(err);
   }
 }
@@ -205,12 +173,22 @@ async function login(
 
   return {
     status: 200,
-    body: { success: true, body: { ok: true } },
+    body: { success: true, body: { loggedIn: true } },
     cookies: [
       {
         name: "session",
         value: sessionToken,
-        options: { httpOnly: true, secure: true, sameSite: "none" },
+        options: { httpOnly: true, secure: true, sameSite: "lax" },
+      },
+      {
+        name: "userIDToken",
+        value: "",
+        options: {
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          maxAge: 0,
+        },
       },
     ],
   };
@@ -227,9 +205,62 @@ function createSession(userID, auth0ID, sessionSecret) {
   );
 }
 
+function logout() {
+  return {
+    status: 200,
+    body: { success: true, body: { loggedOut: true } },
+    cookies: [
+      {
+        name: "session",
+        value: "",
+        options: {
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          maxAge: 0,
+        },
+      },
+    ],
+  };
+}
+
+async function getUser(session, sessionSecret, pgPool, reqID) {
+  let decoded;
+  try {
+    decoded = jwt.verify(session, sessionSecret);
+  } catch (err) {
+    return common.handleError(err);
+  }
+  const auth0ID = decoded.sub;
+
+  let user = await common.runQuery(
+    pgPool,
+    `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+    [auth0ID]
+  );
+  if (!common.validateValue("accountexists", user.length)) {
+    return common.validateValue("accountexists", user.length);
+  }
+
+  return {
+    status: 200,
+    body: {
+      success: true,
+      body: {
+        email: user[0].email,
+        name: user[0].name,
+        company: user[0].company_name,
+        website: user[0].website_url,
+        opportunities: user[0].opportunities,
+      },
+    },
+  };
+}
+
 module.exports = {
   signup,
   login,
+  logout,
   sendAuthOTPtoUser,
   verifyAuthOTPbyUser,
 };

@@ -2,8 +2,12 @@ const { Pool } = require("pg");
 
 function createPSQLPool(host, port, user, password, database) {
   const pool = new Pool({
-    connectionString:
-      "postgres://devmain:devmain%23db004%40calyxonai@localhost:5432/testdb",
+    user: user,
+    host: host,
+    database: database,
+    password: password,
+    port: port,
+    // connectionString:      "postgres://devmain:devmain%23db004%40calyxonai@localhost:5432/testdb"
   });
   return pool;
 }

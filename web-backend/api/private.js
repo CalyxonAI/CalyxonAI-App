@@ -4,18 +4,17 @@ userSystem = require("./userSystem");
 getAvailOppors = require("./getAvailiableOpportunities");
 
 const app = common.createApp();
-const pgPool = common.createPSQLPool();
+const pgPool = common.createPSQLPool(
+  conf.database.host,
+  conf.database.port,
+  conf.database.users[conf.env].username,
+  conf.database.users[conf.env].password,
+  conf.database.dbNames[conf.env]
+);
 const conf = common.loadConf();
 
 // User System
 app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
-  // const response = await userSystem.sendAuthOTPtoUser(
-  //   req.body,
-  //   conf.Auth0.domain,
-  //   conf.Auth0.clientID,
-  //   req.requestId
-  // );
-  // res.status(response.status).json(response.body);
   common.apiFunc(userSystem.sendAuthOTPtoUser, res, [
     req.body,
     conf.Auth0.domain,
@@ -25,19 +24,6 @@ app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
 });
 
 app.post(conf.apiEndpoints.user.verifyAuthOTPbyUser, async (req, res) => {
-  // const response = await userSystem.verifyAuthOTPbyUser(
-  //   req.body,
-  //   conf.Auth0.domain,
-  //   conf.Auth0.clientID,
-  //   conf.Auth0.clientSecret,
-  //   req.requestId
-  // );
-  // res.cookie(response.cookies[0].name, id_token, {
-  //   httpOnly: true,
-  //   secure: true,
-  //   sameSite: "lax",
-  // });
-  // res.status(response.status).json(response.body);
   common.apiFunc(userSystem.verifyAuthOTPbyUser, res, [
     req.body,
     conf.Auth0.domain,
@@ -69,15 +55,23 @@ app.post(conf.apiEndpoints.user.loginUser, async (req, res) => {
   ]);
 });
 
+app.post(conf.apiEndpoints.user.logoutUser, async (req, res) => {
+  common.apiFunc(userSystem.logout, res, []);
+});
+
+app.post(conf.apiEndpoints.user.getUser, async (req, res) => {
+  common.apiFunc(userSystem.getUser, res, [
+    req.cookies.session,
+    conf.other.sessionSecret,
+    pgPool,
+    req.requestId,
+  ]);
+});
+
 // Get Availiable Opportunities
 app.get(
   conf.apiEndpoints.other.getAvailiableOpportunities,
   async (req, res) => {
-    // const response = await getAvailOppors.getAvailiableOpportunities(
-    //   pgPool,
-    //   req.requestId
-    // );
-    // res.status(response.status).json(response.body);
     common.apiFunc(getAvailOppors.getAvailiableOpportunities, res, [
       pgPool,
       req.requestId,
