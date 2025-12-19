@@ -27,23 +27,7 @@ function requestIdMiddleware(req, res, next) {
 function createApp() {
   const app = express();
 
-  const allowedOrigins = [
-    "https://calyxonai.com",
-    "https://www.convertsimple.com",
-  ];
-
-  app.use(
-    cors({
-      origin: function (origin, callback) {
-        if (!origin) return callback(null, true); // server-to-server
-        if (allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        callback(new Error("Not allowed by CORS"));
-      },
-      credentials: true,
-    })
-  );
+  app.use(cors());
   app.use(requestIdMiddleware); // Attach Request ID to every request
   app.use(express.json());
   app.use(cookieParser());

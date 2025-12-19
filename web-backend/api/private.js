@@ -48,7 +48,6 @@ app.post(conf.apiEndpoints.user.verifyAuthOTPbyUser, async (req, res) => {
 });
 
 app.post(conf.apiEndpoints.user.signupUser, async (req, res) => {
-  console.log(req.cookies);
   common.apiFunc(userSystem.signup, res, [
     req.body,
     req.cookies.userIDToken,
@@ -60,7 +59,6 @@ app.post(conf.apiEndpoints.user.signupUser, async (req, res) => {
 });
 
 app.post(conf.apiEndpoints.user.loginUser, async (req, res) => {
-  console.log(req.cookies);
   common.apiFunc(userSystem.login, res, [
     req.body,
     req.cookies.userIDToken,

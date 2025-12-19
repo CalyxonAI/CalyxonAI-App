@@ -103,9 +103,7 @@ async function verifyAuthOTPbyUser(
           options: {
             httpOnly: true,
             secure: true,
-            sameSite: "None",
-            domain: ".calyxonai.com", // 🔥 REQUIRED
-            path: "/", // 🔥 REQUIRED
+            sameSite: "lax",
             maxAge: 600 * 1000,
           },
         },
@@ -147,8 +145,8 @@ async function signup(
     [auth0Id]
   );
 
-  if (!common.validateValue("accountnotexists", user.rows.length)) {
-    return common.validateValue("accountnotexists", user.rows.length);
+  if (!common.validateValue("accountnotexists", user.length)) {
+    return common.validateValue("accountnotexists", user.length);
   }
 
   await common.addRowToTable(pgPool, usersTableName, undefined, [
