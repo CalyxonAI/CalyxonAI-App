@@ -142,7 +142,7 @@ async function signup(
   let user = await common.runQuery(
     pgPool,
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
-    [auth0Id]
+    [auth0ID]
   );
 
   if (!common.validateValue("accountnotexists", user.length)) {
