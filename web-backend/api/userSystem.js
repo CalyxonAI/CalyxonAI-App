@@ -231,7 +231,7 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   } catch (err) {
     return common.handleError(err);
   }
-  const auth0ID = decoded.sub;
+  const auth0ID = decoded.auth0_id;
 
   let user = await common.runQuery(
     pgPool,
