@@ -55,11 +55,11 @@ app.post(conf.apiEndpoints.user.loginUser, async (req, res) => {
   ]);
 });
 
-app.post(conf.apiEndpoints.user.logoutUser, async (req, res) => {
+app.get(conf.apiEndpoints.user.logoutUser, async (req, res) => {
   common.apiFunc(userSystem.logout, res, []);
 });
 
-app.post(conf.apiEndpoints.user.getUser, async (req, res) => {
+app.get(conf.apiEndpoints.user.getUser, async (req, res) => {
   common.apiFunc(userSystem.getUser, res, [
     req.cookies.session,
     conf.other.sessionSecret,
