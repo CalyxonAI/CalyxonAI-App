@@ -74,17 +74,17 @@ async function apiFunc(func, res, args) {
 function validateValue(type, value) {
   if (type === "email") {
     if (!value || typeof value !== "string" || !value.includes("@")) {
-      return handleError("INVALID_EMAIL");
+      return common.handleError("INVALID_EMAIL");
     }
   }
   if (type === "accountexists") {
     if (!value || value === 0) {
-      return handleError("ACCOUNT_NOT_FOUND");
+      return common.handleError("ACCOUNT_NOT_FOUND");
     }
   }
   if (type === "accountnotexists") {
     if (value && value > 0) {
-      return handleError("ACCOUNT_ALREADY_EXISTS");
+      return common.handleError("ACCOUNT_ALREADY_EXISTS");
     }
   }
 

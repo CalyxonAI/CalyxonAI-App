@@ -1,7 +1,6 @@
 const { Pool } = require("pg");
 
 function createPSQLPool(host, port, user, password, database) {
-  console.log(host, port, user, password, database);
   const pool = new Pool({
     user: user,
     host: host,
