@@ -103,7 +103,7 @@ async function verifyAuthOTPbyUser(
           options: {
             httpOnly: true,
             secure: true,
-            sameSite: "none",
+            sameSite: "None",
             maxAge: 600 * 1000,
           },
         },

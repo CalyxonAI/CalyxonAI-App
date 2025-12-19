@@ -59,6 +59,7 @@ app.post(conf.apiEndpoints.user.signupUser, async (req, res) => {
 });
 
 app.post(conf.apiEndpoints.user.loginUser, async (req, res) => {
+  console.log(req.cookies);
   common.apiFunc(userSystem.login, res, [
     req.body,
     req.cookies.userIDToken,
