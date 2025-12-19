@@ -1,5 +1,5 @@
 const conf = require("../../conf.json");
-const common = require("./common");
+const logging = require("./logging");
 
 function jsonErrorRes(status, code, body) {
   return {
@@ -12,7 +12,7 @@ function jsonErrorRes(status, code, body) {
 }
 
 function handleError(err) {
-  common.logError(err);
+  logging.logError(err);
   return jsonErrorRes(500, conf.errorIDs.NULL, "Error");
 }
 
