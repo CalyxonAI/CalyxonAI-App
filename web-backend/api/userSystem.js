@@ -238,6 +238,7 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
     [auth0ID]
   );
+  console.log(auth0ID, decoded, session, user);
   if (common.validateValue("accountexists", user.length) != true) {
     return common.validateValue("accountexists", user.length);
   }
