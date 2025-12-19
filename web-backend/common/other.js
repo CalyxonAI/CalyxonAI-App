@@ -93,7 +93,7 @@ function validateValue(type, value) {
     }
   }
 
-  return true;
+  return null;
 }
 
 module.exports = {

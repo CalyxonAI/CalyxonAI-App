@@ -5,9 +5,8 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
   const { email } = reqBody;
 
   try {
-    if (common.validateValue("email", email) != email) {
-      return common.validateValue("email", email);
-    }
+    let validationError = common.validateValue("email", email);
+    if (validationError) return validationError;
 
     const response = await fetch(`https://${auth0Domain}/passwordless/start`, {
       method: "POST",
@@ -44,9 +43,8 @@ async function verifyAuthOTPbyUser(
   const { email, otp } = reqBody;
 
   try {
-    if (common.validateValue("email", email) != true) {
-      return common.validateValue("email", email);
-    }
+    let validationError = common.validateValue("email", email);
+    if (validationError) return validationError;
 
     const tokenRes = await fetch(`https://${auth0Domain}/oauth/token`, {
       method: "POST",
@@ -100,9 +98,8 @@ async function signup(
 ) {
   const { name, email, company, website, opportunities } = reqBody;
 
-  if (common.validateValue("email", email) != true) {
-    return common.validateValue("email", email);
-  }
+  let validationError = common.validateValue("email", email);
+  if (validationError) return validationError;
 
   const decoded = jwt.decode(userIDToken);
   const auth0ID = decoded.sub;
@@ -113,9 +110,8 @@ async function signup(
     [auth0ID]
   );
 
-  if (common.validateValue("accountnotexists", user.length) != true) {
-    return common.validateValue("accountnotexists", user.length);
-  }
+  const validationError = common.validateValue("accountnotexists", user.length);
+  if (validationError) return validationError;
 
   await common.addRowToTable(
     pgPool,
@@ -153,9 +149,8 @@ async function login(
 ) {
   const { email } = reqBody;
 
-  if (common.validateValue("email", email) != true) {
-    return common.validateValue("email", email);
-  }
+  let validationError = common.validateValue("email", email);
+  if (validationError) return validationError;
 
   const decoded = jwt.decode(userIDToken);
   const auth0ID = decoded.sub;
@@ -165,9 +160,8 @@ async function login(
     `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
     [auth0ID]
   );
-  if (common.validateValue("accountexists", user.length) != true) {
-    return common.validateValue("accountexists", user.length);
-  }
+  validationError = common.validateValue("accountexists", user.length);
+  if (validationError) return validationError;
 
   const sessionToken = createSession(user[0].id, auth0ID, sessionSecret);
 
@@ -227,9 +221,8 @@ function logout() {
 async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   let decoded;
 
-  if (common.validateValue("session", session) != true) {
-    return common.validateValue("session", session);
-  }
+  const validationError = common.validateValue("session", token);
+  if (validationError) return validationError;
 
   try {
     decoded = jwt.verify(session, sessionSecret);
