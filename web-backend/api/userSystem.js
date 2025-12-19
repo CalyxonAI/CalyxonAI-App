@@ -128,7 +128,7 @@ async function signup(
   pgPool,
   usersTableName,
   sessionSecret,
-  reqId
+  reqID
 ) {
   const { name, email, company, website, opportunities } = reqBody;
 
