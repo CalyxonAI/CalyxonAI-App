@@ -104,6 +104,8 @@ async function verifyAuthOTPbyUser(
             httpOnly: true,
             secure: true,
             sameSite: "None",
+            domain: ".calyxonai.com", // 🔥 REQUIRED
+            path: "/", // 🔥 REQUIRED
             maxAge: 600 * 1000,
           },
         },
