@@ -31,6 +31,15 @@ function createApp() {
   app.use(requestIdMiddleware); // Attach Request ID to every request
   app.use(express.json());
   app.use(cookieParser());
+  app.use((req, res, next) => {
+    const ip =
+      req.ip ||
+      req.headers["x-forwarded-for"]?.split(",")[0] ||
+      req.socket.remoteAddress;
+    req.ip = ip;
+
+    next();
+  }); // Run needed code for every request
 
   return app;
 }

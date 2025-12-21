@@ -6,7 +6,7 @@ function renderDashboardPage() {
   const mainDashboardPage = conf["paths"]["Frontend"]["dashboardPage"];
   const dashboardPageComponents = conf["paths"]["Frontend"]["dashboardPageDir"];
 
-  let html = fs.readFileSync(mainAuthPage, "utf8");
+  let html = fs.readFileSync(mainDashboardPage, "utf8");
 
   //   html = html.replace(
   //     "[[style]]",
