@@ -6,6 +6,7 @@ const app = common.createApp();
 // Import page renders
 const { renderHomePage } = require("./home");
 const { renderAuthPage } = require("./auth");
+const { renderDashboardPage } = require("./dashboard");
 
 app.get("/", (req, res) => {
   const html = renderHomePage();
@@ -14,6 +15,11 @@ app.get("/", (req, res) => {
 
 app.get("/auth", (req, res) => {
   const html = renderAuthPage(req.query.signup);
+  res.send(html);
+});
+
+app.get("/dashboard", (req, res) => {
+  const html = renderDashboardPage(req.query.signup);
   res.send(html);
 });
 

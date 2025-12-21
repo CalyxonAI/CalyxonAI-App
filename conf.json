@@ -51,7 +51,9 @@
       "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
       "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home",
       "authPage": "/home/webmain/htdocs/calyxonai.com/auth.html",
-      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth"
+      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth",
+      "dashboardPage": "/home/webmain/htdocs/calyxonai.com/dashboard.html",
+      "dashboardPageDir": "/home/webmain/htdocs/calyxonai.com/Dashboard"
     }
   },
   "urls": {

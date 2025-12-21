@@ -102,9 +102,6 @@ function renderHomePage() {
     conf.apiEndpoints.user.verifyAuthOTPbyUser
   );
 
-  html = html.replace("[[signup_url]]", conf["urls"]["signupPage"]);
-  html = html.replace("[[login_url]]", conf["urls"]["loginPage"]);
-
   return html;
 }
 
