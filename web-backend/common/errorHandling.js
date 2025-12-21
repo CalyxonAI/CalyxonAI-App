@@ -13,7 +13,7 @@ function jsonErrorRes(status, code, body) {
 
 function handleError(err) {
   logging.logError(err);
-  return jsonErrorRes(500, conf.errorIDs.NULL, "Error");
+  return jsonErrorRes(500, conf.errorIDs.NULL, err);
 }
 
 module.exports = {
