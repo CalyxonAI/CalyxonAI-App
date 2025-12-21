@@ -87,6 +87,21 @@ function renderHomePage() {
     fs.readFileSync(path.join(homePageComponents, "script.js"), "utf8")
   );
 
+  html = html.replace(
+    "[[getAvailOpporEndpoint]]",
+    conf.apiEndpoints.other.getAvailiableOpportunities
+  );
+  html = html.replace("[[signupEndpoint]]", conf.apiEndpoints.user.signupUser);
+  html = html.replace("[[loginEndpoint]]", conf.apiEndpoints.user.loginUser);
+  html = html.replace(
+    "[[sendOTPEndpoint]]",
+    conf.apiEndpoints.user.sendAuthOTPtoUser
+  );
+  html = html.replace(
+    "[[verifyOTPEndpoint]]",
+    conf.apiEndpoints.user.verifyAuthOTPbyUser
+  );
+
   html = html.replace("[[signup_url]]", conf["urls"]["signupPage"]);
   html = html.replace("[[login_url]]", conf["urls"]["loginPage"]);
 
