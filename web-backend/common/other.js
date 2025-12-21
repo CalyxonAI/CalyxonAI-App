@@ -38,6 +38,8 @@ function createApp() {
       req.socket.remoteAddress;
     req.ip = ip;
 
+    console.log(req.body);
+
     next();
   }); // Run needed code for every request
 
