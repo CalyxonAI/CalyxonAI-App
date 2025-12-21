@@ -69,6 +69,17 @@ app.get(conf.apiEndpoints.user.getUser, async (req, res) => {
   ]);
 });
 
+app.get(conf.apiEndpoints.user.editUser, async (req, res) => {
+  common.apiFunc(userSystem.editUser, res, [
+    req.body,
+    req.cookies.session,
+    conf.other.sessionSecret,
+    pgPool,
+    conf.database.tableNames.users,
+    req.requestId,
+  ]);
+});
+
 // Get Availiable Opportunities
 app.get(
   conf.apiEndpoints.other.getAvailiableOpportunities,

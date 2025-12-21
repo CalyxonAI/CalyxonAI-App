@@ -38,7 +38,8 @@
       "signupUser": "/api/private/user/signup",
       "loginUser": "/api/private/user/login",
       "logoutUser": "/api/private/user/logout",
-      "getUser": "/api/private/user/getUser"
+      "getUser": "/api/private/user/getUser",
+      "editUser": "/api/private/user/editUser"
     },
     "other": {
       "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"

@@ -188,17 +188,6 @@ async function login(
   };
 }
 
-function createSession(userID, auth0ID, sessionSecret) {
-  return jwt.sign(
-    {
-      uid: userID,
-      auth0_id: auth0ID,
-    },
-    sessionSecret,
-    { expiresIn: "7d" }
-  );
-}
-
 function logout() {
   return {
     status: 200,
@@ -254,11 +243,73 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   };
 }
 
+async function editUser(
+  reqBody,
+  session,
+  sessionSecret,
+  pgPool,
+  usersTableName,
+  reqID
+) {
+  const { name, email, company, website, opportunities } = reqBody;
+}
+
+function createSession(userID, auth0ID, sessionSecret) {
+  return jwt.sign(
+    {
+      uid: userID,
+      auth0_id: auth0ID,
+    },
+    sessionSecret,
+    { expiresIn: "7d" }
+  );
+}
+
+// function requireSession(sessionSecret) {
+//   return (req, res, next) => {
+//     const sessionToken = req.cookies.session;
+
+//     if (!sessionToken) {
+//       return res
+//         .status(401)
+//         .json(
+//           errorHandling.jsonErrorRes(401, "NOT_AUTHENTICATED", "Login required")
+//             .body
+//         );
+//     }
+
+//     try {
+//       const decoded = jwt.verify(sessionToken, sessionSecret);
+
+//       // attach to request for downstream handlers
+//       req.session = {
+//         userId: decoded.uid,
+//         auth0Id: decoded.auth0_id,
+//         iat: decoded.iat,
+//         exp: decoded.exp,
+//       };
+
+//       next();
+//     } catch (err) {
+//       return res
+//         .status(401)
+//         .json(
+//           errorHandling.jsonErrorRes(
+//             401,
+//             "INVALID_SESSION",
+//             "Session expired or invalid"
+//           ).body
+//         );
+//     }
+//   };
+// }
+
 module.exports = {
   signup,
   login,
   logout,
   getUser,
+  editUser,
   sendAuthOTPtoUser,
   verifyAuthOTPbyUser,
 };
