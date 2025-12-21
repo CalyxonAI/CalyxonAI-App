@@ -97,6 +97,7 @@ async function signup(
   reqID
 ) {
   const { name, email, company, website, opportunities } = reqBody;
+  console.log(reqBody);
 
   let validationError = common.validateValue("email", email);
   if (validationError) return validationError;
@@ -148,6 +149,7 @@ async function login(
   reqID
 ) {
   const { email } = reqBody;
+  console.log(reqBody);
 
   let validationError = common.validateValue("email", email);
   if (validationError) return validationError;
