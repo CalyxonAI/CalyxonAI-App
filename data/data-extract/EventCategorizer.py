@@ -443,8 +443,8 @@ def main() -> int:
 
     print(f"[EventCategorizerAI] Input:  {in_path}")
     print(f"[EventCategorizerAI] Output: {out_path}")
-    print(f"[EventCategorizerAI] Records read:    {total}")
-    print(f"[EventCategorizerAI] Records written: {written}")
+    print(f"[EventCategorizerAI] Events read:    {total}")
+    print(f"[EventCategorizerAI] Events written: {written}")
     print(f"[EventCategorizerAI] max_labels={defaults.max_labels}, threshold={defaults.threshold}")
     return 0
 

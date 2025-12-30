@@ -3,7 +3,7 @@
 RSS_Event_Collector.py
 
 Purpose
--------
+------- collect_rss_events
 Fetch RSS feeds from a configured list of sources and write a unified event stream.
 
 This collector is intentionally "dumb":
