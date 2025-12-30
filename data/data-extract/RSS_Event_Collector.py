@@ -59,7 +59,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "Data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-CONFIG_PATH = BASE_DIR / "funding_rss_sources.json"   # keep existing name to avoid breaking setup
+CONFIG_PATH = BASE_DIR / "Web3_rss_sources.json"   # keep existing name to avoid breaking setup
 EVENTS_JSON_PATH = DATA_DIR / "events.json"
 EVENTS_JSONL_PATH = DATA_DIR / "events.jsonl"
 

@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """
-ContactEnricher.py
+ContactEnricher.py (defaults: fetch article + contact pages)
 
 Purpose
 -------
 Best-effort extraction of contact information for each RSS event, suitable for UI display
 and downstream outreach workflows.
 
-Conservative by design:
-- Prioritizes public, site-owned contact methods (same domain as the article link).
-- Extracts author name/profile if present in the RSS item.
-- Extracts emails + contact/press/about URLs + social links.
-- Enforces same-domain rule to avoid collecting unrelated contact details.
+DEFAULT BEHAVIOR (per your request)
+-----------------------------------
+- Fetch article HTML: ON
+- Fetch likely contact pages: ON
+- Sleep between fetches: 0.3 seconds
+
+You can disable at runtime with:
+- --no-fetch-article
+- --no-fetch-contact-pages
+- --sleep <seconds>
 
 Input  (default):  ./Data/events_clean.jsonl
 Output (default): ./Data/events_enriched.jsonl
@@ -22,14 +27,17 @@ pip install requests beautifulsoup4 lxml
 
 Usage
 -----
-# Fast mode (no network fetch)
+# Default (fetch article + contact pages, sleep 0.3)
 python ContactEnricher.py
 
-# Fetch article HTML (slower, better coverage)
-python ContactEnricher.py --fetch-article
+# Disable contact page crawl
+python ContactEnricher.py --no-fetch-contact-pages
 
-# Also fetch likely contact pages (same domain) (slowest, best coverage)
-python ContactEnricher.py --fetch-article --fetch-contact-pages --sleep 0.2
+# Disable all fetching (fastest)
+python ContactEnricher.py --no-fetch-article --no-fetch-contact-pages
+
+# Change politeness delay
+python ContactEnricher.py --sleep 0.1
 """
 
 from __future__ import annotations
@@ -46,6 +54,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
+progress_every = 10
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_DIR = SCRIPT_DIR / "Data"
@@ -68,7 +77,6 @@ BAD_EMAIL_PREFIXES = (
     "noreply", "no-reply", "do-not-reply", "donotreply",
     "notifications@", "mailer-daemon"
 )
-
 BAD_EMAIL_DOMAINS = {"example.com", "email.com", "domain.com"}
 
 
@@ -90,14 +98,17 @@ def iter_jsonl(path: Path) -> Iterable[Dict[str, Any]]:
             yield json.loads(line)
 
 
+
 def write_jsonl(path: Path, records: Iterable[Dict[str, Any]]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     n = 0
-    with path.open("w", encoding="utf-8") as f:
+    with path.open("w", encoding="utf-8", newline="\n") as f:
         for r in records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\\n")
+            f.write(json.dumps(r, ensure_ascii=False))
+            f.write("\n")
             n += 1
     return n
+
 
 
 def get_domain(url: str) -> str:
@@ -242,8 +253,10 @@ def enrich_one(event: Dict[str, Any], session: requests.Session, cfg: FetchConfi
         for e in EMAIL_RE.findall(blob):
             if is_bad_email(e):
                 continue
+            if not base_domain:
+                continue
             dom = e.split("@")[-1].lower()
-            if base_domain and (dom == base_domain or dom.endswith("." + base_domain)):
+            if dom == base_domain or dom.endswith("." + base_domain):
                 emails.add(e)
 
         for sk, pat in SOCIAL_PATTERNS.items():
@@ -275,7 +288,6 @@ def enrich_one(event: Dict[str, Any], session: requests.Session, cfg: FetchConfi
     fetched_any = False
     article_links: List[str] = []
 
-    # Fetch article HTML if enabled
     if cfg.fetch_article and link:
         html = fetch_html(session, link, timeout=cfg.timeout, max_chars=cfg.max_html_chars)
         if html:
@@ -287,7 +299,6 @@ def enrich_one(event: Dict[str, Any], session: requests.Session, cfg: FetchConfi
         if cfg.sleep_s:
             time.sleep(cfg.sleep_s)
 
-    # Fetch contact pages if enabled
     if cfg.fetch_contact_pages and base_domain:
         candidates = pick_contact_page_candidates(article_links, link, base_domain)
         for cu in candidates:
@@ -330,32 +341,41 @@ def enrich_one(event: Dict[str, Any], session: requests.Session, cfg: FetchConfi
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Enrich events with contact info (best-effort, conservative).")
+
     ap.add_argument("--input", default=str(DEFAULT_INPUT), help=f"Input JSONL. Default: {DEFAULT_INPUT}")
     ap.add_argument("--output", default=str(DEFAULT_OUTPUT), help=f"Output JSONL. Default: {DEFAULT_OUTPUT}")
-    ap.add_argument("--fetch-article", action="store_true", help="Fetch article HTML for better coverage (slower).")
-    ap.add_argument("--fetch-contact-pages", action="store_true", help="Also fetch likely contact pages (same domain) (slower).")
+
+    # Defaults requested: fetching ON
+    ap.add_argument("--no-fetch-article", action="store_true", help="Disable fetching article HTML (default is ON).")
+    ap.add_argument("--no-fetch-contact-pages", action="store_true", help="Disable fetching contact pages (default is ON).")
+
     ap.add_argument("--timeout", type=int, default=15, help="HTTP timeout (seconds).")
     ap.add_argument("--max-html-chars", type=int, default=2_000_000, help="Max HTML chars kept per fetch.")
-    ap.add_argument("--sleep", type=float, default=0.0, help="Sleep between fetches (seconds).")
+    ap.add_argument("--sleep", type=float, default=0.3, help="Sleep between fetches (seconds). Default: 0.3")
     args = ap.parse_args()
 
-    in_path = Path(args.input)
-    out_path = Path(args.output)
-
     cfg = FetchConfig(
-        fetch_article=bool(args.fetch_article),
-        fetch_contact_pages=bool(args.fetch_contact_pages),
+        fetch_article=not bool(args.no_fetch_article),
+        fetch_contact_pages=not bool(args.no_fetch_contact_pages),
         timeout=int(args.timeout),
         max_html_chars=int(args.max_html_chars),
         sleep_s=float(args.sleep),
     )
 
+    in_path = Path(args.input)
+    out_path = Path(args.output)
+
     total = 0
     enriched: List[Dict[str, Any]] = []
+    t0 = time.perf_counter()
 
     with requests.Session() as session:
         for event in iter_jsonl(in_path):
             total += 1
+            if total % progress_every == 0:
+                elapsed = time.perf_counter() - t0
+                rate = (total / elapsed) if elapsed > 0 else 0.0
+                print(f"[ContactEnricher] {total} events processed | elapsed={elapsed:.1f}s | avg_rate={rate:.2f} events/s")
             enriched.append(enrich_one(event, session=session, cfg=cfg))
 
     written = write_jsonl(out_path, enriched)
@@ -366,9 +386,11 @@ def main() -> int:
     print(f"[ContactEnricher] Records written: {written}")
     print(f"[ContactEnricher] Fetch article:       {'ON' if cfg.fetch_article else 'OFF'}")
     print(f"[ContactEnricher] Fetch contact pages: {'ON' if cfg.fetch_contact_pages else 'OFF'}")
+    print(f"[ContactEnricher] Sleep: {cfg.sleep_s}s")
 
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
