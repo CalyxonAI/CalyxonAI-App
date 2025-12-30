@@ -1,6 +1,9 @@
 const express = require("express");
 const crypto = require("crypto");
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
+const errorHandling = require("./errorHandling");
+require("dotenv").config();
 
 function generateRequestId() {
   const ts =
@@ -24,13 +27,89 @@ function requestIdMiddleware(req, res, next) {
 function createApp() {
   const app = express();
 
-  app.use(cors()); // Cross-Origin Resource Sharing
+  app.use(cors());
   app.use(requestIdMiddleware); // Attach Request ID to every request
   app.use(express.json());
+  app.use(cookieParser());
+  app.use((req, res, next) => {
+    const ip =
+      req.ip ||
+      req.headers["x-forwarded-for"]?.split(",")[0] ||
+      req.socket.remoteAddress;
+    req.ip = ip;
+
+    console.log(req.body);
+
+    next();
+  }); // Run needed code for every request
 
   return app;
 }
 
+function loadConf() {
+  const conf = require("../../conf.json");
+  // console.log(conf);
+  function walkAndClone(value, transformFn) {
+    if (Array.isArray(value)) {
+      return value.map((item) => walkAndClone(item, transformFn));
+    }
+
+    if (value !== null && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [k, walkAndClone(v, transformFn)])
+      );
+    }
+
+    return transformFn(value);
+  }
+  return walkAndClone(conf, (val) => {
+    if (typeof val === "string" && val.startsWith(".env/")) {
+      const envVarName = val.slice(5);
+      const envVal = process.env[envVarName];
+      return envVal ? envVal.trim() : null;
+    }
+    return val;
+  });
+}
+
+async function apiFunc(func, res, args) {
+  const response = await func(...args);
+  if (response.cookies && Array.isArray(response.cookies)) {
+    response.cookies.forEach((cookie) => {
+      res.cookie(cookie.name, cookie.value, cookie.options);
+    });
+  }
+  res.status(response.status).json(response.body);
+}
+
+function validateValue(type, value) {
+  if (type === "email") {
+    if (!value || typeof value !== "string" || !value.includes("@")) {
+      return errorHandling.handleError("INVALID_EMAIL");
+    }
+  }
+  if (type === "accountexists") {
+    if (!value || value === 0) {
+      return errorHandling.handleError("ACCOUNT_NOT_FOUND");
+    }
+  }
+  if (type === "accountnotexists") {
+    if (value && value > 0) {
+      return errorHandling.handleError("ACCOUNT_ALREADY_EXISTS");
+    }
+  }
+  if (type === "session") {
+    if (!value) {
+      return errorHandling.handleError("NOT_AUTHENTICATED");
+    }
+  }
+
+  return null;
+}
+
 module.exports = {
   createApp,
+  loadConf,
+  apiFunc,
+  validateValue,
 };

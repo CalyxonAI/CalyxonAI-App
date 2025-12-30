@@ -1,4 +1,5 @@
 {
+  "env": ".env/env",
   "database": {
     "host": "localhost",
     "port": 5432,
@@ -20,6 +21,10 @@
       "production": "productionmain",
       "stage": "stagedb",
       "development": "testdb"
+    },
+    "tableNames": {
+      "users": "users",
+      "availiableOpportunities": "opportunity_sectors"
     }
   },
   "ports": {
@@ -31,7 +36,10 @@
       "sendAuthOTPtoUser": "/api/private/user/sendOTP",
       "verifyAuthOTPbyUser": "/api/private/user/verifyOTP",
       "signupUser": "/api/private/user/signup",
-      "loginUser": "/api/private/user/login"
+      "loginUser": "/api/private/user/login",
+      "logoutUser": "/api/private/user/logout",
+      "getUser": "/api/private/user/getUser",
+      "editUser": "/api/private/user/editUser"
     },
     "other": {
       "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
@@ -43,7 +51,9 @@
       "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
       "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home",
       "authPage": "/home/webmain/htdocs/calyxonai.com/auth.html",
-      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth"
+      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth",
+      "dashboardPage": "/home/webmain/htdocs/calyxonai.com/dashboard.html",
+      "dashboardPageDir": "/home/webmain/htdocs/calyxonai.com/Dashboard"
     }
   },
   "urls": {
@@ -59,6 +69,10 @@
   },
   "Auth0": {
     "domain": "calyxonai.eu.auth0.com",
-    "clientID": ".env/auth0_clientid"
+    "clientID": ".env/auth0_clientid",
+    "clientSecret": ".env/auth0_clientSecret"
+  },
+  "other": {
+    "sessionSecret": ".env/sessionSecret"
   }
 }

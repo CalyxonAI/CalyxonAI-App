@@ -1,48 +1,97 @@
-// Import Libraries
-const express = require("express");
-const cors = require("cors");
-const conf = require("../../conf.json");
-
 // Import Functionalities
 common = require("../common/common.js");
 userSystem = require("./userSystem");
 getAvailOppors = require("./getAvailiableOpportunities");
 
 const app = common.createApp();
-const pgPool = common.createPSQLPool();
+const conf = common.loadConf();
+const pgPool = common.createPSQLPool(
+  conf.database.host,
+  conf.database.port,
+  conf.database.users[conf.env].username,
+  conf.database.users[conf.env].password,
+  conf.database.dbNames[conf.env]
+);
 
 // User System
 app.post(conf.apiEndpoints.user.sendAuthOTPtoUser, async (req, res) => {
-  const response = await userSystem.sendAuthOTPtoUser(
+  common.apiFunc(userSystem.sendAuthOTPtoUser, res, [
     req.body,
-    pgPool,
-    req.requestId
-  );
-  res.status(response.status).json(response.body);
+    conf.Auth0.domain,
+    conf.Auth0.clientID,
+    req.requestId,
+  ]);
 });
 
 app.post(conf.apiEndpoints.user.verifyAuthOTPbyUser, async (req, res) => {
-  const response = await userSystem.sendAuthOTPtoUser(
+  common.apiFunc(userSystem.verifyAuthOTPbyUser, res, [
     req.body,
+    conf.Auth0.domain,
+    conf.Auth0.clientID,
+    conf.Auth0.clientSecret,
+    req.requestId,
+  ]);
+});
+
+app.post(conf.apiEndpoints.user.signupUser, async (req, res) => {
+  common.apiFunc(userSystem.signup, res, [
+    req.body,
+    req.cookies.userIDToken,
     pgPool,
-    req.requestId
-  );
-  res.status(response.status).json(response.body);
+    conf.database.tableNames.users,
+    conf.other.sessionSecret,
+    req.requestId,
+  ]);
+});
+
+app.post(conf.apiEndpoints.user.loginUser, async (req, res) => {
+  common.apiFunc(userSystem.login, res, [
+    req.body,
+    req.cookies.userIDToken,
+    pgPool,
+    conf.database.tableNames.users,
+    conf.other.sessionSecret,
+    req.requestId,
+  ]);
+});
+
+app.get(conf.apiEndpoints.user.logoutUser, async (req, res) => {
+  common.apiFunc(userSystem.logout, res, []);
+});
+
+app.get(conf.apiEndpoints.user.getUser, async (req, res) => {
+  common.apiFunc(userSystem.getUser, res, [
+    req.cookies.session,
+    conf.other.sessionSecret,
+    pgPool,
+    conf.database.tableNames.users,
+    req.requestId,
+  ]);
+});
+
+app.get(conf.apiEndpoints.user.editUser, async (req, res) => {
+  common.apiFunc(userSystem.editUser, res, [
+    req.body,
+    req.cookies.session,
+    conf.other.sessionSecret,
+    pgPool,
+    conf.database.tableNames.users,
+    req.requestId,
+  ]);
 });
 
 // Get Availiable Opportunities
 app.get(
   conf.apiEndpoints.other.getAvailiableOpportunities,
   async (req, res) => {
-    const response = await getAvailOppors.getAvailiableOpportunities(
+    common.apiFunc(getAvailOppors.getAvailiableOpportunities, res, [
       pgPool,
-      req.requestId
-    );
-    res.status(response.status).json(response.body);
+      req.requestId,
+    ]);
   }
 );
 
-const PORT = conf.ports.servePages || 4000;
+const PORT = conf.ports.apiPrivate || 4000;
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
 });
