@@ -237,6 +237,7 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
   }
+  console.log(isAuthenticated);
   let user = isAuthenticated[1];
 
   return {
