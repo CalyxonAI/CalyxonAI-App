@@ -59,19 +59,19 @@ function handleError(errType, err, reqID = undefined) {
     errorID = conf.errorIDs.AUTH.NULL;
     errorMsg = "Authentication error";
 
-    if (err === "account_not_found") {
+    if (err === "ACCOUNT_NOT_FOUND") {
       errorStatus = 400;
       errorID = conf.errorIDs.AUTH.ACCOUNT_NOT_FOUND;
       errorMsg = "Account does not exist";
     }
 
-    if (err === "account_already_exists") {
+    if (err === "ACCOUNT_ALREADY_EXISTS") {
       errorStatus = 400;
       errorID = conf.errorIDs.AUTH.ACCOUNT_ALREADY_EXISTS;
       errorMsg = "Account already exists";
     }
 
-    if (err === "not_authenticated") {
+    if (err === "NOT_AUTHENTICATED") {
       errorStatus = 401;
       errorID = conf.errorIDs.AUTH.NOT_AUTHENTICATED;
       errorMsg = "Not authenticated";
