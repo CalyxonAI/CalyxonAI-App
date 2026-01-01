@@ -38,8 +38,6 @@ function createApp() {
       req.socket.remoteAddress;
     req.ip = ip;
 
-    console.log(req.body);
-
     next();
   }); // Run needed code for every request
 
@@ -48,7 +46,7 @@ function createApp() {
 
 function loadConf() {
   const conf = require("../../conf.json");
-  // console.log(conf);
+
   function walkAndClone(value, transformFn) {
     if (Array.isArray(value)) {
       return value.map((item) => walkAndClone(item, transformFn));
