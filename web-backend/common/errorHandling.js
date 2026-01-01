@@ -45,7 +45,7 @@ function handleError(errType, err, reqID = undefined) {
       }
 
       if (err.error === "invalid_grant") {
-        errorStatus = 429;
+        errorStatus = 400;
         errorID = conf.errorIDs.AUTH.INVALID_OTP;
         errorMsg = "Invalid or Expired Code.";
       }
