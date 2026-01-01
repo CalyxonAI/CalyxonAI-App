@@ -296,7 +296,7 @@ async function authenticated(sessionToken, sessionSecret) {
 
   try {
     const decoded = jwt.verify(sessionToken, sessionSecret);
-    const { uid, auth0_id, exp } = decoded;
+    const { auth0ID, exp } = decoded;
 
     if (Date.now() >= exp * 1000) return false;
 
