@@ -244,11 +244,11 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
     body: {
       success: true,
       body: {
-        email: user[0].email,
-        name: user[0].name,
-        company: user[0].company_name,
-        website: user[0].website_url,
-        opportunities: user[0].opportunities,
+        email: user.email,
+        name: user.name,
+        company: user.company_name,
+        website: user.website_url,
+        opportunities: user.opportunities,
       },
     },
   };
