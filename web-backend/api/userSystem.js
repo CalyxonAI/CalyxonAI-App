@@ -278,7 +278,14 @@ async function editUser(
     let user = await common.runQuery(
       pgPool,
       `UPDATE ${usersTableName} SET name = $1, email = $2, company_name = $3, website_url = $4, opportunities = $5 WHERE auth0_id = $6 RETURNING *`,
-      [name, email, company, website, opportunities, authenticated[1].auth0_id]
+      [
+        name,
+        email,
+        company,
+        website,
+        opportunities,
+        isAuthenticated[1].auth0_id,
+      ]
     );
   } catch (err) {
     return common.handleError("database", err);
