@@ -228,11 +228,11 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   // validationError = common.validateValue("accountexists", user.length);
   // if (validationError) return validationError;
 
-  const authenticated = await authenticated(session, sessionSecret);
-  if (!authenticated) {
+  const isAuthenticated = await authenticated(session, sessionSecret);
+  if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
   }
-  let user = authenticated[1];
+  let user = isAuthenticated[1];
 
   return {
     status: 200,
@@ -259,8 +259,8 @@ async function editUser(
 ) {
   const { name, email, company, website, opportunities } = reqBody;
 
-  const authenticated = await authenticated(session, sessionSecret);
-  if (!authenticated) {
+  const isAuthenticated = await authenticated(session, sessionSecret);
+  if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
   }
 
