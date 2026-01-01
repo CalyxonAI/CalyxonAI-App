@@ -228,7 +228,11 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   // validationError = common.validateValue("accountexists", user.length);
   // if (validationError) return validationError;
 
-  const isAuthenticated = await authenticated(session, sessionSecret);
+  const isAuthenticated = await authenticated(
+    session,
+    sessionSecretpgPool,
+    usersTableName
+  );
   if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
   }
@@ -259,7 +263,12 @@ async function editUser(
 ) {
   const { name, email, company, website, opportunities } = reqBody;
 
-  const isAuthenticated = await authenticated(session, sessionSecret);
+  const isAuthenticated = await authenticated(
+    session,
+    sessionSecret,
+    pgPool,
+    usersTableName
+  );
   if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
   }
@@ -291,12 +300,18 @@ function createSession(userID, auth0ID, sessionSecret) {
   );
 }
 
-async function authenticated(sessionToken, sessionSecret) {
+async function authenticated(
+  sessionToken,
+  sessionSecret,
+  pgPool,
+  usersTableName
+) {
   if (!sessionToken) return false;
 
   try {
     const decoded = jwt.verify(sessionToken, sessionSecret);
     const { auth0ID, exp } = decoded;
+    console.log(auth0ID, exp);
 
     if (Date.now() >= exp * 1000) return false;
 
