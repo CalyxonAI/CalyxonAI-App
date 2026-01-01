@@ -41,7 +41,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -63,6 +63,142 @@ SOCIAL_PATTERNS = {
 }
 
 CONTACT_PATH_HINTS = ["/contact", "/contact-us", "/support", "/help", "/press", "/media", "/about", "/team"]
+
+# Limit contact URLs to avoid runaway collection (e.g., press release archives)
+MAX_CONTACT_URLS = 5
+
+# Only allow a small set of canonical "contact-like" paths. Deny deep press-release/article paths.
+CONTACT_URL_ALLOW_RE = re.compile(
+    r"^/(contact|contact-us|contacts?|about|team|press|media)(/)?$",
+    re.IGNORECASE,
+)
+CONTACT_URL_DENY_RE = re.compile(
+    r"/press-releases?/[^/]+",  # individual press-release articles
+    re.IGNORECASE,
+)
+
+def normalize_url(u: str) -> str:
+    """Drop fragments and query params for stable de-duplication of contact-like pages."""
+    try:
+        p = urlsplit(u)
+        return urlunsplit((p.scheme, p.netloc, p.path, "", ""))
+    except Exception:
+        return u
+
+def is_contact_url_candidate(u: str, base_domain: str) -> bool:
+    """
+    Conservative contact URL filter:
+      - same domain
+      - path contains a contact hint
+      - but only keep canonical endpoints (contact/about/team/press/media), not deep article paths
+    """
+    if not u or not base_domain or not same_domain(u, base_domain):
+        return False
+    try:
+        path = (urlparse(u).path or "").strip()
+        if not path:
+            return False
+
+        p = path.lower()
+        if CONTACT_URL_DENY_RE.search(p):
+            return False
+
+        # If it's an exact canonical endpoint, allow
+        if CONTACT_URL_ALLOW_RE.match(p):
+            return True
+
+        # Otherwise, allow only very shallow paths (one segment) that include hints
+        # Example: /contact/ or /about-us/ is fine; /press-releases/some-article is not.
+        if any(h in p for h in CONTACT_PATH_HINTS):
+            segments = [s for s in p.split("/") if s]
+            if len(segments) <= 2:
+                return True
+        return False
+    except Exception:
+        return False
+
+def extract_mailto_emails(soup: "BeautifulSoup") -> List[str]:
+    emails: List[str] = []
+    try:
+        for a in soup.find_all("a"):
+            href = a.get("href") or ""
+            if href.lower().startswith("mailto:"):
+                addr = href.split(":", 1)[1].strip()
+                # remove query parameters (mailto:foo@bar.com?subject=...)
+                addr = addr.split("?", 1)[0].strip()
+                if addr:
+                    emails.append(addr)
+    except Exception:
+        pass
+    return emails
+
+def extract_jsonld_author_and_emails(html: str) -> Tuple[Optional[str], Optional[str], Set[str]]:
+    """
+    Best-effort JSON-LD parsing to extract author name/url and email fields where present.
+    Handles objects, lists, and @graph structures.
+    """
+    found_emails: Set[str] = set()
+    found_name: Optional[str] = None
+    found_url: Optional[str] = None
+
+    def walk(obj):
+        nonlocal found_name, found_url
+        if isinstance(obj, dict):
+            # Direct email/name/url
+            email = obj.get("email")
+            if isinstance(email, str) and EMAIL_RE.search(email) and not is_bad_email(email):
+                found_emails.add(email.strip())
+
+            # Identify Person/Organization objects
+            otype = obj.get("@type") or obj.get("type")
+            if isinstance(otype, str):
+                t = otype.lower()
+            else:
+                t = ""
+
+            # author can be nested
+            if "author" in obj:
+                walk(obj["author"])
+
+            if t in ("person", "organization"):
+                name = obj.get("name")
+                url = obj.get("url")
+                if found_name is None and isinstance(name, str) and name.strip():
+                    found_name = name.strip()
+                if found_url is None and isinstance(url, str) and url.strip():
+                    found_url = url.strip()
+
+            # common wrappers
+            if "@graph" in obj:
+                walk(obj["@graph"])
+
+            for v in obj.values():
+                walk(v)
+
+        elif isinstance(obj, list):
+            for it in obj:
+                walk(it)
+
+    try:
+        soup = BeautifulSoup(html, "lxml")
+        for s in soup.find_all("script"):
+            t = (s.get("type") or "").lower()
+            if "ld+json" not in t:
+                continue
+            raw = s.string or s.text or ""
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                data = json.loads(raw)
+                walk(data)
+            except Exception:
+                continue
+    except Exception:
+        pass
+
+    return found_name, found_url, found_emails
+
 
 BAD_EMAIL_PREFIXES = (
     "noreply", "no-reply", "do-not-reply", "donotreply",
@@ -235,34 +371,60 @@ def enrich_one(event: Dict[str, Any], session: requests.Session, cfg: FetchConfi
     sources_used: Set[str] = set()
 
     def process_blob(label: str, blob: str, base_url: str):
+        nonlocal author_name, author_url
         if not blob:
             return
         sources_used.add(label)
 
+        # Email extraction:
+        # - Always accept non-bad emails from contact/about/press pages (or when we fetched HTML),
+        #   because publishers often use generic domains (e.g., gmail) for tips/press.
+        # - Otherwise, prefer emails on the same domain to avoid pulling unrelated addresses.
         for e in EMAIL_RE.findall(blob):
             if is_bad_email(e):
                 continue
             dom = e.split("@")[-1].lower()
-            if base_domain and (dom == base_domain or dom.endswith("." + base_domain)):
+            strong_context = any(x in label for x in ("contact", "about", "press", "article"))
+            if strong_context:
+                emails.add(e)
+            elif base_domain and (dom == base_domain or dom.endswith("." + base_domain)):
                 emails.add(e)
 
         for sk, pat in SOCIAL_PATTERNS.items():
             for u in pat.findall(blob):
                 social[sk].add(u)
 
-        # Pull contact-like links if HTML
-        if "<" in blob and "href" in blob:
+        # Pull contact-like links (and mailto) if HTML
+        if "<" in blob and ("href" in blob or "mailto:" in blob or "ld+json" in blob):
             try:
                 soup = BeautifulSoup(blob, "lxml")
+
+                # mailto: extraction
+                for me in extract_mailto_emails(soup):
+                    if not is_bad_email(me):
+                        emails.add(me)
+
+                # JSON-LD extraction (author/email) when available
+                if "ld+json" in blob:
+                    j_name, j_url, j_emails = extract_jsonld_author_and_emails(blob)
+                    if j_name and not author_name:
+                        author_name = j_name
+                    if j_url and not author_url:
+                        author_url = j_url
+                    for je in j_emails:
+                        if not is_bad_email(je):
+                            emails.add(je)
+
+                # Contact URL candidates (conservative + capped)
                 for a in soup.find_all("a"):
                     href = a.get("href")
                     if not href:
                         continue
                     u = urljoin(base_url, href)
-                    if base_domain and same_domain(u, base_domain):
-                        path = (urlparse(u).path or "").lower()
-                        if any(h in path for h in CONTACT_PATH_HINTS):
-                            contact_urls.add(u)
+                    u_norm = normalize_url(u)
+                    if base_domain and is_contact_url_candidate(u_norm, base_domain):
+                        if len(contact_urls) < MAX_CONTACT_URLS:
+                            contact_urls.add(u_norm)
             except Exception:
                 pass
 
@@ -305,7 +467,7 @@ def enrich_one(event: Dict[str, Any], session: requests.Session, cfg: FetchConfi
                 time.sleep(cfg.sleep_s)
 
     social_out = {k: sorted(v) for k, v in social.items() if v}
-    contact_urls_out = sorted([u for u in contact_urls if base_domain and same_domain(u, base_domain)])
+    contact_urls_out = sorted([u for u in contact_urls if base_domain and is_contact_url_candidate(u, base_domain)])[:MAX_CONTACT_URLS]
 
     conf = confidence_label(
         has_email=bool(emails),
