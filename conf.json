@@ -64,7 +64,13 @@
   "errorIDs": {
     "NULL": "ERR_NULL",
     "AUTH": {
-      "NULL": "ERR_AUTH_000"
+      "NULL": "ERR_AUTH_000",
+      "AUTH0_ERR": "ERR_AUTH_001",
+      "RATE_LIMITED": "ERR_AUTH_002",
+      "NOT_AUTHENTICATED": "ERR_AUTH_003",
+      "ACCOUNT_NOT_FOUND": "ERR_AUTH_004",
+      "ACCOUNT_ALREADY_EXISTS": "ERR_AUTH_005",
+      "INVALID_OTP": "ERR_AUTH_006"
     }
   },
   "Auth0": {

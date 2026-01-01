@@ -21,7 +21,7 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
     const data = await response.json();
 
     if (!response.ok) {
-      return common.handleError(data);
+      return common.handleError("auth0", data);
     }
 
     return {
@@ -29,7 +29,7 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
       body: { success: true, body: { sendOTP: true } },
     };
   } catch (err) {
-    return common.handleError(err);
+    return common.handleError("internal", err);
   }
 }
 
@@ -62,7 +62,7 @@ async function verifyAuthOTPbyUser(
     const data = await tokenRes.json();
 
     if (!tokenRes.ok) {
-      return common.handleError(data);
+      return common.handleError("auth0", data);
     }
 
     const { id_token } = data;
@@ -84,7 +84,7 @@ async function verifyAuthOTPbyUser(
       ],
     };
   } catch (err) {
-    return common.handleError(err);
+    return common.handleError("internal", err);
   }
 }
 
@@ -216,7 +216,7 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
   try {
     decoded = jwt.verify(session, sessionSecret);
   } catch (err) {
-    return common.handleError(err);
+    return common.handleError("internal", err);
   }
   const auth0ID = decoded.auth0_id;
 
