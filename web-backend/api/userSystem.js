@@ -311,15 +311,14 @@ async function authenticated(
 
   try {
     const decoded = jwt.verify(sessionToken, sessionSecret);
-    const { auth0ID, exp } = decoded;
-    console.log(auth0ID, exp);
+    const { auth0_id, exp } = decoded;
 
     if (Date.now() >= exp * 1000) return false;
 
     let user = await common.runQuery(
       pgPool,
       `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
-      [auth0ID]
+      [auth0_id]
     );
     validationError = common.validateValue("accountexists", user.length);
     if (validationError) return false;
