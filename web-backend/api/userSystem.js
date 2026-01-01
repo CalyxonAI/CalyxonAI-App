@@ -230,7 +230,8 @@ async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
 
   const isAuthenticated = await authenticated(
     session,
-    sessionSecretpgPool,
+    sessionSecret,
+    pgPool,
     usersTableName
   );
   if (!isAuthenticated) {
