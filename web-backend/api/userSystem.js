@@ -21,7 +21,7 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
     const data = await response.json();
 
     if (!response.ok) {
-      return common.handleError(data);
+      return common.handleError("auth0", data);
     }
 
     return {
@@ -29,7 +29,7 @@ async function sendAuthOTPtoUser(reqBody, auth0Domain, auth0ClientID, reqID) {
       body: { success: true, body: { sendOTP: true } },
     };
   } catch (err) {
-    return common.handleError(err);
+    return common.handleError("internal", err);
   }
 }
 
@@ -62,7 +62,7 @@ async function verifyAuthOTPbyUser(
     const data = await tokenRes.json();
 
     if (!tokenRes.ok) {
-      return common.handleError(data);
+      return common.handleError("auth0", data);
     }
 
     const { id_token } = data;
@@ -84,7 +84,7 @@ async function verifyAuthOTPbyUser(
       ],
     };
   } catch (err) {
-    return common.handleError(err);
+    return common.handleError("internal", err);
   }
 }
 
@@ -163,7 +163,7 @@ async function login(
   validationError = common.validateValue("accountexists", user.length);
   if (validationError) return validationError;
 
-  const sessionToken = createSession(user[0].id, auth0ID, sessionSecret);
+  const sessionToken = createSession(user[0].email, auth0ID, sessionSecret);
 
   return {
     status: 200,
@@ -208,36 +208,47 @@ function logout() {
 }
 
 async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
-  let decoded;
+  // let decoded;
 
-  let validationError = common.validateValue("session", session);
-  if (validationError) return validationError;
+  // let validationError = common.validateValue("session", session);
+  // if (validationError) return validationError;
 
-  try {
-    decoded = jwt.verify(session, sessionSecret);
-  } catch (err) {
-    return common.handleError(err);
-  }
-  const auth0ID = decoded.auth0_id;
+  // try {
+  //   decoded = jwt.verify(session, sessionSecret);
+  // } catch (err) {
+  //   return common.handleError("internal", err);
+  // }
+  // const auth0ID = decoded.auth0_id;
 
-  let user = await common.runQuery(
+  // let user = await common.runQuery(
+  //   pgPool,
+  //   `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+  //   [auth0ID]
+  // );
+  // validationError = common.validateValue("accountexists", user.length);
+  // if (validationError) return validationError;
+
+  const isAuthenticated = await authenticated(
+    session,
+    sessionSecret,
     pgPool,
-    `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
-    [auth0ID]
+    usersTableName
   );
-  validationError = common.validateValue("accountexists", user.length);
-  if (validationError) return validationError;
+  if (!isAuthenticated) {
+    return common.handleError("auth", "NOT_AUTHENTICATED");
+  }
+  let user = isAuthenticated;
 
   return {
     status: 200,
     body: {
       success: true,
       body: {
-        email: user[0].email,
-        name: user[0].name,
-        company: user[0].company_name,
-        website: user[0].website_url,
-        opportunities: user[0].opportunities,
+        email: user.email,
+        name: user.name,
+        company: user.company_name,
+        website: user.website_url,
+        opportunities: user.opportunities,
       },
     },
   };
@@ -252,6 +263,31 @@ async function editUser(
   reqID
 ) {
   const { name, email, company, website, opportunities } = reqBody;
+
+  const isAuthenticated = await authenticated(
+    session,
+    sessionSecret,
+    pgPool,
+    usersTableName
+  );
+  if (!isAuthenticated) {
+    return common.handleError("auth", "NOT_AUTHENTICATED");
+  }
+
+  try {
+    let user = await common.runQuery(
+      pgPool,
+      `UPDATE ${usersTableName} SET name = $1, email = $2, company_name = $3, website_url = $4, opportunities = $5 WHERE auth0_id = $6 RETURNING *`,
+      [name, email, company, website, opportunities, isAuthenticated.auth0_id]
+    );
+  } catch (err) {
+    return common.handleError("database", err);
+  }
+
+  return {
+    status: 200,
+    body: { success: true, body: { updated: true } },
+  };
 }
 
 function createSession(userID, auth0ID, sessionSecret) {
@@ -265,6 +301,33 @@ function createSession(userID, auth0ID, sessionSecret) {
   );
 }
 
+async function authenticated(
+  sessionToken,
+  sessionSecret,
+  pgPool,
+  usersTableName
+) {
+  if (!sessionToken) return false;
+
+  try {
+    const decoded = jwt.verify(sessionToken, sessionSecret);
+    const { auth0_id, exp } = decoded;
+
+    if (Date.now() >= exp * 1000) return false;
+
+    let user = await common.runQuery(
+      pgPool,
+      `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+      [auth0_id]
+    );
+    validationError = common.validateValue("accountexists", user.length);
+    if (validationError) return false;
+
+    return user[0];
+  } catch (err) {
+    return false;
+  }
+}
 // function requireSession(sessionSecret) {
 //   return (req, res, next) => {
 //     const sessionToken = req.cookies.session;

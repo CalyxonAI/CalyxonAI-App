@@ -13,7 +13,7 @@ async function getAvailiableOpportunities(pool, reqID) {
       body: { success: true, body: { opportunities: rows } },
     };
   } catch (err) {
-    return common.handleError(err);
+    return common.handleError("database", err);
   }
 }
 

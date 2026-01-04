@@ -69,7 +69,7 @@ app.get(conf.apiEndpoints.user.getUser, async (req, res) => {
   ]);
 });
 
-app.get(conf.apiEndpoints.user.editUser, async (req, res) => {
+app.post(conf.apiEndpoints.user.editUser, async (req, res) => {
   common.apiFunc(userSystem.editUser, res, [
     req.body,
     req.cookies.session,

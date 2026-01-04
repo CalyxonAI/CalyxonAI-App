@@ -38,8 +38,6 @@ function createApp() {
       req.socket.remoteAddress;
     req.ip = ip;
 
-    console.log(req.body);
-
     next();
   }); // Run needed code for every request
 
@@ -48,7 +46,7 @@ function createApp() {
 
 function loadConf() {
   const conf = require("../../conf.json");
-  // console.log(conf);
+
   function walkAndClone(value, transformFn) {
     if (Array.isArray(value)) {
       return value.map((item) => walkAndClone(item, transformFn));
@@ -85,22 +83,22 @@ async function apiFunc(func, res, args) {
 function validateValue(type, value) {
   if (type === "email") {
     if (!value || typeof value !== "string" || !value.includes("@")) {
-      return errorHandling.handleError("INVALID_EMAIL");
+      return errorHandling.handleError("validation", "INVALID_EMAIL");
     }
   }
   if (type === "accountexists") {
     if (!value || value === 0) {
-      return errorHandling.handleError("ACCOUNT_NOT_FOUND");
+      return errorHandling.handleError("auth", "ACCOUNT_NOT_FOUND");
     }
   }
   if (type === "accountnotexists") {
     if (value && value > 0) {
-      return errorHandling.handleError("ACCOUNT_ALREADY_EXISTS");
+      return errorHandling.handleError("auth", "ACCOUNT_ALREADY_EXISTS");
     }
   }
   if (type === "session") {
     if (!value) {
-      return errorHandling.handleError("NOT_AUTHENTICATED");
+      return errorHandling.handleError("auth", "NOT_AUTHENTICATED");
     }
   }
 
