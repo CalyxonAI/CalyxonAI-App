@@ -40,7 +40,7 @@ except Exception:
     OpenAI = None  # type: ignore
 
 
-DEFAULT_MODEL = "gpt-4.1-mini"
+DEFAULT_MODEL = "gpt-4o-mini"
 DEFAULT_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 DEFAULT_TOP_K = 12
@@ -240,16 +240,16 @@ def call_openai_classifier(
     last_err: Optional[Exception] = None
     for attempt in range(1, max_retries + 1):
         try:
-            resp = client.responses.create(
+            resp = client.chat.completions.create(
                 model=model,
-                input=[
+                messages=[
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},
                 ],
                 response_format={"type": "json_schema", "json_schema": openai_json_schema()},
-                max_output_tokens=max_output_tokens,
+                max_tokens=max_output_tokens,
             )
-            raw = resp.output_text
+            raw = resp.choices[0].message.content
             data = json.loads(raw)
 
             allowed = {cid for cid, _, _ in candidates}
@@ -302,7 +302,7 @@ def main() -> int:
         default="",
         help="Category master JSON path. Default: ./Data/category_master.json if exists else ./category_master.json",
     )
-    parser.add_argument("--model", type=str, default=DEFAULT_MODEL, help="OpenAI model name (default gpt-4.1-mini).")
+    parser.add_argument("--model", type=str, default=DEFAULT_MODEL, help="OpenAI model name (default gpt-4o-mini).")
     parser.add_argument("--embed-model", type=str, default=DEFAULT_EMBED_MODEL, help="SentenceTransformer model name.")
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K, help="Number of candidate categories to send to LLM.")
     parser.add_argument("--max-event-chars", type=int, default=DEFAULT_MAX_EVENT_CHARS, help="Max chars from event text.")
