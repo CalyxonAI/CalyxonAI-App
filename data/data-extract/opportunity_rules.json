@@ -22,28 +22,28 @@
   "event_type_boosts": {
     "funding": [
       {
-        "category_id": 6,
-        "score": 3.0
+        "score": 3.0,
+        "opportunity_id": 6
       }
     ],
     "partnership": [
       {
-        "category_id": 4,
-        "score": 2.5
+        "score": 2.5,
+        "opportunity_id": 4
       }
     ],
     "expansion": [
       {
-        "category_id": 9,
-        "score": 1.5
+        "score": 1.5,
+        "opportunity_id": 9
       },
       {
-        "category_id": 11,
-        "score": 1.5
+        "score": 1.5,
+        "opportunity_id": 11
       }
     ]
   },
-  "categories": {
+  "opportunities": {
     "4": {
       "keywords": [
         "partnership",
@@ -203,42 +203,41 @@
         "\\becosystem\\s+fund\\b"
       ]
     },
-	"10": {
-	  "keywords": [
-		"regulatory",
-		"compliance",
-		"micar",
-		"mica",
-		"kyc",
-		"aml",
-		"license",
-		"registration",
-		"lawsuit",
-		"settlement",
-		"fine",
-		"ban",
-		"approval",
-		"policy",
-		"charges",
-		"sues",
-		"sued"
-	  ],
-	  "regex": [
-		"\\bmica(r)?\\b",
-		"\\b(kyc|aml)\\b",
-		"\\blicen[cs]e\\b",
-		"\\bregistration\\b",
-		"\\bsettlement\\b",
-		"\\bfine\\b",
-		"\\bban\\b",
-		"\\b(lawsuit|sues|sued|suing)\\b",
-		"\\b(charged|charges|indict(ed|ment))\\b",
-
-		"\\b(sec|cftc)\\b.{0,60}\\b(lawsuit|sue|sued|suing|charge|charged|settlement|fine|approve|approval|ban|enforcement|complaint)\\b",
-		"\\b(lawsuit|sue|sued|suing|charge|charged|settlement|fine|approve|approval|ban|enforcement|complaint)\\b.{0,60}\\b(sec|cftc)\\b"
-	  ]
-		},
-	"11": {
+    "10": {
+      "keywords": [
+        "regulatory",
+        "compliance",
+        "micar",
+        "mica",
+        "kyc",
+        "aml",
+        "license",
+        "registration",
+        "lawsuit",
+        "settlement",
+        "fine",
+        "ban",
+        "approval",
+        "policy",
+        "charges",
+        "sues",
+        "sued"
+      ],
+      "regex": [
+        "\\bmica(r)?\\b",
+        "\\b(kyc|aml)\\b",
+        "\\blicen[cs]e\\b",
+        "\\bregistration\\b",
+        "\\bsettlement\\b",
+        "\\bfine\\b",
+        "\\bban\\b",
+        "\\b(lawsuit|sues|sued|suing)\\b",
+        "\\b(charged|charges|indict(ed|ment))\\b",
+        "\\b(sec|cftc)\\b.{0,60}\\b(lawsuit|sue|sued|suing|charge|charged|settlement|fine|approve|approval|ban|enforcement|complaint)\\b",
+        "\\b(lawsuit|sue|sued|suing|charge|charged|settlement|fine|approve|approval|ban|enforcement|complaint)\\b.{0,60}\\b(sec|cftc)\\b"
+      ]
+    },
+    "11": {
       "keywords": [
         "deploys on",
         "deployed on",
@@ -269,7 +268,7 @@
       ]
     },
     "12": {
-	  "threshold": 4.0,
+      "threshold": 4.0,
       "keywords": [
         "report",
         "analysis",

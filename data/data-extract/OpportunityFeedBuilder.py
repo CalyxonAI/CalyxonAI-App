@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""CategoryFeedBuilder.py
+"""OpportunityFeedBuilder.py
 
-Legacy filename; current behavior builds **Opportunity** outputs (client UI terminology).
+Build Opportunity outputs (client UI terminology).
 
 This script makes NO OpenAI calls.
 
 Inputs
 ------
 - Data/events_ai_enriched.jsonl (output of AI_pipeline.py)
-- Data/opportunity_master.json (preferred) OR Data/category_master.json (legacy)
+- Data/opportunity_master.json
 
 Outputs (exactly three JSONL files, written under Data/)
 -------------------------------------------------------
@@ -48,7 +48,6 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 
 DEFAULT_MASTER_FILENAME = "opportunity_master.json"
-LEGACY_MASTER_FILENAME = "category_master.json"
 
 
 def _now_iso() -> str:
@@ -121,30 +120,36 @@ class Opportunity:
     opportunity_description: str = ""
 
 
+
 def load_opportunity_master(path: Path) -> List[Opportunity]:
+    """Load Opportunity taxonomy from JSON (strict Opportunity-only format).
+
+    Expected:
+    {
+      "version": "...",
+      "opportunities": [
+        {"opportunity_id": 1, "opportunity_name": "...", "opportunity_description": "..."},
+        ...
+      ]
+    }
+    """
     data = json.loads(path.read_text(encoding="utf-8"))
-    items = (
-        data.get("opportunities")
-        or data.get("Opportunities")
-        or data.get("categories")
-        or data.get("Categories")
-        or data
-    )
+    items = data.get("opportunities") or data.get("Opportunities")
+    if not isinstance(items, list):
+        raise ValueError("Opportunity master format not recognized (expected a list under 'opportunities').")
+
     out: List[Opportunity] = []
-    if isinstance(items, list):
-        for c in items:
-            oid = int(c.get("opportunity_id") or c.get("category_id") or c.get("id"))
-            name = str(c.get("opportunity_name") or c.get("category_name") or c.get("name") or "").strip()
-            desc = str(
-                c.get("opportunity_description")
-                or c.get("category_description")
-                or c.get("description")
-                or ""
-            ).strip()
-            out.append(Opportunity(opportunity_id=oid, opportunity_name=name, opportunity_description=desc))
-    else:
-        raise ValueError("Opportunity master format not recognized (expected a list under 'opportunities'/'categories').")
+    for o in items:
+        if not isinstance(o, dict):
+            continue
+        oid = o.get("opportunity_id")
+        name = o.get("opportunity_name")
+        if oid is None or name is None:
+            raise ValueError("Each opportunity must include opportunity_id and opportunity_name.")
+        desc = str(o.get("opportunity_description") or o.get("opportunity_desc") or "").strip()
+        out.append(Opportunity(opportunity_id=int(oid), opportunity_name=str(name).strip(), opportunity_description=desc))
     return out
+
 
 
 def safe_float(x: Any, default: float = 0.0) -> float:
@@ -281,7 +286,7 @@ def main() -> int:
         "--opportunity-master",
         default="",
         help=(
-            "Opportunity master JSON path. Default: ./Data/opportunity_master.json (or legacy category_master.json)."
+            "Opportunity master JSON path. Default: ../opportunity_master.json"
         ),
     )
     ap.add_argument("--top", type=int, default=20, help="Max events per opportunity feed (default 20).")
@@ -289,27 +294,27 @@ def main() -> int:
     args = ap.parse_args()
 
     script_dir = Path(__file__).resolve().parent
+    project_dir = script_dir.parent
     data_dir = script_dir / "Data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
     in_path = Path(args.input) if args.input else (data_dir / "events_ai_enriched.jsonl")
     if not in_path.exists():
-        print(f"[CategoryFeedBuilder] ERROR: input not found: {in_path}")
+        print(f"[OpportunityFeedBuilder] ERROR: input not found: {in_path}")
         return 2
 
     # Resolve opportunity master path
     if args.opportunity_master:
         master_path = Path(args.opportunity_master)
     else:
-        p1 = data_dir / DEFAULT_MASTER_FILENAME
-        p2 = data_dir / LEGACY_MASTER_FILENAME
-        master_path = p1 if p1.exists() else p2
+        # Default: same directory as this script
+        master_path = script_dir / DEFAULT_MASTER_FILENAME
 
     opportunities: List[Opportunity] = []
     if master_path.exists():
         opportunities = load_opportunity_master(master_path)
     else:
-        print(f"[CategoryFeedBuilder] WARNING: opportunity master not found: {master_path}. Exporting derived IDs only.")
+        print(f"[OpportunityFeedBuilder] WARNING: opportunity master not found: {master_path}. Exporting derived IDs only.")
 
     # Read all events (we need to build feeds by grouping)
     events: List[Dict[str, Any]] = list(read_jsonl_robust(in_path))
@@ -351,18 +356,18 @@ def main() -> int:
     # Build opportunity feeds
     feed_rows = build_opportunity_feeds(events, top_n=int(args.top), decimals=int(args.decimals))
 
-    out_events = data_dir / "events.jsonl"
-    out_opps = data_dir / "opportunities.jsonl"
-    out_feeds = data_dir / "opportunity_feed_compact.jsonl"
+    out_events = data_dir / "Final_events.jsonl"
+    out_opps = data_dir / "Final_opportunities.jsonl"
+    out_feeds = data_dir / "Final_opportunity_feed.jsonl"
 
     write_jsonl(out_events, event_rows)
     write_jsonl(out_opps, opp_rows)
     write_jsonl(out_feeds, feed_rows)
 
-    print(f"[CategoryFeedBuilder] Input:  {in_path}")
-    print(f"[CategoryFeedBuilder] Wrote:  {out_events} ({len(event_rows)} rows)")
-    print(f"[CategoryFeedBuilder] Wrote:  {out_opps} ({len(opp_rows)} rows)")
-    print(f"[CategoryFeedBuilder] Wrote:  {out_feeds} ({len(feed_rows)} rows)")
+    print(f"[OpportunityFeedBuilder] Input:  {in_path}")
+    print(f"[OpportunityFeedBuilder] Wrote:  {out_events} ({len(event_rows)} rows)")
+    print(f"[OpportunityFeedBuilder] Wrote:  {out_opps} ({len(opp_rows)} rows)")
+    print(f"[OpportunityFeedBuilder] Wrote:  {out_feeds} ({len(feed_rows)} rows)")
     return 0
 
 

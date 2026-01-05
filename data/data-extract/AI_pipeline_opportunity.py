@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AI_pipeline.py
 
-Purpose
+Purpose 
 -------
 Single AI stage that merges:
   1) EventAICategorizer_OpenAI.py (SentenceTransformer shortlist + OpenAI primary/secondary)
@@ -70,10 +70,8 @@ DEFAULT_MAX_OUTPUT_TOKENS_ENRICH = 450
 
 CACHE_EMB_FILENAME = "opportunity_embeddings.npz"
 
-# Master file (Opportunity taxonomy). We keep backward compatibility with the legacy
-# category_master.json filename so you do not need to rename files immediately.
+# Master file (Opportunity taxonomy)
 DEFAULT_MASTER_FILENAME = "opportunity_master.json"
-LEGACY_MASTER_FILENAME = "category_master.json"
 
 
 def _now_iso() -> str:
@@ -132,7 +130,7 @@ def safe_truncate(text: str, max_chars: int) -> str:
 
 
 # ---------------------------
-# Category master + embeddings
+# Opportunity master + embeddings
 # ---------------------------
 
 
@@ -153,36 +151,38 @@ class Opportunity:
         return self.opportunity_name
 
 
-def load_opportunity_master(path: Path) -> List[Opportunity]:
-    """Loads an Opportunity taxonomy.
 
-    Backward compatible with legacy keys/filenames:
-      - categories/category_id/category_name/category_description
-      - opportunities/opportunity_id/opportunity_name/opportunity_description
+def load_opportunity_master(path: Path) -> List[Opportunity]:
+    """Load Opportunity taxonomy from JSON.
+
+    Expected format:
+    {
+      "version": "...",
+      "opportunities": [
+        {"opportunity_id": 1, "opportunity_name": "...", "opportunity_description": "..."},
+        ...
+      ]
+    }
+
+    No legacy Category keys are supported (clean Opportunity-only development mode).
     """
     data = json.loads(path.read_text(encoding="utf-8"))
-    items = (
-        data.get("opportunities")
-        or data.get("Opportunities")
-        or data.get("categories")
-        or data.get("Categories")
-        or data
-    )
+    items = data.get("opportunities") or data.get("Opportunities")
+    if not isinstance(items, list):
+        raise ValueError("Opportunity master format not recognized (expected a list under 'opportunities').")
+
     out: List[Opportunity] = []
-    if isinstance(items, list):
-        for c in items:
-            oid = int(c.get("opportunity_id") or c.get("category_id") or c.get("id"))
-            name = str(c.get("opportunity_name") or c.get("category_name") or c.get("name") or "").strip()
-            desc = str(
-                c.get("opportunity_description")
-                or c.get("category_description")
-                or c.get("description")
-                or ""
-            ).strip()
-            out.append(Opportunity(opportunity_id=oid, opportunity_name=name, opportunity_description=desc))
-    else:
-        raise ValueError("Opportunity master format not recognized (expected a list under 'opportunities'/'categories').")
+    for o in items:
+        if not isinstance(o, dict):
+            continue
+        oid = o.get("opportunity_id")
+        name = o.get("opportunity_name")
+        if oid is None or name is None:
+            raise ValueError("Each opportunity must include opportunity_id and opportunity_name.")
+        desc = str(o.get("opportunity_description") or o.get("opportunity_desc") or "").strip()
+        out.append(Opportunity(opportunity_id=int(oid), opportunity_name=str(name).strip(), opportunity_description=desc))
     return out
+
 
 
 def cosine_sim_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -213,7 +213,7 @@ def build_or_load_opportunity_embeddings(
 
     cache_key = {
         "embed_model": embed_model_name,
-        "cat_hash": stable_hash(
+        "opp_hash": stable_hash(
             [{"id": o.opportunity_id, "name": o.opportunity_name, "desc": o.opportunity_description} for o in opps]
         ),
     }
@@ -222,7 +222,7 @@ def build_or_load_opportunity_embeddings(
         try:
             npz = np.load(str(cache_path), allow_pickle=False)
             meta = json.loads(str(npz["meta"].tolist()))
-            if meta.get("embed_model") == cache_key["embed_model"] and meta.get("cat_hash") == cache_key["cat_hash"]:
+            if meta.get("embed_model") == cache_key["embed_model"] and meta.get("opp_hash") == cache_key["opp_hash"]:
                 emb = npz["emb"]
                 ids = npz["ids"].astype(int).tolist()
                 if ids == opp_ids:
@@ -458,7 +458,7 @@ def call_openai_enricher(
     client: "OpenAI",
     model: str,
     event_text: str,
-    category_context: Dict[str, Any],
+    opportunity_context: Dict[str, Any],
     max_output_tokens: int,
     max_retries: int,
     sleep_s: float,
@@ -472,8 +472,8 @@ def call_openai_enricher(
 
     cat_line = ""
     try:
-        pid = category_context.get("primary_category_id") or category_context.get("primary_opportunity_id")
-        sec = category_context.get("secondary_category_ids") or category_context.get("secondary_opportunity_ids") or []
+        pid = opportunity_context.get("primary_opportunity_id")
+        sec = opportunity_context.get("secondary_opportunity_ids") or []
         cat_line = f"Opportunity context: primary={pid}, secondary={sec}\n"
     except Exception:
         cat_line = ""
@@ -594,8 +594,7 @@ def main() -> int:
         type=str,
         default="",
         help=(
-            "Opportunity master JSON path. Default: ./Data/opportunity_master.json (or legacy category_master.json) "
-            "if present; otherwise ./opportunity_master.json."
+            "Opportunity master JSON path. Default: ../opportunity_master.json "
         ),
     )
 
@@ -657,6 +656,7 @@ def main() -> int:
     args = parser.parse_args()
 
     script_dir = Path(__file__).resolve().parent
+    project_dir = script_dir.parent
     data_dir = script_dir / "Data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
@@ -666,18 +666,8 @@ def main() -> int:
     if args.opportunity_master:
         opp_master_path = Path(args.opportunity_master)
     else:
-        p1 = data_dir / DEFAULT_MASTER_FILENAME
-        p2 = script_dir / DEFAULT_MASTER_FILENAME
-        p3 = data_dir / LEGACY_MASTER_FILENAME
-        p4 = script_dir / LEGACY_MASTER_FILENAME
-        if p1.exists():
-            opp_master_path = p1
-        elif p2.exists():
-            opp_master_path = p2
-        elif p3.exists():
-            opp_master_path = p3
-        else:
-            opp_master_path = p4
+        # Default: same directory as this script
+        opp_master_path = script_dir / DEFAULT_MASTER_FILENAME
 
     if not in_path.exists():
         print(f"[AI_pipeline] ERROR: input not found: {in_path}")
@@ -818,9 +808,9 @@ def main() -> int:
                         client=client,
                         model=args.model,
                         event_text=enrich_text,
-                        category_context={
-                            "primary_category_id": ai_opportunity.get("primary_opportunity_id"),
-                            "secondary_category_ids": ai_opportunity.get("secondary_opportunity_ids"),
+                        opportunity_context={
+                            "primary_opportunity_id": ai_opportunity.get("primary_opportunity_id"),
+                            "secondary_opportunity_ids": ai_opportunity.get("secondary_opportunity_ids"),
                         },
                         max_output_tokens=int(args.enrich_max_output_tokens),
                         max_retries=int(args.max_retries),
