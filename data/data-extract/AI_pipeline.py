@@ -16,8 +16,9 @@ Behavior
 --------
 - Caches by event_id against the *final* output file (skips already-written event_ids)
 - For every new event_id:
-    - compute ai_category
-    - if ai_category.confidence >= --min-confidence (default 0.85): compute ai_enrichment
+    - compute ai_opportunity (primary + up to 2 secondary) using LLM + embedding shortlist
+    - compute secondary_relevance scores using embedding similarity (fast, no extra LLM calls)
+    - if ai_opportunity.confidence >= --min-confidence (default 0.85): compute ai_enrichment
       else write a skipped ai_enrichment block (unless --only-high-confidence)
 
 Requirements
@@ -67,7 +68,12 @@ DEFAULT_MIN_CONF = 0.85
 DEFAULT_MAX_EVENT_CHARS_ENRICH = 4500
 DEFAULT_MAX_OUTPUT_TOKENS_ENRICH = 450
 
-CACHE_EMB_FILENAME = "category_embeddings.npz"
+CACHE_EMB_FILENAME = "opportunity_embeddings.npz"
+
+# Master file (Opportunity taxonomy). We keep backward compatibility with the legacy
+# category_master.json filename so you do not need to rename files immediately.
+DEFAULT_MASTER_FILENAME = "opportunity_master.json"
+LEGACY_MASTER_FILENAME = "category_master.json"
 
 
 def _now_iso() -> str:
@@ -136,29 +142,46 @@ def stable_hash(obj: Any) -> str:
 
 
 @dataclass
-class Category:
-    category_id: int
-    category_name: str
-    category_description: str = ""
+class Opportunity:
+    opportunity_id: int
+    opportunity_name: str
+    opportunity_description: str = ""
 
     def to_profile_text(self) -> str:
-        if self.category_description:
-            return f"{self.category_name}\n{self.category_description}"
-        return self.category_name
+        if self.opportunity_description:
+            return f"{self.opportunity_name}\n{self.opportunity_description}"
+        return self.opportunity_name
 
 
-def load_category_master(path: Path) -> List[Category]:
+def load_opportunity_master(path: Path) -> List[Opportunity]:
+    """Loads an Opportunity taxonomy.
+
+    Backward compatible with legacy keys/filenames:
+      - categories/category_id/category_name/category_description
+      - opportunities/opportunity_id/opportunity_name/opportunity_description
+    """
     data = json.loads(path.read_text(encoding="utf-8"))
-    cats = data.get("categories") or data.get("Categories") or data
-    out: List[Category] = []
-    if isinstance(cats, list):
-        for c in cats:
-            cid = int(c.get("category_id") or c.get("id"))
-            name = str(c.get("category_name") or c.get("name") or "").strip()
-            desc = str(c.get("category_description") or c.get("description") or "").strip()
-            out.append(Category(category_id=cid, category_name=name, category_description=desc))
+    items = (
+        data.get("opportunities")
+        or data.get("Opportunities")
+        or data.get("categories")
+        or data.get("Categories")
+        or data
+    )
+    out: List[Opportunity] = []
+    if isinstance(items, list):
+        for c in items:
+            oid = int(c.get("opportunity_id") or c.get("category_id") or c.get("id"))
+            name = str(c.get("opportunity_name") or c.get("category_name") or c.get("name") or "").strip()
+            desc = str(
+                c.get("opportunity_description")
+                or c.get("category_description")
+                or c.get("description")
+                or ""
+            ).strip()
+            out.append(Opportunity(opportunity_id=oid, opportunity_name=name, opportunity_description=desc))
     else:
-        raise ValueError("category_master.json format not recognized (expected a list under 'categories').")
+        raise ValueError("Opportunity master format not recognized (expected a list under 'opportunities'/'categories').")
     return out
 
 
@@ -175,23 +198,23 @@ def cosine_sim_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return sims
 
 
-def build_or_load_category_embeddings(
+def build_or_load_opportunity_embeddings(
     data_dir: Path,
-    cats: List[Category],
+    opps: List[Opportunity],
     embed_model_name: str,
-) -> Tuple[np.ndarray, List[int], Dict[int, Category]]:
+) -> Tuple[np.ndarray, List[int], Dict[int, Opportunity]]:
     if SentenceTransformer is None:
         raise RuntimeError("sentence-transformers is not installed. Run: pip install sentence-transformers")
 
     cache_path = data_dir / CACHE_EMB_FILENAME
-    cat_map = {c.category_id: c for c in cats}
-    cat_ids = [c.category_id for c in cats]
-    profile_texts = [c.to_profile_text() for c in cats]
+    opp_map = {o.opportunity_id: o for o in opps}
+    opp_ids = [o.opportunity_id for o in opps]
+    profile_texts = [o.to_profile_text() for o in opps]
 
     cache_key = {
         "embed_model": embed_model_name,
         "cat_hash": stable_hash(
-            [{"id": c.category_id, "name": c.category_name, "desc": c.category_description} for c in cats]
+            [{"id": o.opportunity_id, "name": o.opportunity_name, "desc": o.opportunity_description} for o in opps]
         ),
     }
 
@@ -202,8 +225,8 @@ def build_or_load_category_embeddings(
             if meta.get("embed_model") == cache_key["embed_model"] and meta.get("cat_hash") == cache_key["cat_hash"]:
                 emb = npz["emb"]
                 ids = npz["ids"].astype(int).tolist()
-                if ids == cat_ids:
-                    return emb, ids, cat_map
+                if ids == opp_ids:
+                    return emb, ids, opp_map
         except Exception:
             pass
 
@@ -212,8 +235,8 @@ def build_or_load_category_embeddings(
     emb = np.asarray(emb, dtype=np.float32)
 
     meta = json.dumps(cache_key, ensure_ascii=False)
-    np.savez_compressed(str(cache_path), emb=emb, ids=np.asarray(cat_ids, dtype=np.int32), meta=np.asarray(meta))
-    return emb, cat_ids, cat_map
+    np.savez_compressed(str(cache_path), emb=emb, ids=np.asarray(opp_ids, dtype=np.int32), meta=np.asarray(meta))
+    return emb, opp_ids, opp_map
 
 
 # ---------------------------
@@ -231,20 +254,20 @@ def build_event_text_for_categorization(ev: Dict[str, Any], max_chars: int) -> s
     return safe_truncate(text, max_chars)
 
 
-def shortlist_categories(
+def shortlist_opportunities(
     model: "SentenceTransformer",
     event_text: str,
-    cat_emb: np.ndarray,
-    cat_ids: List[int],
+    opp_emb: np.ndarray,
+    opp_ids: List[int],
     top_k: int,
 ) -> List[Tuple[int, float]]:
     ev_emb = model.encode([event_text], normalize_embeddings=False, show_progress_bar=False)
     ev_emb = np.asarray(ev_emb[0], dtype=np.float32)
-    sims = cosine_sim_matrix(ev_emb, cat_emb)
-    k = min(top_k, len(cat_ids))
+    sims = cosine_sim_matrix(ev_emb, opp_emb)
+    k = min(top_k, len(opp_ids))
     top_idx = np.argpartition(-sims, kth=k - 1)[:k]
     top_sorted = top_idx[np.argsort(-sims[top_idx])]
-    return [(cat_ids[i], float(sims[i])) for i in top_sorted]
+    return [(opp_ids[i], float(sims[i])) for i in top_sorted]
 
 
 def openai_categorization_schema() -> Dict[str, Any]:
@@ -254,12 +277,12 @@ def openai_categorization_schema() -> Dict[str, Any]:
             "type": "object",
             "additionalProperties": False,
             "properties": {
-                "primary_category_id": {"type": "integer"},
-                "secondary_category_ids": {"type": "array", "items": {"type": "integer"}},
+                "primary_opportunity_id": {"type": "integer"},
+                "secondary_opportunity_ids": {"type": "array", "items": {"type": "integer"}},
                 "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
                 "reasoning": {"type": "string"},
             },
-            "required": ["primary_category_id", "secondary_category_ids", "confidence", "reasoning"],
+            "required": ["primary_opportunity_id", "secondary_opportunity_ids", "confidence", "reasoning"],
         },
         "strict": True,
     }
@@ -281,18 +304,18 @@ def call_openai_classifier(
 
     system = (
         "You are an expert Web3 intelligence classifier. "
-        "Your job: map the event to EXACTLY ONE primary category_id and up to 2 secondary category_ids. "
-        "Use ONLY the provided candidate categories. "
+        "Your job: map the event to EXACTLY ONE primary opportunity_id and up to 2 secondary opportunity_ids. "
+        "Use ONLY the provided candidate opportunities. "
         "Return confidence in [0,1] reflecting how certain you are. "
         "Keep reasoning to 1-2 short sentences, factual, based only on the event text."
     )
 
     user = (
         f"Event text:\n{event_text}\n\n"
-        f"Candidate categories (choose ONLY from these IDs):\n{cand_lines}\n\n"
+        f"Candidate opportunities (choose ONLY from these IDs):\n{cand_lines}\n\n"
         "Rules:\n"
-        "- primary_category_id must be one of the candidate IDs.\n"
-        "- secondary_category_ids must be 0-2 items, also from candidate IDs, and must NOT include the primary.\n"
+        "- primary_opportunity_id must be one of the candidate IDs.\n"
+        "- secondary_opportunity_ids must be 0-2 items, also from candidate IDs, and must NOT include the primary.\n"
         "- confidence must be between 0 and 1.\n"
         "- reasoning must be short and grounded in the event text.\n"
     )
@@ -313,8 +336,8 @@ def call_openai_classifier(
             data = json.loads(raw)
 
             allowed = {cid for cid, _, _ in candidates}
-            pid = int(data.get("primary_category_id"))
-            sec = [int(x) for x in (data.get("secondary_category_ids") or [])]
+            pid = int(data.get("primary_opportunity_id"))
+            sec = [int(x) for x in (data.get("secondary_opportunity_ids") or [])]
 
             if pid not in allowed:
                 pid = candidates[0][0]
@@ -325,8 +348,8 @@ def call_openai_classifier(
             reasoning = str(data.get("reasoning", "")).strip()
 
             return {
-                "primary_category_id": pid,
-                "secondary_category_ids": sec,
+                "primary_opportunity_id": pid,
+                "secondary_opportunity_ids": sec,
                 "confidence": conf,
                 "reasoning": reasoning,
             }
@@ -449,9 +472,9 @@ def call_openai_enricher(
 
     cat_line = ""
     try:
-        pid = category_context.get("primary_category_id")
-        sec = category_context.get("secondary_category_ids") or []
-        cat_line = f"Category context: primary={pid}, secondary={sec}\n"
+        pid = category_context.get("primary_category_id") or category_context.get("primary_opportunity_id")
+        sec = category_context.get("secondary_category_ids") or category_context.get("secondary_opportunity_ids") or []
+        cat_line = f"Opportunity context: primary={pid}, secondary={sec}\n"
     except Exception:
         cat_line = ""
 
@@ -567,16 +590,24 @@ def main() -> int:
         help="Output JSONL path. Default: Data/events_ai_enriched.jsonl",
     )
     parser.add_argument(
-        "--category-master",
+        "--opportunity-master",
         type=str,
         default="",
-        help="Category master JSON path. Default: ./Data/category_master.json if exists else ./category_master.json",
+        help=(
+            "Opportunity master JSON path. Default: ./Data/opportunity_master.json (or legacy category_master.json) "
+            "if present; otherwise ./opportunity_master.json."
+        ),
     )
 
     # Categorization knobs
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL, help="OpenAI model name (default gpt-4.1-mini).")
     parser.add_argument("--embed-model", type=str, default=DEFAULT_EMBED_MODEL, help="SentenceTransformer model name.")
-    parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K, help="Number of candidate categories to send to LLM.")
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=DEFAULT_TOP_K,
+        help="Number of candidate opportunities to send to LLM.",
+    )
     parser.add_argument(
         "--max-event-chars",
         type=int,
@@ -595,7 +626,7 @@ def main() -> int:
         "--min-confidence",
         type=float,
         default=DEFAULT_MIN_CONF,
-        help="Only enrich when ai_category.confidence >= this.",
+        help="Only enrich when ai_opportunity.confidence >= this.",
     )
     parser.add_argument(
         "--enrich-max-event-chars",
@@ -632,30 +663,39 @@ def main() -> int:
     in_path = Path(args.input) if args.input else (data_dir / "events_enriched.jsonl")
     out_path = Path(args.output) if args.output else (data_dir / "events_ai_enriched.jsonl")
 
-    if args.category_master:
-        cat_master_path = Path(args.category_master)
+    if args.opportunity_master:
+        opp_master_path = Path(args.opportunity_master)
     else:
-        p1 = data_dir / "category_master.json"
-        p2 = script_dir / "category_master.json"
-        cat_master_path = p1 if p1.exists() else p2
+        p1 = data_dir / DEFAULT_MASTER_FILENAME
+        p2 = script_dir / DEFAULT_MASTER_FILENAME
+        p3 = data_dir / LEGACY_MASTER_FILENAME
+        p4 = script_dir / LEGACY_MASTER_FILENAME
+        if p1.exists():
+            opp_master_path = p1
+        elif p2.exists():
+            opp_master_path = p2
+        elif p3.exists():
+            opp_master_path = p3
+        else:
+            opp_master_path = p4
 
     if not in_path.exists():
         print(f"[AI_pipeline] ERROR: input not found: {in_path}")
         return 2
-    if not cat_master_path.exists():
-        print(f"[AI_pipeline] ERROR: category master not found: {cat_master_path}")
+    if not opp_master_path.exists():
+        print(f"[AI_pipeline] ERROR: opportunity master not found: {opp_master_path}")
         return 2
     if SentenceTransformer is None:
         print("sentence-transformers is not installed. Run: pip install sentence-transformers")
         return 2
 
-    cats = load_category_master(cat_master_path)
-    if not cats:
-        print("[AI_pipeline] ERROR: No categories found.")
+    opps = load_opportunity_master(opp_master_path)
+    if not opps:
+        print("[AI_pipeline] ERROR: No opportunities found.")
         return 2
 
     st_model = SentenceTransformer(args.embed_model)
-    cat_emb, cat_ids, cat_map = build_or_load_category_embeddings(data_dir, cats, args.embed_model)
+    opp_emb, opp_ids, opp_map = build_or_load_opportunity_embeddings(data_dir, opps, args.embed_model)
 
     client: Optional[OpenAI] = None
     if not args.dry_run:
@@ -687,12 +727,20 @@ def main() -> int:
 
             # ---- Categorize ----
             event_text = build_event_text_for_categorization(ev, int(args.max_event_chars))
-            top = shortlist_categories(st_model, event_text, cat_emb, cat_ids, int(args.top_k))
-            candidates = [(cid, cat_map[cid].category_name, sim) for cid, sim in top]
+            top = shortlist_opportunities(st_model, event_text, opp_emb, opp_ids, int(args.top_k))
+            candidates = [(oid, opp_map[oid].opportunity_name, sim) for oid, sim in top]
 
-            ai_category: Dict[str, Any] = {
-                "candidate_categories": [
-                    {"id": cid, "name": name, "sim": round(sim, 4)} for cid, name, sim in candidates
+            # Build a quick similarity map for relevance scoring (embedding-based; no extra OpenAI calls)
+            sim_by_id = {oid: float(sim) for oid, _, sim in candidates}
+            sims = np.asarray(list(sim_by_id.values()), dtype=np.float32)
+            sim_min = float(np.min(sims)) if sims.size else 0.0
+            sim_max = float(np.max(sims)) if sims.size else 0.0
+            denom = (sim_max - sim_min) if (sim_max - sim_min) > 1e-9 else 1.0
+            relevance_by_id = {oid: float((sim - sim_min) / denom) for oid, sim in sim_by_id.items()}
+
+            ai_opportunity: Dict[str, Any] = {
+                "candidate_opportunities": [
+                    {"id": oid, "name": name, "sim": round(sim, 4)} for oid, name, sim in candidates
                 ],
                 "model": args.model if not args.dry_run else "dry-run",
                 "embed_model": args.embed_model,
@@ -703,10 +751,10 @@ def main() -> int:
             }
 
             if args.dry_run:
-                ai_category.update(
+                ai_opportunity.update(
                     {
-                        "primary_category_id": candidates[0][0],
-                        "secondary_category_ids": [candidates[1][0]] if len(candidates) > 1 else [],
+                        "primary_opportunity_id": candidates[0][0],
+                        "secondary_opportunity_ids": [candidates[1][0]] if len(candidates) > 1 else [],
                         "confidence": 0.0,
                         "reasoning": "dry-run (no OpenAI call)",
                         "method": "sentence-transformers-only",
@@ -723,10 +771,14 @@ def main() -> int:
                     max_retries=int(args.max_retries),
                     sleep_s=float(args.sleep),
                 )
-                ai_category.update(result)
-                ai_category["method"] = "sentence-transformers+openai"
+                ai_opportunity.update(result)
+                ai_opportunity["method"] = "sentence-transformers+openai"
 
-            conf = float(ai_category.get("confidence", 0.0) or 0.0)
+            # Add relevance scores for secondary opportunities (0-1 scaled from embedding similarity)
+            sec_ids = [int(x) for x in (ai_opportunity.get("secondary_opportunity_ids") or [])]
+            ai_opportunity["secondary_relevance"] = {str(oid): round(relevance_by_id.get(oid, 0.0), 4) for oid in sec_ids}
+
+            conf = float(ai_opportunity.get("confidence", 0.0) or 0.0)
 
             # ---- Enrich (gated) ----
             if conf < float(args.min_confidence):
@@ -737,7 +789,7 @@ def main() -> int:
 
                 ai_enrichment = {
                     "skipped": True,
-                    "skipped_reason": f"ai_category.confidence {conf:.3f} < {float(args.min_confidence):.3f}",
+                    "skipped_reason": f"ai_opportunity.confidence {conf:.3f} < {float(args.min_confidence):.3f}",
                     "created_at": _now_iso(),
                     "model": args.model if not args.dry_run else "dry-run",
                     "version": "enrich-v1",
@@ -766,7 +818,10 @@ def main() -> int:
                         client=client,
                         model=args.model,
                         event_text=enrich_text,
-                        category_context=ai_category,
+                        category_context={
+                            "primary_category_id": ai_opportunity.get("primary_opportunity_id"),
+                            "secondary_category_ids": ai_opportunity.get("secondary_opportunity_ids"),
+                        },
                         max_output_tokens=int(args.enrich_max_output_tokens),
                         max_retries=int(args.max_retries),
                         sleep_s=float(args.sleep),
@@ -786,7 +841,11 @@ def main() -> int:
                 }
 
             out_ev = dict(ev)
-            out_ev["ai_category"] = ai_category
+            out_ev["ai_opportunity"] = ai_opportunity
+            # Convenience top-level fields for DB ingestion
+            out_ev["ai_primary_opportunity_id"] = ai_opportunity.get("primary_opportunity_id")
+            out_ev["ai_secondary_opportunity_ids"] = ai_opportunity.get("secondary_opportunity_ids")
+            out_ev["ai_opportunity_confidence"] = ai_opportunity.get("confidence")
             out_ev["ai_enrichment"] = ai_enrichment
             write_jsonl_line(fout, out_ev)
             written += 1
