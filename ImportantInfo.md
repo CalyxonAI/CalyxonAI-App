@@ -143,3 +143,15 @@ exit # To exit user
 3000 - Backend Home Page Renderer
 
 ## API Endpoints
+
+---
+
+# NOTES
+
+```
+python  c:/Sukhendu/UPWORK-WORK/Fiverr-CAM-Python/New_Project-WEB3/App/data/data-extract/Import_PostGreSQL.py`
+--host srv1172911.hstgr.cloud `  --db testdb`
+--user devmain `  --password "devmain#db004@calyxonai"`
+--sslmode disable `  --events data/data-extract/Data/Final_events.jsonl`
+--opportunities data/data-extract/Data/Final_opportunities.jsonl `  --feeds data/data-extract/Data/Final_opportunity_feed.jsonl
+```
