@@ -22,21 +22,21 @@ function renderDashboardPage() {
   html = html.replace(
     "[[navbar]]",
     fs.readFileSync(
-      path.join(dashboardPageComponents, "Components/navbar.js"),
+      path.join(dashboardPageComponents, "Components/navbar.html"),
       "utf8"
     )
   );
   html = html.replace(
     "[[opportunities]]",
     fs.readFileSync(
-      path.join(dashboardPageComponents, "Components/opportunities.js"),
+      path.join(dashboardPageComponents, "Components/opportunities.html"),
       "utf8"
     )
   );
   html = html.replace(
     "[[settings-modal]]",
     fs.readFileSync(
-      path.join(dashboardPageComponents, "Components/settings-modal.js"),
+      path.join(dashboardPageComponents, "Components/settings-modal.html"),
       "utf8"
     )
   );
