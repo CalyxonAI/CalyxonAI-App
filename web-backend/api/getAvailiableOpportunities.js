@@ -1,11 +1,16 @@
 common = require("../common/common.js");
 
-async function getAvailiableOpportunities(pool, reqID) {
+async function getAvailiableOpportunities(
+  pool,
+  availOpporTableName,
+  availOpporTableCols,
+  reqID
+) {
   try {
     const { rows } = await pool.query(
-      `SELECT opportunity_name, opportunity_id
-      FROM opportunity_sectors
-      WHERE min_subscription_to_unlock = 'free'`
+      `SELECT ${availOpporTableCols.category_name}, ${availOpporTableCols.category_id}}
+      FROM ${availOpporTableName}
+      WHERE ${availOpporTableCols.min_subscription_to_unlock} = 'free'`
     );
 
     return {
