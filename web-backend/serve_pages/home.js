@@ -138,7 +138,7 @@ function renderHomePage() {
   // html = html.replace("[[logoutEndpoint]]", conf.apiEndpoints.user.logoutUser);
   // html = html.replace("[[getUserEndpoint]]", conf.apiEndpoints.user.getUser);
   Object.entries(htmlReplace).forEach(([key, value]) => {
-    html = html.replace(key, value);
+    html = html.replace(`[[${key}]]`, value);
   });
 
   return html;
