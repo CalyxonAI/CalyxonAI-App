@@ -7,12 +7,18 @@ const homePageComponents = conf["paths"]["Frontend"]["homePageDir"];
 
 const htmlReplace = {
   // External Scripts
-  style: path.join(homePageComponents, "style.css"),
-  script: path.join(homePageComponents, "script.js"),
+  style: fs.readFileSync(path.join(homePageComponents, "style.css")),
+  script: fs.readFileSync(path.join(homePageComponents, "script.js")),
   // Components
-  navbar: path.join(homePageComponents, "Components/navbar.html"),
-  hero_section: path.join(homePageComponents, "Components/hero.html"),
-  features_section: path.join(homePageComponents, "Components/features.html"),
+  navbar: fs.readFileSync(
+    path.join(homePageComponents, "Components/navbar.html")
+  ),
+  hero_section: fs.readFileSync(
+    path.join(homePageComponents, "Components/hero.html")
+  ),
+  features_section: fs.readFileSync(
+    path.join(homePageComponents, "Components/features.html")
+  ),
   how_it_works_section: path.join(
     homePageComponents,
     "Components/how-it-works.html"
@@ -21,11 +27,21 @@ const htmlReplace = {
     homePageComponents,
     "Components/sample-opportunities.html"
   ),
-  pricing_section: path.join(homePageComponents, "Components/pricing.html"),
-  footer: path.join(homePageComponents, "Components/footer.html"),
-  "signup-modal": path.join(homePageComponents, "Components/signup-modal.html"),
-  "login-modal": path.join(homePageComponents, "Components/login-modal.html"),
-  "t&c-modal": path.join(homePageComponents, "Components/t&c-modal.html"),
+  pricing_section: fs.readFileSync(
+    path.join(homePageComponents, "Components/pricing.html")
+  ),
+  footer: fs.readFileSync(
+    path.join(homePageComponents, "Components/footer.html")
+  ),
+  "signup-modal": fs.readFileSync(
+    path.join(homePageComponents, "Components/signup-modal.html")
+  ),
+  "login-modal": fs.readFileSync(
+    path.join(homePageComponents, "Components/login-modal.html")
+  ),
+  "t&c-modal": fs.readFileSync(
+    path.join(homePageComponents, "Components/t&c-modal.html")
+  ),
   // Constants
   getAvailOpporEndpoint: conf.apiEndpoints.other.getAvailiableOpportunities,
   sendOTPEndpoint: conf.apiEndpoints.user.sendAuthOTPtoUser,
@@ -42,80 +58,80 @@ function renderHomePage() {
   // // External Scripts
   // html = html.replace(
   //   "[[style]]",
-  //   fs.readFileSync(path.join(homePageComponents, "style.css"), "utf8")
+  //   fs.readFileSync(fs.readFileSync(path.join(homePageComponents, "style.css"), "utf8"))
   // );
   // html = html.replace(
   //   "[[script]]",
-  //   fs.readFileSync(path.join(homePageComponents, "script.js"), "utf8")
+  //   fs.readFileSync(fs.readFileSync(path.join(homePageComponents, "script.js"), "utf8"))
   // );
   // // Components
   // html = html.replace(
   //   "[[navbar]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/navbar.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/navbar.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[hero_section]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/hero.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/hero.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[features_section]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/features.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/features.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[how_it_works_section]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/how-it-works.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/how-it-works.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[sample_opportunities_sections]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/sample-opportunities.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/sample-opportunities.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[pricing_section]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/pricing.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/pricing.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[footer]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/footer.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/footer.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[signup-modal]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/signup-modal.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/signup-modal.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[login-modal]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/login-modal.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/login-modal.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[t&c-modal]]",
   //   fs.readFileSync(
-  //     path.join(homePageComponents, "Components/t&c-modal.html"),
+  //     fs.readFileSync(path.join(homePageComponents, "Components/t&c-modal.html")),
   //     "utf8"
   //   )
   // );

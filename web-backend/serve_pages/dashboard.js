@@ -7,15 +7,15 @@ const dashboardPageComponents = conf["paths"]["Frontend"]["dashboardPageDir"];
 
 const htmlReplace = {
   // External Scripts
-  style: path.join(dashboardPageComponents, "style.css"),
-  script: path.join(dashboardPageComponents, "script.js"),
+  style: fs.readFileSync(path.join(dashboardPageComponents, "style.css")),
+  script: fs.readFileSync(path.join(dashboardPageComponents, "script.js")),
   // Components
-  navbar: path.join(dashboardPageComponents, "Components/navbar.html"),
-  opportunities: path.join(
+  navbar: fs.readFileSync(path.join(dashboardPageComponents, "Components/navbar.html")),
+  opportunities: fs.readFileSync(path.join(
     dashboardPageComponents,
     "Components/opportunities.html"
-  ),
-  "settings-modal": path.join(
+  )),
+  "settings-modal": fs.readFileSync(path.join(
     dashboardPageComponents,
     "Components/settings-modal.html"
   ),
@@ -33,32 +33,32 @@ function renderDashboardPage() {
   // // External Scripts Attachment
   // html = html.replace(
   //   "[[style]]",
-  //   fs.readFileSync(path.join(dashboardPageComponents, "style.css"), "utf8")
+  //   fs.readFileSync(fs.readFileSync(path.join(dashboardPageComponents, "style.css"), "utf8"))
   // );
   // html = html.replace(
   //   "[[script]]",
-  //   fs.readFileSync(path.join(dashboardPageComponents, "script.js"), "utf8")
+  //   fs.readFileSync(fs.readFileSync(path.join(dashboardPageComponents, "script.js"), "utf8"))
   // );
 
   // // Components Attachment
   // html = html.replace(
   //   "[[navbar]]",
   //   fs.readFileSync(
-  //     path.join(dashboardPageComponents, "Components/navbar.html"),
+  //     fs.readFileSync(path.join(dashboardPageComponents, "Components/navbar.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[opportunities]]",
   //   fs.readFileSync(
-  //     path.join(dashboardPageComponents, "Components/opportunities.html"),
+  //     fs.readFileSync(path.join(dashboardPageComponents, "Components/opportunities.html")),
   //     "utf8"
   //   )
   // );
   // html = html.replace(
   //   "[[settings-modal]]",
   //   fs.readFileSync(
-  //     path.join(dashboardPageComponents, "Components/settings-modal.html"),
+  //     fs.readFileSync(path.join(dashboardPageComponents, "Components/settings-modal.html")),
   //     "utf8"
   //   )
   // );
