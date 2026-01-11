@@ -63,7 +63,7 @@ function renderDashboardPage() {
   //   )
   // );
   Object.entries(htmlReplace).forEach(([key, value]) => {
-    html = html.replace(key, value);
+    html = html.replace(`[[${key}]]`, value);
   });
 
   return html;
