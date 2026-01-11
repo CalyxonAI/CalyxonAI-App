@@ -8,7 +8,7 @@ async function getAvailiableOpportunities(
 ) {
   try {
     const { rows } = await pool.query(
-      `SELECT ${availOpporTableCols.category_name}, ${availOpporTableCols.category_id}}
+      `SELECT ${availOpporTableCols.category_name}, ${availOpporTableCols.category_id}
       FROM ${availOpporTableName}
       WHERE ${availOpporTableCols.min_subscription_to_unlock} = 'free'`
     );
