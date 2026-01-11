@@ -22,9 +22,26 @@
       "stage": "stagedb",
       "development": "testdb"
     },
-    "tableNames": {
-      "users": "users",
-      "availiableOpportunities": "opportunity_sectors"
+    "tables": {
+      "users": {
+        "name": "users",
+        "columns": {
+          "auth0_id": "auth0_id",
+          "email": "email",
+          "name": "name",
+          "company_name": "company_name",
+          "website_url": "website_url",
+          "categories": "categories"
+        }
+      },
+      "availiableOpportunities": {
+        "name": "opportunity_sectors",
+        "columns": {
+          "category_name": "category_name",
+          "category_id": "category_id",
+          "min_subscription_to_unlock": "min_subscription_to_unlock"
+        }
+      }
     }
   },
   "ports": {

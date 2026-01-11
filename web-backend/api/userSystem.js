@@ -93,6 +93,7 @@ async function signup(
   userIDToken,
   pgPool,
   usersTableName,
+  usersTableCols,
   sessionSecret,
   reqID
 ) {
@@ -117,12 +118,12 @@ async function signup(
     pgPool,
     usersTableName,
     [
-      "auth0_id",
-      "email",
-      "name",
-      "company_name",
-      "website_url",
-      "opportunities",
+      usersTableCols.auth0_id,
+      usersTableCols.email,
+      usersTableCols.name,
+      usersTableCols.company_name,
+      usersTableCols.website_url,
+      usersTableCols.categories,
     ],
     [auth0ID, email.toLowerCase(), name, company, website, opportunities]
   );
@@ -144,6 +145,7 @@ async function login(
   userIDToken,
   pgPool,
   usersTableName,
+  usersTableCols,
   sessionSecret,
   reqID
 ) {
@@ -157,13 +159,17 @@ async function login(
 
   let user = await common.runQuery(
     pgPool,
-    `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+    `SELECT * FROM ${usersTableName} WHERE ${usersTableCols.auth0_id} = $1`,
     [auth0ID]
   );
   validationError = common.validateValue("accountexists", user.length);
   if (validationError) return validationError;
 
-  const sessionToken = createSession(user[0].email, auth0ID, sessionSecret);
+  const sessionToken = createSession(
+    user[0][usersTableCols.email],
+    auth0ID,
+    sessionSecret
+  );
 
   return {
     status: 200,
@@ -207,32 +213,20 @@ function logout() {
   };
 }
 
-async function getUser(session, sessionSecret, pgPool, usersTableName, reqID) {
-  // let decoded;
-
-  // let validationError = common.validateValue("session", session);
-  // if (validationError) return validationError;
-
-  // try {
-  //   decoded = jwt.verify(session, sessionSecret);
-  // } catch (err) {
-  //   return common.handleError("internal", err);
-  // }
-  // const auth0ID = decoded.auth0_id;
-
-  // let user = await common.runQuery(
-  //   pgPool,
-  //   `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
-  //   [auth0ID]
-  // );
-  // validationError = common.validateValue("accountexists", user.length);
-  // if (validationError) return validationError;
-
+async function getUser(
+  session,
+  sessionSecret,
+  pgPool,
+  usersTableName,
+  usersTableCols,
+  reqID
+) {
   const isAuthenticated = await authenticated(
     session,
     sessionSecret,
     pgPool,
-    usersTableName
+    usersTableName,
+    usersTableCols
   );
   if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
@@ -260,6 +254,7 @@ async function editUser(
   sessionSecret,
   pgPool,
   usersTableName,
+  usersTableCols,
   reqID
 ) {
   const { name, email, company, website, opportunities } = reqBody;
@@ -268,7 +263,8 @@ async function editUser(
     session,
     sessionSecret,
     pgPool,
-    usersTableName
+    usersTableName,
+    usersTableCols
   );
   if (!isAuthenticated) {
     return common.handleError("auth", "NOT_AUTHENTICATED");
@@ -277,7 +273,7 @@ async function editUser(
   try {
     let user = await common.runQuery(
       pgPool,
-      `UPDATE ${usersTableName} SET name = $1, email = $2, company_name = $3, website_url = $4, opportunities = $5 WHERE auth0_id = $6 RETURNING *`,
+      `UPDATE ${usersTableName} SET ${usersTableCols.name} = $1, ${usersTableCols.email} = $2, ${usersTableCols.company_name} = $3, ${usersTableCols.website_url} = $4, ${usersTableCols.categories} = $5 WHERE ${usersTableCols.auth0_id} = $6 RETURNING *`,
       [name, email, company, website, opportunities, isAuthenticated.auth0_id]
     );
   } catch (err) {
@@ -305,7 +301,8 @@ async function authenticated(
   sessionToken,
   sessionSecret,
   pgPool,
-  usersTableName
+  usersTableName,
+  usersTableCols
 ) {
   if (!sessionToken) return false;
 
@@ -317,7 +314,7 @@ async function authenticated(
 
     let user = await common.runQuery(
       pgPool,
-      `SELECT * FROM ${usersTableName} WHERE auth0_id = $1`,
+      `SELECT * FROM ${usersTableName} WHERE ${usersTableCols.auth0_id} = $1`,
       [auth0_id]
     );
     validationError = common.validateValue("accountexists", user.length);

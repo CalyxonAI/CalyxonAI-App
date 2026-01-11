@@ -19,9 +19,8 @@ const htmlReplace = {
   features_section: fs.readFileSync(
     path.join(homePageComponents, "Components/features.html")
   ),
-  how_it_works_section: path.join(
-    homePageComponents,
-    "Components/how-it-works.html"
+  how_it_works_section: fs.readFileSync(
+    path.join(homePageComponents, "Components/how-it-works.html")
   ),
   sample_opportunities_sections: path.join(
     homePageComponents,
