@@ -10,14 +10,14 @@ const htmlReplace = {
   style: fs.readFileSync(path.join(dashboardPageComponents, "style.css")),
   script: fs.readFileSync(path.join(dashboardPageComponents, "script.js")),
   // Components
-  navbar: fs.readFileSync(path.join(dashboardPageComponents, "Components/navbar.html")),
-  opportunities: fs.readFileSync(path.join(
-    dashboardPageComponents,
-    "Components/opportunities.html"
-  )),
-  "settings-modal": fs.readFileSync(path.join(
-    dashboardPageComponents,
-    "Components/settings-modal.html"
+  navbar: fs.readFileSync(
+    path.join(dashboardPageComponents, "Components/navbar.html")
+  ),
+  opportunities: fs.readFileSync(
+    path.join(dashboardPageComponents, "Components/opportunities.html")
+  ),
+  "settings-modal": fs.readFileSync(
+    path.join(dashboardPageComponents, "Components/settings-modal.html")
   ),
   // Constants
   getAvailOpporEndpoint: conf.apiEndpoints.other.getAvailiableOpportunities,
