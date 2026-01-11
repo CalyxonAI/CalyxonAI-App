@@ -90,6 +90,8 @@ app.get(
   async (req, res) => {
     common.apiFunc(getAvailOppors.getAvailiableOpportunities, res, [
       pgPool,
+      conf.database.tables.availiableOpportunities.name,
+      conf.database.tables.availiableOpportunities.columns,
       req.requestId,
     ]);
   }
