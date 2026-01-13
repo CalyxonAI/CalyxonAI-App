@@ -4,7 +4,7 @@
 Purpose 
 -------
 Single AI stage that merges:
-  1) EventAICategorizer_OpenAI.py (SentenceTransformer shortlist + OpenAI primary/secondary)
+  1) EventAICategorizer_OpenAI.py (SentenceTransformer shortlist + OpenAI category scoring)
   2) EventAIEnricher_OpenAI.py    (OpenAI enrichment for high-confidence events)
 
 Defaults
@@ -16,12 +16,19 @@ Behavior
 --------
 - Caches by event_id against the *final* output file (skips already-written event_ids)
 - For every new event_id:
-    - compute ai_opportunity (primary + up to 2 secondary) using LLM + embedding shortlist
-    - compute secondary_relevance scores using embedding similarity (fast, no extra LLM calls)
-    - if ai_opportunity.confidence >= --min-confidence (default 0.85): compute ai_enrichment
+    - compute ai_category.category_predictions: confidence for each (event, category) candidate
+      using LLM over an embedding-based shortlist (top-k).
+    - derive ai_primary_category_id for backward compatibility as argmax(category_predictions[].confidence)
+    - if ai_primary_category_confidence >= --min-confidence (default 0.85): compute ai_enrichment
       else write a skipped ai_enrichment block (unless --only-high-confidence)
 
 Requirements
+------------
+pip install openai sentence-transformers numpy
+
+Env:
+  OPENAI_API_KEY must be set unless --dry-run
+
 ------------
 pip install openai sentence-transformers numpy
 
@@ -60,18 +67,18 @@ except Exception:
 DEFAULT_MODEL = "gpt-4.1-mini"
 DEFAULT_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
-DEFAULT_TOP_K = 12
+DEFAULT_TOP_K = 8
 DEFAULT_MAX_EVENT_CHARS_CAT = 4000
-DEFAULT_MAX_OUTPUT_TOKENS_CAT = 250
+DEFAULT_MAX_OUTPUT_TOKENS_CAT = 500
 
 DEFAULT_MIN_CONF = 0.85
 DEFAULT_MAX_EVENT_CHARS_ENRICH = 4500
 DEFAULT_MAX_OUTPUT_TOKENS_ENRICH = 450
 
-CACHE_EMB_FILENAME = "opportunity_embeddings.npz"
+CACHE_EMB_FILENAME = "category_embeddings.npz"
 
-# Master file (Opportunity taxonomy)
-DEFAULT_MASTER_FILENAME = "opportunity_master.json"
+# Master file (Category taxonomy)
+DEFAULT_MASTER_FILENAME = "category_master.json"
 
 
 def _now_iso() -> str:
@@ -130,7 +137,7 @@ def safe_truncate(text: str, max_chars: int) -> str:
 
 
 # ---------------------------
-# Opportunity master + embeddings
+# Category master + embeddings
 # ---------------------------
 
 
@@ -140,47 +147,47 @@ def stable_hash(obj: Any) -> str:
 
 
 @dataclass
-class Opportunity:
-    opportunity_id: int
-    opportunity_name: str
-    opportunity_description: str = ""
+class Category:
+    category_id: int
+    category_name: str
+    category_description: str = ""
 
     def to_profile_text(self) -> str:
-        if self.opportunity_description:
-            return f"{self.opportunity_name}\n{self.opportunity_description}"
-        return self.opportunity_name
+        if self.category_description:
+            return f"{self.category_name}\n{self.category_description}"
+        return self.category_name
 
 
 
-def load_opportunity_master(path: Path) -> List[Opportunity]:
-    """Load Opportunity taxonomy from JSON.
+def load_category_master(path: Path) -> List[Category]:
+    """Load Category taxonomy from JSON.
 
     Expected format:
     {
       "version": "...",
-      "opportunities": [
-        {"opportunity_id": 1, "opportunity_name": "...", "opportunity_description": "..."},
+      "categories": [
+        {"category_id": 1, "category_name": "...", "category_description": "..."},
         ...
       ]
     }
 
-    No legacy Category keys are supported (clean Opportunity-only development mode).
+    No legacy Category keys are supported (clean Category-only development mode).
     """
     data = json.loads(path.read_text(encoding="utf-8"))
-    items = data.get("opportunities") or data.get("Opportunities")
+    items = data.get("categories") or data.get("Opportunities")
     if not isinstance(items, list):
-        raise ValueError("Opportunity master format not recognized (expected a list under 'opportunities').")
+        raise ValueError("Category master format not recognized (expected a list under 'categories').")
 
-    out: List[Opportunity] = []
+    out: List[Category] = []
     for o in items:
         if not isinstance(o, dict):
             continue
-        oid = o.get("opportunity_id")
-        name = o.get("opportunity_name")
+        oid = o.get("category_id")
+        name = o.get("category_name")
         if oid is None or name is None:
-            raise ValueError("Each opportunity must include opportunity_id and opportunity_name.")
-        desc = str(o.get("opportunity_description") or o.get("opportunity_desc") or "").strip()
-        out.append(Opportunity(opportunity_id=int(oid), opportunity_name=str(name).strip(), opportunity_description=desc))
+            raise ValueError("Each category must include category_id and category_name.")
+        desc = str(o.get("category_description") or o.get("category_desc") or "").strip()
+        out.append(Category(category_id=int(oid), category_name=str(name).strip(), category_description=desc))
     return out
 
 
@@ -200,21 +207,21 @@ def cosine_sim_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def build_or_load_opportunity_embeddings(
     data_dir: Path,
-    opps: List[Opportunity],
+    opps: List[Category],
     embed_model_name: str,
-) -> Tuple[np.ndarray, List[int], Dict[int, Opportunity]]:
+) -> Tuple[np.ndarray, List[int], Dict[int, Category]]:
     if SentenceTransformer is None:
         raise RuntimeError("sentence-transformers is not installed. Run: pip install sentence-transformers")
 
     cache_path = data_dir / CACHE_EMB_FILENAME
-    opp_map = {o.opportunity_id: o for o in opps}
-    opp_ids = [o.opportunity_id for o in opps]
+    opp_map = {o.category_id: o for o in opps}
+    opp_ids = [o.category_id for o in opps]
     profile_texts = [o.to_profile_text() for o in opps]
 
     cache_key = {
         "embed_model": embed_model_name,
         "opp_hash": stable_hash(
-            [{"id": o.opportunity_id, "name": o.opportunity_name, "desc": o.opportunity_description} for o in opps]
+            [{"id": o.category_id, "name": o.category_name, "desc": o.category_description} for o in opps]
         ),
     }
 
@@ -271,22 +278,34 @@ def shortlist_opportunities(
 
 
 def openai_categorization_schema() -> Dict[str, Any]:
+    """Schema for per-category confidence predictions (Stage A).
+
+    Strict mode rules (OpenAI): all object properties must be required; no additional properties.
+    """
     return {
-        "name": "event_categorization",
+        "name": "event_category_scoring",
         "schema": {
             "type": "object",
             "additionalProperties": False,
             "properties": {
-                "primary_opportunity_id": {"type": "integer"},
-                "secondary_opportunity_ids": {"type": "array", "items": {"type": "integer"}},
-                "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
-                "reasoning": {"type": "string"},
+                "category_predictions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "category_id": {"type": "integer"},
+                            "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+                            "reason": {"type": "string"},
+                        },
+                        "required": ["category_id", "confidence", "reason"],
+                    },
+                }
             },
-            "required": ["primary_opportunity_id", "secondary_opportunity_ids", "confidence", "reasoning"],
+            "required": ["category_predictions"],
         },
         "strict": True,
     }
-
 
 def call_openai_classifier(
     client: "OpenAI",
@@ -297,30 +316,39 @@ def call_openai_classifier(
     max_retries: int,
     sleep_s: float,
 ) -> Dict[str, Any]:
+    """Stage A: score each candidate category with confidence + short reason.
+
+    Returns:
+      {"category_predictions": [{"category_id": int, "confidence": float, "reason": str}, ...]}
+    """
     if OpenAI is None:
         raise RuntimeError("openai package is not installed. Run: pip install openai")
 
-    cand_lines = "\n".join([f"- {cid}: {name} (sim={sim:.3f})" for cid, name, sim in candidates])
+    # Keep candidate list compact to reduce tokens.
+    cand_lines = "\n".join([f"- {cid}: {name}" for cid, name, _sim in candidates])
 
     system = (
         "You are an expert Web3 intelligence classifier. "
-        "Your job: map the event to EXACTLY ONE primary opportunity_id and up to 2 secondary opportunity_ids. "
-        "Use ONLY the provided candidate opportunities. "
-        "Return confidence in [0,1] reflecting how certain you are. "
-        "Keep reasoning to 1-2 short sentences, factual, based only on the event text."
+        "Score how well the event matches EACH candidate category. "
+        "Use ONLY the provided candidate categories. "
+        "Return a confidence in [0,1] for every candidate. "
+        "Keep each reason to 1 short sentence, grounded only in the event text."
     )
 
     user = (
         f"Event text:\n{event_text}\n\n"
-        f"Candidate opportunities (choose ONLY from these IDs):\n{cand_lines}\n\n"
+        f"Candidate categories (score ALL of these IDs):\n{cand_lines}\n\n"
         "Rules:\n"
-        "- primary_opportunity_id must be one of the candidate IDs.\n"
-        "- secondary_opportunity_ids must be 0-2 items, also from candidate IDs, and must NOT include the primary.\n"
+        "- Output MUST include every candidate category exactly once.\n"
         "- confidence must be between 0 and 1.\n"
-        "- reasoning must be short and grounded in the event text.\n"
+        "- reason must be 1 short sentence grounded in the event text (max 160 chars).\n"
+        "- Do not invent facts.\n"
     )
 
     last_err: Optional[Exception] = None
+    allowed = {cid for cid, _, _ in candidates}
+    cand_pos = {cid: i for i, (cid, _, _) in enumerate(candidates)}
+
     for attempt in range(1, max_retries + 1):
         try:
             resp = client.chat.completions.create(
@@ -331,34 +359,66 @@ def call_openai_classifier(
                 ],
                 response_format={"type": "json_schema", "json_schema": openai_categorization_schema()},
                 max_tokens=max_output_tokens,
+                temperature=0,
             )
-            raw = resp.choices[0].message.content
-            data = json.loads(raw)
+            raw = resp.choices[0].message.content or ""
 
-            allowed = {cid for cid, _, _ in candidates}
-            pid = int(data.get("primary_opportunity_id"))
-            sec = [int(x) for x in (data.get("secondary_opportunity_ids") or [])]
+            try:
+                data = json.loads(raw)
+            except json.JSONDecodeError as je:
+                print(f"[AI_pipeline_category] JSON decode error on attempt {attempt}: {je}", flush=True)
+                print(f"[AI_pipeline_category] Raw head(800): {raw[:800]!r}", flush=True)
+                print(f"[AI_pipeline_category] Raw tail(800): {raw[-800:]!r}", flush=True)
+                raise
 
-            if pid not in allowed:
-                pid = candidates[0][0]
-            sec = [x for x in sec if x in allowed and x != pid][:2]
+            preds_in = data.get("category_predictions") or []
+            if not isinstance(preds_in, list):
+                preds_in = []
 
-            conf = float(data.get("confidence", 0.0))
-            conf = max(0.0, min(1.0, conf))
-            reasoning = str(data.get("reasoning", "")).strip()
+            pred_map: Dict[int, Dict[str, Any]] = {}
+            for p_ in preds_in:
+                if not isinstance(p_, dict):
+                    continue
+                cid = p_.get("category_id")
+                if cid is None:
+                    continue
+                try:
+                    cid_i = int(cid)
+                except Exception:
+                    continue
+                if cid_i not in allowed:
+                    continue
 
-            return {
-                "primary_opportunity_id": pid,
-                "secondary_opportunity_ids": sec,
-                "confidence": conf,
-                "reasoning": reasoning,
-            }
+                try:
+                    conf_f = float(p_.get("confidence", 0.0) or 0.0)
+                except Exception:
+                    conf_f = 0.0
+                conf_f = max(0.0, min(1.0, conf_f))
+
+                reason = str(p_.get("reason", "") or "").strip()[:160]
+
+                pred_map[cid_i] = {"category_id": cid_i, "confidence": conf_f, "reason": reason}
+
+            # Fill missing candidates deterministically.
+            for cid, name, _ in candidates:
+                if cid not in pred_map:
+                    pred_map[cid] = {
+                        "category_id": cid,
+                        "confidence": 0.0,
+                        "reason": f"No clear evidence for {name} in the event text."[:160],
+                    }
+
+            preds = list(pred_map.values())
+            preds.sort(key=lambda x: (-float(x.get("confidence", 0.0)), cand_pos.get(int(x["category_id"]), 10**9)))
+
+            return {"category_predictions": preds}
+
         except Exception as e:
             last_err = e
             time.sleep(sleep_s * attempt)
             continue
 
-    raise RuntimeError(f"OpenAI classification failed after {max_retries} attempts: {last_err}")
+    raise RuntimeError(f"OpenAI category scoring failed after {max_retries} attempts: {last_err}")
 
 
 # ---------------------------
@@ -472,9 +532,9 @@ def call_openai_enricher(
 
     cat_line = ""
     try:
-        pid = opportunity_context.get("primary_opportunity_id")
-        sec = opportunity_context.get("secondary_opportunity_ids") or []
-        cat_line = f"Opportunity context: primary={pid}, secondary={sec}\n"
+        pid = opportunity_context.get("primary_category_id")
+        sec = opportunity_context.get("secondary_category_ids") or []
+        cat_line = f"Category context: primary={pid}, secondary={sec}\n"
     except Exception:
         cat_line = ""
 
@@ -590,11 +650,11 @@ def main() -> int:
         help="Output JSONL path. Default: Data/events_ai_enriched.jsonl",
     )
     parser.add_argument(
-        "--opportunity-master",
+        "--category-master",
         type=str,
         default="",
         help=(
-            "Opportunity master JSON path. Default: ../opportunity_master.json "
+            "Category master JSON path. Default: ./category_master.json "
         ),
     )
 
@@ -605,8 +665,15 @@ def main() -> int:
         "--top-k",
         type=int,
         default=DEFAULT_TOP_K,
-        help="Number of candidate opportunities to send to LLM.",
+        help="Number of candidate categories to score via LLM (embedding shortlist size).",
     )
+    parser.add_argument(
+        "--pair-threshold",
+        type=float,
+        default=0.75,
+        help="Emit category-event pairs only if confidence >= this threshold (default 0.75).",
+    )
+
     parser.add_argument(
         "--max-event-chars",
         type=int,
@@ -625,7 +692,7 @@ def main() -> int:
         "--min-confidence",
         type=float,
         default=DEFAULT_MIN_CONF,
-        help="Only enrich when ai_opportunity.confidence >= this.",
+        help="Only enrich when ai_category.confidence >= this.",
     )
     parser.add_argument(
         "--enrich-max-event-chars",
@@ -656,32 +723,35 @@ def main() -> int:
     args = parser.parse_args()
 
     script_dir = Path(__file__).resolve().parent
-    project_dir = script_dir.parent
     data_dir = script_dir / "Data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
     in_path = Path(args.input) if args.input else (data_dir / "events_enriched.jsonl")
     out_path = Path(args.output) if args.output else (data_dir / "events_ai_enriched.jsonl")
 
-    if args.opportunity_master:
-        opp_master_path = Path(args.opportunity_master)
+    if args.category_master:
+        opp_master_path = Path(args.category_master)
     else:
-        # Default: same directory as this script
-        opp_master_path = script_dir / DEFAULT_MASTER_FILENAME
+        p1 = data_dir / DEFAULT_MASTER_FILENAME
+        p2 = script_dir / DEFAULT_MASTER_FILENAME
+        if p1.exists():
+            opp_master_path = p1
+        else:
+            opp_master_path = p2
 
     if not in_path.exists():
         print(f"[AI_pipeline] ERROR: input not found: {in_path}")
         return 2
     if not opp_master_path.exists():
-        print(f"[AI_pipeline] ERROR: opportunity master not found: {opp_master_path}")
+        print(f"[AI_pipeline] ERROR: category master not found: {opp_master_path}")
         return 2
     if SentenceTransformer is None:
         print("sentence-transformers is not installed. Run: pip install sentence-transformers")
         return 2
 
-    opps = load_opportunity_master(opp_master_path)
+    opps = load_category_master(opp_master_path)
     if not opps:
-        print("[AI_pipeline] ERROR: No opportunities found.")
+        print("[AI_pipeline] ERROR: No categories found.")
         return 2
 
     st_model = SentenceTransformer(args.embed_model)
@@ -718,7 +788,7 @@ def main() -> int:
             # ---- Categorize ----
             event_text = build_event_text_for_categorization(ev, int(args.max_event_chars))
             top = shortlist_opportunities(st_model, event_text, opp_emb, opp_ids, int(args.top_k))
-            candidates = [(oid, opp_map[oid].opportunity_name, sim) for oid, sim in top]
+            candidates = [(oid, opp_map[oid].category_name, sim) for oid, sim in top]
 
             # Build a quick similarity map for relevance scoring (embedding-based; no extra OpenAI calls)
             sim_by_id = {oid: float(sim) for oid, _, sim in candidates}
@@ -728,7 +798,7 @@ def main() -> int:
             denom = (sim_max - sim_min) if (sim_max - sim_min) > 1e-9 else 1.0
             relevance_by_id = {oid: float((sim - sim_min) / denom) for oid, sim in sim_by_id.items()}
 
-            ai_opportunity: Dict[str, Any] = {
+            ai_category: Dict[str, Any] = {
                 "candidate_opportunities": [
                     {"id": oid, "name": name, "sim": round(sim, 4)} for oid, name, sim in candidates
                 ],
@@ -737,19 +807,15 @@ def main() -> int:
                 "max_event_chars": int(args.max_event_chars),
                 "top_k": int(args.top_k),
                 "created_at": _now_iso(),
-                "version": "ai-v1",
+                "version": "ai-v2",
             }
-
             if args.dry_run:
-                ai_opportunity.update(
-                    {
-                        "primary_opportunity_id": candidates[0][0],
-                        "secondary_opportunity_ids": [candidates[1][0]] if len(candidates) > 1 else [],
-                        "confidence": 0.0,
-                        "reasoning": "dry-run (no OpenAI call)",
-                        "method": "sentence-transformers-only",
-                    }
-                )
+                # In dry-run, we do not call OpenAI. Emit 0.0 confidence for all candidates.
+                ai_category["category_predictions"] = [
+                    {"category_id": oid, "confidence": 0.0, "reason": "dry-run (no OpenAI call)"}
+                    for oid, _, _ in candidates
+                ]
+                ai_category["method"] = "sentence-transformers-only"
             else:
                 assert client is not None
                 result = call_openai_classifier(
@@ -761,14 +827,45 @@ def main() -> int:
                     max_retries=int(args.max_retries),
                     sleep_s=float(args.sleep),
                 )
-                ai_opportunity.update(result)
-                ai_opportunity["method"] = "sentence-transformers+openai"
+                ai_category.update(result)
+                ai_category["method"] = "sentence-transformers+openai"
 
-            # Add relevance scores for secondary opportunities (0-1 scaled from embedding similarity)
-            sec_ids = [int(x) for x in (ai_opportunity.get("secondary_opportunity_ids") or [])]
-            ai_opportunity["secondary_relevance"] = {str(oid): round(relevance_by_id.get(oid, 0.0), 4) for oid in sec_ids}
+            # Derive primary/secondary for backward compatibility from category_predictions.
+            preds = ai_category.get("category_predictions") or []
+            if not isinstance(preds, list):
+                preds = []
 
-            conf = float(ai_opportunity.get("confidence", 0.0) or 0.0)
+            # call_openai_classifier already sorts by confidence desc.
+            primary_id = candidates[0][0] if candidates else None
+            primary_conf = 0.0
+            primary_reason = ""
+            if preds:
+                try:
+                    primary_id = int(preds[0].get("category_id"))
+                    primary_conf = float(preds[0].get("confidence", 0.0))
+                    primary_reason = str(preds[0].get("reason", "")).strip()
+                except Exception:
+                    pass
+
+            secondary_ids: List[int] = []
+            for p_ in preds[1:3]:
+                try:
+                    secondary_ids.append(int(p_.get("category_id")))
+                except Exception:
+                    continue
+
+            ai_category["primary_category_id"] = primary_id
+            ai_category["secondary_category_ids"] = secondary_ids
+            ai_category["confidence"] = max(0.0, min(1.0, float(primary_conf)))
+            ai_category["reasoning"] = primary_reason
+
+            # Thresholded list for downstream convenience (CategoryFeedBuilder will also filter).
+            ai_category["category_predictions_thresholded"] = [
+                p_ for p_ in preds
+                if isinstance(p_, dict) and float(p_.get("confidence", 0.0) or 0.0) >= float(args.pair_threshold)
+            ]
+
+            conf = float(ai_category.get("confidence", 0.0) or 0.0)
 
             # ---- Enrich (gated) ----
             if conf < float(args.min_confidence):
@@ -779,7 +876,7 @@ def main() -> int:
 
                 ai_enrichment = {
                     "skipped": True,
-                    "skipped_reason": f"ai_opportunity.confidence {conf:.3f} < {float(args.min_confidence):.3f}",
+                    "skipped_reason": f"ai_category.confidence {conf:.3f} < {float(args.min_confidence):.3f}",
                     "created_at": _now_iso(),
                     "model": args.model if not args.dry_run else "dry-run",
                     "version": "enrich-v1",
@@ -809,8 +906,8 @@ def main() -> int:
                         model=args.model,
                         event_text=enrich_text,
                         opportunity_context={
-                            "primary_opportunity_id": ai_opportunity.get("primary_opportunity_id"),
-                            "secondary_opportunity_ids": ai_opportunity.get("secondary_opportunity_ids"),
+                            "primary_category_id": ai_category.get("primary_category_id"),
+                            "secondary_category_ids": ai_category.get("secondary_category_ids"),
                         },
                         max_output_tokens=int(args.enrich_max_output_tokens),
                         max_retries=int(args.max_retries),
@@ -831,11 +928,13 @@ def main() -> int:
                 }
 
             out_ev = dict(ev)
-            out_ev["ai_opportunity"] = ai_opportunity
+            out_ev["ai_category"] = ai_category
             # Convenience top-level fields for DB ingestion
-            out_ev["ai_primary_opportunity_id"] = ai_opportunity.get("primary_opportunity_id")
-            out_ev["ai_secondary_opportunity_ids"] = ai_opportunity.get("secondary_opportunity_ids")
-            out_ev["ai_opportunity_confidence"] = ai_opportunity.get("confidence")
+            out_ev["ai_primary_category_id"] = ai_category.get("primary_category_id")
+            out_ev["ai_secondary_category_ids"] = ai_category.get("secondary_category_ids")
+            out_ev["ai_category_confidence"] = ai_category.get("confidence")
+            out_ev["ai_category_predictions"] = ai_category.get("category_predictions")
+            out_ev["ai_category_predictions_thresholded"] = ai_category.get("category_predictions_thresholded")
             out_ev["ai_enrichment"] = ai_enrichment
             write_jsonl_line(fout, out_ev)
             written += 1

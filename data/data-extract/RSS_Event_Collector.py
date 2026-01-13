@@ -228,12 +228,22 @@ def collect_feed_events(
     feed_url: str,
     max_items: int,
     fetch_html: bool,
+    timeout: int = 20,
 ) -> List[Dict[str, Any]]:
     events: List[Dict[str, Any]] = []
 
     logger.info(f"Fetching RSS feed: {source_name} ({feed_url})")
     try:
-        feed = feedparser.parse(feed_url)
+        # Fetch feed with timeout to prevent hanging on unresponsive servers
+        resp = session.get(feed_url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        resp.raise_for_status()
+        feed = feedparser.parse(resp.content)
+    except requests.exceptions.Timeout:
+        logger.warning(f"Feed request timeout for {source_name}: {feed_url} (timeout={timeout}s)")
+        return events
+    except requests.exceptions.RequestException as e:
+        logger.warning(f"Feed request error for {source_name}: {e}")
+        return events
     except Exception as e:
         logger.exception(f"Feed parse error for {source_name}: {e}")
         return events
@@ -336,6 +346,7 @@ def main() -> None:
     ap.add_argument("--max-items-per-feed", type=int, default=100, help="Max items per feed (0 = no limit)")
     ap.add_argument("--dedupe", action="store_true", help="De-duplicate by event_id")
     ap.add_argument("--fetch-html", action="store_true", help="Fetch article HTML for excerpt (slower)")
+    ap.add_argument("--feed-timeout", type=int, default=30, help="Feed fetch timeout in seconds (default: 30)")
     args = ap.parse_args()
 
     sources = load_rss_sources(CONFIG_PATH)
@@ -354,6 +365,7 @@ def main() -> None:
                 feed_url=url,
                 max_items=args.max_items_per_feed,
                 fetch_html=args.fetch_html,
+                timeout=args.feed_timeout,
             ))
 
     if args.dedupe:

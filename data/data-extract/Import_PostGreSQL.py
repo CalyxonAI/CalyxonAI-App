@@ -1,122 +1,153 @@
 #!/usr/bin/env python3
 """
-pg_upsert_import.py
-UPSERT Final_events, Final_opportunities, Final_opportunity_feed from JSONL exports.
+Import_PostGreSQL.py (Option A, working-config style)
 
-Usage example:
-  python Import_PostGreSQL.py \
-    --host "<HOST>" --port 5432 --db "<DBNAME>" --user "<USER>" --password "<PASS>" \
-    --events "./Data/Final_events.jsonl" \
-    --opportunities "./Data/Final_opportunities.jsonl" \
-    --feeds "./Data/Final_opportunity_feed.jsonl" \
-    --sslmode require
+UPSERT into:
+  - public.final_categories
+  - public.final_events
+  - public.final_category_events
 
-You can also omit --password and set PGPASSWORD env var.
+Reads the JSONL exports produced by CategoryFeedBuilder.py:
+  ./Data/Final_categories.jsonl
+  ./Data/Final_events.jsonl
+  ./Data/Final_category_events.jsonl
+
+Notes
+-----
+1) Connection parameters are intentionally kept INSIDE this file (same pattern as your old working importer).
+   Environment variables can still override them (PG_HOST, PG_PORT, ...), also same as old.
+
+2) Uses psycopg2 + execute_batch for performance.
+
+3) Compatible with your new Option-A schema:
+   - final_events has NO legacy primary/secondary fields.
+   - final_category_events stores one row per (category_id, event_id) with confidence + enrichment fields.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import os
+from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import psycopg2
-import psycopg2.extras
 from psycopg2.extras import execute_batch, Json
 from dateutil import parser as dtparser
 
 
+# ==========================================================
+# CONFIG: PostgreSQL connection (SAME AS OLD WORKING CODE)
+# ==========================================================
+PG_HOST = "srv1172911.hstgr.cloud"
+# PG_HOST = "72.62.17.210"
+PG_PORT = 5432
+PG_DBNAME = "testdb"
+PG_USER = "devmain"  # "appuser"
+PG_PASSWORD = "devmain#db004@calyxonai"
+PG_SSLMODE = "disable"          # disable|allow|prefer|required|verify-ca|verify-full
+PG_CONNECT_TIMEOUT = 10
+
+
+# ==========================================================
+# CONFIG: Input JSONL file locations (pipeline contract)
+# ==========================================================
+SCRIPT_DIR = Path(__file__).resolve().parent
+DATA_DIR = SCRIPT_DIR / "Data"
+
+FINAL_EVENTS_FILE = DATA_DIR / "Final_events.jsonl"
+FINAL_CATEGORIES_FILE = DATA_DIR / "Final_categories.jsonl"
+FINAL_CATEGORY_EVENTS_FILE = DATA_DIR / "Final_category_events.jsonl"
+
+
+# Optional: read connection overrides from environment variables (same as old)
+def get_pg_config_from_env() -> Dict[str, Any]:
+    return {
+        "host": os.getenv("PG_HOST", PG_HOST),
+        "port": int(os.getenv("PG_PORT", str(PG_PORT)) or PG_PORT),
+        "dbname": os.getenv("PG_DBNAME", PG_DBNAME),
+        "user": os.getenv("PG_USER", PG_USER),
+        "password": os.getenv("PG_PASSWORD", PG_PASSWORD),
+        "sslmode": os.getenv("PG_SSLMODE", PG_SSLMODE),
+        "connect_timeout": int(os.getenv("PG_CONNECT_TIMEOUT", str(PG_CONNECT_TIMEOUT)) or PG_CONNECT_TIMEOUT),
+    }
+
+
+# ==========================================================
+# Helpers
+# ==========================================================
 def parse_timestamptz(value: Any) -> Optional[str]:
     """
-    Accepts ISO string or None. Returns ISO string normalized or None.
-    Psycopg2 can handle ISO strings for TIMESTAMPTZ.
+    Accepts ISO8601 string or None. Returns ISO string or None.
+    psycopg2 can ingest ISO strings for TIMESTAMPTZ.
     """
     if value is None or value == "":
         return None
     if isinstance(value, str):
-        # Normalize; keep timezone if present. If missing tz, dateutil assumes naive;
-        # we keep it as-is and let Postgres interpret.
         try:
-            dt = dtparser.isoparse(value)
-            return dt.isoformat()
+            return dtparser.isoparse(value).isoformat()
         except Exception:
             return value
     return str(value)
 
 
-def read_jsonl(path: str) -> Iterable[Dict[str, Any]]:
-    with open(path, "r", encoding="utf-8") as f:
+def read_jsonl(path: Path) -> Iterable[Dict[str, Any]]:
+    if not path.exists():
+        raise FileNotFoundError(f"Input file not found: {path}")
+    with path.open("r", encoding="utf-8", errors="ignore") as f:
         for line_no, line in enumerate(f, start=1):
             line = line.strip()
             if not line:
                 continue
             try:
-                yield json.loads(line)
+                obj = json.loads(line)
             except json.JSONDecodeError as e:
                 raise RuntimeError(f"Invalid JSON at {path}:{line_no}: {e}") from e
+            if isinstance(obj, dict):
+                yield obj
 
 
-def chunked(iterable: Iterable[Any], size: int) -> Iterable[List[Any]]:
-    buf: List[Any] = []
-    for item in iterable:
-        buf.append(item)
-        if len(buf) >= size:
-            yield buf
-            buf = []
-    if buf:
-        yield buf
+def ensure_list(v: Any) -> List[Any]:
+    if v is None:
+        return []
+    if isinstance(v, list):
+        return v
+    return [v]
 
 
-def connect_pg(args: argparse.Namespace):
-    password = args.password or os.environ.get("PGPASSWORD", "")
-    conn = psycopg2.connect(
-        host=args.host,
-        port=args.port,
-        dbname=args.db,
-        user=args.user,
-        password=password,
-        sslmode=args.sslmode,
-        connect_timeout=args.connect_timeout,
-    )
-    conn.autocommit = False
-    return conn
-
-
-# ---------------------------
-# UPSERT: Final_Opportunities
-# ---------------------------
-UPSERT_OPPORTUNITIES_SQL = """
-INSERT INTO final_opportunities (
-  opportunity_id,
-  opportunity_name,
-  opportunity_desc,
+# ==========================================================
+# SQL: UPSERT final_categories
+# ==========================================================
+UPSERT_CATEGORIES_SQL = """
+INSERT INTO final_categories (
+  category_id,
+  category_name,
+  category_desc,
   updated_at
 )
 VALUES (%s, %s, %s, now())
-ON CONFLICT (opportunity_id) DO UPDATE SET
-  opportunity_name = EXCLUDED.opportunity_name,
-  opportunity_desc = EXCLUDED.opportunity_desc,
+ON CONFLICT (category_id) DO UPDATE SET
+  category_name = EXCLUDED.category_name,
+  category_desc = EXCLUDED.category_desc,
   updated_at = now();
 """
 
 
-def upsert_opportunities(cur, rows: List[Dict[str, Any]]):
+def upsert_categories(cur, rows: List[Dict[str, Any]]) -> int:
     params: List[Tuple[Any, ...]] = []
     for r in rows:
-        opp_id = r.get("opportunity_id")
-        name = r.get("opportunity_name")
-        desc = r.get("opportunity_desc")
-        if opp_id is None:
+        cid = r.get("category_id")
+        if cid is None:
             continue
-        params.append((opp_id, name, desc))
+        params.append((int(cid), r.get("category_name"), r.get("category_desc")))
     if params:
-        execute_batch(cur, UPSERT_OPPORTUNITIES_SQL, params, page_size=1000)
+        execute_batch(cur, UPSERT_CATEGORIES_SQL, params, page_size=1000)
+    return len(params)
 
 
-# ----------------------
-# UPSERT: Final_Events
-# ----------------------
+# ==========================================================
+# SQL: UPSERT final_events (Option A - NO legacy fields)
+# ==========================================================
 UPSERT_EVENTS_SQL = """
 INSERT INTO final_events (
   event_id,
@@ -130,11 +161,7 @@ INSERT INTO final_events (
   summary_text,
   summary_html,
   body_text,
-  ai_primary_opportunity_id,
-  ai_secondary_opportunity_ids,
-  ai_opportunity_confidence,
-  ai_opportunity_reasoning,
-  ai_opportunity,
+  ai_category,
   ai_enrichment,
   updated_at
 )
@@ -144,12 +171,7 @@ VALUES (
   %s, %s,
   %s, %s,
   %s,
-  %s,
-  %s,
-  %s,
-  %s,
-  %s,
-  %s,
+  %s, %s,
   now()
 )
 ON CONFLICT (event_id) DO UPDATE SET
@@ -163,49 +185,21 @@ ON CONFLICT (event_id) DO UPDATE SET
   summary_text = EXCLUDED.summary_text,
   summary_html = EXCLUDED.summary_html,
   body_text = EXCLUDED.body_text,
-  ai_primary_opportunity_id = EXCLUDED.ai_primary_opportunity_id,
-  ai_secondary_opportunity_ids = EXCLUDED.ai_secondary_opportunity_ids,
-  ai_opportunity_confidence = EXCLUDED.ai_opportunity_confidence,
-  ai_opportunity_reasoning = EXCLUDED.ai_opportunity_reasoning,
-  ai_opportunity = EXCLUDED.ai_opportunity,
+  ai_category = EXCLUDED.ai_category,
   ai_enrichment = EXCLUDED.ai_enrichment,
   updated_at = now();
 """
 
 
-def normalize_int_array(value: Any) -> Optional[List[int]]:
-    if value is None:
-        return None
-    if isinstance(value, list):
-        out: List[int] = []
-        for x in value:
-            if x is None or x == "":
-                continue
-            out.append(int(x))
-        return out
-    # if it's a string like "[1,2]"
-    if isinstance(value, str):
-        s = value.strip()
-        if not s:
-            return None
-        try:
-            parsed = json.loads(s)
-            if isinstance(parsed, list):
-                return [int(x) for x in parsed]
-        except Exception:
-            pass
-    return None
-
-
-def upsert_events(cur, rows: List[Dict[str, Any]]):
+def upsert_events(cur, rows: List[Dict[str, Any]]) -> int:
     params: List[Tuple[Any, ...]] = []
     for r in rows:
-        event_id = r.get("event_id")
+        event_id = (r.get("event_id") or "").strip()
         if not event_id:
             continue
 
         source = r.get("source") or r.get("source_name")
-        title = r.get("title") or r.get("title_text")
+        title = r.get("title") or r.get("title_text") or r.get("title_raw")
         url = r.get("url") or r.get("link")
 
         published_at = parse_timestamptz(r.get("published_at"))
@@ -218,13 +212,7 @@ def upsert_events(cur, rows: List[Dict[str, Any]]):
         summary_html = r.get("summary_html")
         body_text = r.get("body_text")
 
-        ai_primary_opp = r.get("ai_primary_opportunity_id")
-        ai_secondary_opps = normalize_int_array(r.get("ai_secondary_opportunity_ids"))
-        ai_conf = r.get("ai_opportunity_confidence")
-        ai_reason = r.get("ai_opportunity_reasoning")
-
-        # JSONB payloads
-        ai_opportunity = r.get("ai_opportunity")
+        ai_category = r.get("ai_category")
         ai_enrichment = r.get("ai_enrichment")
 
         params.append(
@@ -240,107 +228,162 @@ def upsert_events(cur, rows: List[Dict[str, Any]]):
                 summary_text,
                 summary_html,
                 body_text,
-                ai_primary_opp,
-                ai_secondary_opps,
-                ai_conf,
-                ai_reason,
-                Json(ai_opportunity) if ai_opportunity is not None else None,
+                Json(ai_category) if ai_category is not None else None,
                 Json(ai_enrichment) if ai_enrichment is not None else None,
             )
         )
+
     if params:
         execute_batch(cur, UPSERT_EVENTS_SQL, params, page_size=500)
+    return len(params)
 
 
-# --------------------------------
-# UPSERT: Final_Opportunity_Feed
-# --------------------------------
-UPSERT_FEEDS_SQL = """
-INSERT INTO final_opportunity_feed (
-  opportunity_id,
-  generated_at,
-  feed_compact,
+# ==========================================================
+# SQL: UPSERT final_category_events (Option A)
+# ==========================================================
+UPSERT_CATEGORY_EVENTS_SQL = """
+INSERT INTO final_category_events (
+  category_id,
+  event_id,
+  confidence,
+  reason,
+  primary_company,
+  related_companies,
+  opportunity_types,
+  tags,
+  metadata,
+  published_at,
+  ingested_at,
   updated_at
 )
-VALUES (%s, %s, %s, now())
-ON CONFLICT (opportunity_id, generated_at) DO UPDATE SET
-  feed_compact = EXCLUDED.feed_compact,
+VALUES (
+  %s, %s,
+  %s, %s,
+  %s,
+  %s, %s, %s,
+  %s,
+  %s, %s,
+  now()
+)
+ON CONFLICT (category_id, event_id) DO UPDATE SET
+  confidence = EXCLUDED.confidence,
+  reason = EXCLUDED.reason,
+  primary_company = EXCLUDED.primary_company,
+  related_companies = EXCLUDED.related_companies,
+  opportunity_types = EXCLUDED.opportunity_types,
+  tags = EXCLUDED.tags,
+  metadata = EXCLUDED.metadata,
+  published_at = EXCLUDED.published_at,
+  ingested_at = EXCLUDED.ingested_at,
   updated_at = now();
 """
 
 
-def upsert_feeds(cur, rows: List[Dict[str, Any]]):
+def upsert_category_events(cur, rows: List[Dict[str, Any]]) -> int:
+    """
+    Expects rows like those produced by CategoryFeedBuilder.py Final_category_events.jsonl.
+    Required: category_id, event_id, confidence
+    """
     params: List[Tuple[Any, ...]] = []
     for r in rows:
-        opp_id = r.get("opportunity_id")
-        gen_at = parse_timestamptz(r.get("generated_at"))
-        feed = r.get("feed_compact")
-        if opp_id is None or not gen_at or feed is None:
+        cid = r.get("category_id")
+        eid = (r.get("event_id") or "").strip()
+        if cid is None or not eid:
             continue
-        params.append((opp_id, gen_at, feed))
+
+        conf = r.get("confidence")
+        try:
+            conf_f = float(conf) if conf is not None else None
+        except Exception:
+            conf_f = None
+        if conf_f is None:
+            # without confidence, this row isn't meaningful
+            continue
+
+        reason = r.get("reason")
+        primary_company = r.get("primary_company")
+
+        related_companies = r.get("related_companies")
+        opportunity_types = r.get("opportunity_types")
+        tags = r.get("tags")
+        metadata = r.get("metadata")
+
+        published_at = parse_timestamptz(r.get("published_at"))
+        ingested_at = parse_timestamptz(r.get("ingested_at"))
+
+        params.append(
+            (
+                int(cid),
+                eid,
+                conf_f,
+                reason,
+                primary_company,
+                Json(ensure_list(related_companies)),
+                Json(ensure_list(opportunity_types)),
+                Json(ensure_list(tags)),
+                Json(metadata if isinstance(metadata, dict) else {}),
+                published_at,
+                ingested_at,
+            )
+        )
+
     if params:
-        execute_batch(cur, UPSERT_FEEDS_SQL, params, page_size=1000)
+        execute_batch(cur, UPSERT_CATEGORY_EVENTS_SQL, params, page_size=1000)
+    return len(params)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--host", required=True)
-    ap.add_argument("--port", type=int, default=5432)
-    ap.add_argument("--db", required=True)
-    ap.add_argument("--user", required=True)
-    ap.add_argument("--password", default="", help="Or set env var PGPASSWORD.")
-    ap.add_argument("--sslmode", default="prefer", help="disable|allow|prefer|required|verify-ca|verify-full")
-    ap.add_argument("--connect-timeout", type=int, default=10)
+# ==========================================================
+# Main
+# ==========================================================
+def main() -> int:
+    print("[import] Using files:")
+    print(f"  - {FINAL_CATEGORIES_FILE}")
+    print(f"  - {FINAL_EVENTS_FILE}")
+    print(f"  - {FINAL_CATEGORY_EVENTS_FILE}")
 
-    ap.add_argument("--events", required=True, help="Path to Final_events.jsonl")
-    ap.add_argument("--opportunities", required=True, help="Path to Final_opportunities.jsonl")
-    ap.add_argument("--feeds", required=True, help="Path to Final_opportunity_feed.jsonl")
+    cfg = get_pg_config_from_env()
+    try:
+        conn = psycopg2.connect(
+            host=cfg["host"],
+            port=cfg["port"],
+            dbname=cfg["dbname"],
+            user=cfg["user"],
+            password=cfg["password"],
+            sslmode=cfg["sslmode"],
+            connect_timeout=cfg["connect_timeout"],
+        )
+    except psycopg2.OperationalError as e:
+        print("[import] ERROR: PostgreSQL connection failed.")
+        print(f"  host={cfg['host']} port={cfg['port']} dbname={cfg['dbname']} user={cfg['user']}")
+        print(f"  Details: {e}")
+        print("  Hint: verify PG_* environment variables or credentials.")
+        return 2
 
-    ap.add_argument("--batch-size", type=int, default=500, help="Rows per batch for UPSERT")
-    ap.add_argument("--commit-every", type=int, default=5000, help="Commit after this many rows per table")
-
-    args = ap.parse_args()
-
-    conn = connect_pg(args)
+    conn.autocommit = False
     try:
         with conn.cursor() as cur:
-            # 1) Opportunities first (FK dependency)
-            opp_count = 0
-            for batch in chunked(read_jsonl(args.opportunities), args.batch_size):
-                upsert_opportunities(cur, batch)
-                opp_count += len(batch)
-                if opp_count % args.commit_every == 0:
-                    conn.commit()
+            # 1) Categories first (FK dependency)
+            cat_rows = list(read_jsonl(FINAL_CATEGORIES_FILE))
+            n1 = upsert_categories(cur, cat_rows)
             conn.commit()
-            print(f"[import] Upserted opportunities: ~{opp_count}")
+            print(f"[import] Upserted categories: {n1}")
 
-            # 2) Events
-            ev_count = 0
-            for batch in chunked(read_jsonl(args.events), args.batch_size):
-                upsert_events(cur, batch)
-                ev_count += len(batch)
-                if ev_count % args.commit_every == 0:
-                    conn.commit()
+            # 2) Events (FK dependency for category_events)
+            ev_rows = list(read_jsonl(FINAL_EVENTS_FILE))
+            n2 = upsert_events(cur, ev_rows)
             conn.commit()
-            print(f"[import] Upserted events: ~{ev_count}")
+            print(f"[import] Upserted events: {n2}")
 
-            # 3) Feeds
-            feed_count = 0
-            for batch in chunked(read_jsonl(args.feeds), args.batch_size):
-                upsert_feeds(cur, batch)
-                feed_count += len(batch)
-                if feed_count % args.commit_every == 0:
-                    conn.commit()
+            # 3) Category-event pairs
+            ce_rows = list(read_jsonl(FINAL_CATEGORY_EVENTS_FILE))
+            n3 = upsert_category_events(cur, ce_rows)
             conn.commit()
-            print(f"[import] Upserted opportunity feeds: ~{feed_count}")
+            print(f"[import] Upserted category_events rows: {n3}")
 
-    except Exception:
-        conn.rollback()
-        raise
+        return 0
     finally:
         conn.close()
 
 
 if __name__ == "__main__":
-    main()
-
+    raise SystemExit(main())
