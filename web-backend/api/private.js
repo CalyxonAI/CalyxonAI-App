@@ -38,7 +38,8 @@ app.post(conf.apiEndpoints.user.signupUser, async (req, res) => {
     req.body,
     req.cookies.userIDToken,
     pgPool,
-    conf.database.tableNames.users,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
     conf.other.sessionSecret,
     req.requestId,
   ]);
@@ -49,7 +50,8 @@ app.post(conf.apiEndpoints.user.loginUser, async (req, res) => {
     req.body,
     req.cookies.userIDToken,
     pgPool,
-    conf.database.tableNames.users,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
     conf.other.sessionSecret,
     req.requestId,
   ]);
@@ -64,7 +66,8 @@ app.get(conf.apiEndpoints.user.getUser, async (req, res) => {
     req.cookies.session,
     conf.other.sessionSecret,
     pgPool,
-    conf.database.tableNames.users,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
     req.requestId,
   ]);
 });
@@ -75,7 +78,8 @@ app.post(conf.apiEndpoints.user.editUser, async (req, res) => {
     req.cookies.session,
     conf.other.sessionSecret,
     pgPool,
-    conf.database.tableNames.users,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
     req.requestId,
   ]);
 });
@@ -86,6 +90,8 @@ app.get(
   async (req, res) => {
     common.apiFunc(getAvailOppors.getAvailiableOpportunities, res, [
       pgPool,
+      conf.database.tables.availiableOpportunities.name,
+      conf.database.tables.availiableOpportunities.columns,
       req.requestId,
     ]);
   }
