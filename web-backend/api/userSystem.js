@@ -133,6 +133,7 @@ async function signup(
     userIDToken,
     pgPool,
     usersTableName,
+    usersTableCols,
     sessionSecret,
     reqID
   );
