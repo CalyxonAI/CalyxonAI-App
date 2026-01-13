@@ -35,10 +35,10 @@
         }
       },
       "availiableOpportunities": {
-        "name": "opportunity_sectors",
+        "name": "final_categories",
         "columns": {
           "category_name": "category_name",
-          "category_id": "category_id",
+          "category_id": "category_text_id",
           "min_subscription_to_unlock": "min_subscription_to_unlock"
         }
       }
