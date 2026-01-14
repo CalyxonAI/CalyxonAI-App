@@ -84,18 +84,26 @@ app.post(conf.apiEndpoints.user.editUser, async (req, res) => {
   ]);
 });
 
-// Get Availiable Opportunities
-app.get(
-  conf.apiEndpoints.other.getAvailiableOpportunities,
-  async (req, res) => {
-    common.apiFunc(getAvailOppors.getAvailiableOpportunities, res, [
-      pgPool,
-      conf.database.tables.availiableOpportunities.name,
-      conf.database.tables.availiableOpportunities.columns,
-      req.requestId,
-    ]);
-  }
-);
+// Get Opportunities and Categories
+app.get(conf.apiEndpoints.other.getAvailiableCategories, async (req, res) => {
+  common.apiFunc(getAvailOppors.getAvailiableCategories, res, [
+    pgPool,
+    conf.database.tables.availiableCategories.name,
+    conf.database.tables.availiableCategories.columns,
+    req.requestId,
+  ]);
+});
+
+app.get(conf.apiEndpoints.other.getOpportunities, async (req, res) => {
+  common.apiFunc(getAvailOppors.getOpportunities, res, [
+    pgPool,
+    conf.database.tables.opportunities.name,
+    conf.database.tables.opportunities.columns,
+    req.cookies.session,
+    conf.other.sessionSecret,
+    req.requestId,
+  ]);
+});
 
 const PORT = conf.ports.apiPrivate || 4000;
 app.listen(PORT, () => {

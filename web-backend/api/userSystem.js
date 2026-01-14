@@ -97,7 +97,7 @@ async function signup(
   sessionSecret,
   reqID
 ) {
-  const { name, email, company, website, opportunities } = reqBody;
+  const { name, email, company, website, categories } = reqBody;
 
   let validationError = common.validateValue("email", email);
   if (validationError) return validationError;
@@ -125,7 +125,7 @@ async function signup(
       usersTableCols.website_url,
       usersTableCols.categories,
     ],
-    [auth0ID, email.toLowerCase(), name, company, website, opportunities]
+    [auth0ID, email.toLowerCase(), name, company, website, categories]
   );
 
   response = await login(
@@ -243,7 +243,7 @@ async function getUser(
         name: user.name,
         company: user.company_name,
         website: user.website_url,
-        opportunities: user.opportunities,
+        categories: user.categories,
       },
     },
   };
@@ -258,7 +258,7 @@ async function editUser(
   usersTableCols,
   reqID
 ) {
-  const { name, email, company, website, opportunities } = reqBody;
+  const { name, email, company, website, categories } = reqBody;
 
   const isAuthenticated = await authenticated(
     session,
@@ -275,7 +275,7 @@ async function editUser(
     let user = await common.runQuery(
       pgPool,
       `UPDATE ${usersTableName} SET ${usersTableCols.name} = $1, ${usersTableCols.email} = $2, ${usersTableCols.company_name} = $3, ${usersTableCols.website_url} = $4, ${usersTableCols.categories} = $5 WHERE ${usersTableCols.auth0_id} = $6 RETURNING *`,
-      [name, email, company, website, opportunities, isAuthenticated.auth0_id]
+      [name, email, company, website, categories, isAuthenticated.auth0_id]
     );
   } catch (err) {
     return common.handleError("database", err);
