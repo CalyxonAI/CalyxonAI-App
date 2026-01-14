@@ -23,27 +23,27 @@
     "funding": [
       {
         "score": 3.0,
-        "opportunity_id": 6
+        "category_id": 6
       }
     ],
     "partnership": [
       {
         "score": 2.5,
-        "opportunity_id": 4
+        "category_id": 4
       }
     ],
     "expansion": [
       {
         "score": 1.5,
-        "opportunity_id": 9
+        "category_id": 9
       },
       {
         "score": 1.5,
-        "opportunity_id": 11
+        "category_id": 11
       }
     ]
   },
-  "opportunities": {
+  "categories": {
     "4": {
       "keywords": [
         "partnership",
