@@ -41,7 +41,7 @@ const htmlReplace = {
     path.join(homePageComponents, "Components/t&c-modal.html")
   ),
   // Constants
-  getAvailOpporEndpoint: conf.apiEndpoints.other.getAvailiableOpportunities,
+  getAvailCategoriesEndpoint: conf.apiEndpoints.other.getAvailiableCategories,
   sendOTPEndpoint: conf.apiEndpoints.user.sendAuthOTPtoUser,
   verifyOTPEndpoint: conf.apiEndpoints.user.verifyAuthOTPbyUser,
   loginEndpoint: conf.apiEndpoints.user.loginUser,
@@ -151,6 +151,7 @@ function renderHomePage() {
   // html = html.replace("[[loginEndpoint]]", conf.apiEndpoints.user.loginUser);
   // html = html.replace("[[logoutEndpoint]]", conf.apiEndpoints.user.logoutUser);
   // html = html.replace("[[getUserEndpoint]]", conf.apiEndpoints.user.getUser);
+
   Object.entries(htmlReplace).forEach(([key, value]) => {
     html = html.replace(`[[${key}]]`, value);
   });

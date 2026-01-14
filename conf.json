@@ -34,12 +34,31 @@
           "categories": "categories"
         }
       },
-      "availiableOpportunities": {
+      "availiableCategories": {
         "name": "final_categories",
         "columns": {
           "category_name": "category_name",
           "category_id": "category_text_id",
           "min_subscription_to_unlock": "min_subscription_to_unlock"
+        }
+      },
+      "opportunities": {
+        "name": "opportunities",
+        "columns": {
+          "opportunity_id": "opportunity_id",
+          "for_email": "for_email",
+          "title": "title",
+          "summary": "summary",
+          "reason": "reason",
+          "who_to_contact": "who_to_contact",
+          "suggested_outreach_angle": "suggested_outreach_angle",
+          "categories": "categories",
+          "time_found": "time_found",
+          "confidence": "confidence",
+          "tags": "tags",
+          "target_company": "target_company",
+          "sources": "sources",
+          "event_ids": "event_ids"
         }
       }
     }
@@ -59,7 +78,8 @@
       "editUser": "/api/private/user/editUser"
     },
     "other": {
-      "getAvailiableOpportunities": "/api/private/getAvailiableOpportunities"
+      "getOpportunities": "/api/private/getOpportunities",
+      "getAvailiableCategories": "/api/private/getAvailiableCategories"
     }
   },
   "paths": {
