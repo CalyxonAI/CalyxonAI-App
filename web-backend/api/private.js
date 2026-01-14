@@ -94,7 +94,7 @@ app.get(conf.apiEndpoints.other.getAvailiableCategories, async (req, res) => {
   ]);
 });
 
-app.post(conf.apiEndpoints.other.getOpportunities, async (req, res) => {
+app.get(conf.apiEndpoints.other.getOpportunities, async (req, res) => {
   common.apiFunc(getAvailOppors.getOpportunities, res, [
     pgPool,
     conf.database.tables.opportunities.name,
