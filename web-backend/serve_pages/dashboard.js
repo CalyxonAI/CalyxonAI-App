@@ -21,7 +21,7 @@ const htmlReplace = {
   ),
   // Constants
   getAvailCategoriesEndpoint: conf.apiEndpoints.other.getAvailiableCategories,
-  getOpportunities: conf.apiEndpoints.other.getOpportunities,
+  getOpportunitiesEndpoint: conf.apiEndpoints.other.getOpportunities,
   logoutEndpoint: conf.apiEndpoints.user.logoutUser,
   getUserEndpoint: conf.apiEndpoints.user.getUser,
   editUserEndpoint: conf.apiEndpoints.user.editUser,
