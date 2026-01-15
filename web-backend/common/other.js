@@ -46,6 +46,8 @@ function createApp() {
 
 function loadConf() {
   const conf = require("../../conf.json");
+  console.log(conf);
+  console.log(process.env);
 
   function walkAndClone(value, transformFn) {
     if (Array.isArray(value)) {
