@@ -5,7 +5,7 @@ getAvailOppors = require("./getAvailiableOpportunities");
 
 const app = common.createApp();
 const conf = common.loadConf();
-console.log(conf);
+console.log(JSON.stringify(conf, null, 2));
 const pgPool = common.createPSQLPool(
   conf.database.host,
   conf.database.port,
