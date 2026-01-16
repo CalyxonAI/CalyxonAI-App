@@ -115,6 +115,7 @@ class User:
     name: Optional[str]
     business_description: Optional[str]
     interested_categories: List[str]
+    detailed_user_context: str = ""
 
     def get_context(self) -> str:
         parts = []
@@ -149,6 +150,9 @@ class Opportunity:
     target_company: Optional[str]
     sources: List[str]
     event_ids: List[str]
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"title": self.title, "summary": self.summary, "categories": ",".join(self.categories), "event_ids": ",".join(self.event_ids)}
 
 
 # ---------------------------
@@ -283,6 +287,41 @@ class DatabaseManager:
             cur.execute("SELECT COUNT(*) AS cnt FROM opportunities WHERE for_email=%s", (email,))
             r = cur.fetchone()
             return r["cnt"] if r else 0
+    
+    def get_existing_opportunities(self, email: str) -> List[Opportunity]:
+        with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT * FROM opportunities WHERE for_email=%s", (email,))
+            rows = cur.fetchall()
+
+        opportunities = []
+        for r in rows:
+            opportunities.append(
+                Opportunity(
+                    opportunity_id=r["opportunity_id"],
+                    for_email=r["for_email"],
+                    title=r["title"],
+                    summary=r["summary"],
+                    reason=r["reason"],
+                    who_to_contact=r.get("who_to_contact"),
+                    suggested_outreach_angle=r["suggested_outreach_angle"],
+                    categories=r["categories"] or [],
+                    time_found=r["time_found"].isoformat() if r.get("time_found") else "",
+                    confidence=float(r["confidence"]),
+                    tags=r["tags"] or [],
+                    target_company=r.get("target_company"),
+                    sources=r["sources"] or [],
+                    event_ids=r["event_ids"] or [],
+                )
+            )
+        return opportunities
+    
+    def get_categories(self) -> dict:
+        with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SELECT category_name, category_text_id FROM final_categories")
+            rows = cur.fetchall()
+
+        categories = {r["category_text_id"]: r["category_name"] for r in rows}
+        return categories
 
     def close(self):
         if self.conn:
@@ -342,15 +381,47 @@ def openai_opportunity_schema() -> Dict[str, Any]:
 # OpenAI Call
 # ---------------------------
 
+def get_detailed_user_context(
+    client: OpenAI,
+    model: str,
+    user: User
+) -> str:
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a senior B2B strategist for our business.\n"
+                    "Our business tries to find actionable/profitable opportunities for our customer in the Web3 Sector, according to the latest events/news"
+                    "Extract the user's TRUE business model which we can use as user context for better opportunity finding, according to the business detail we give:\n"
+                    "- What they sell\n"
+                    "- Who they sell to\n"
+                    "- How they make money\n"
+                    "- What opportunities FIT\n"
+                    "- What opportunities DO NOT FIT"
+                ),
+            },
+            {"role": "user", "content": user.get_context()},
+        ],
+        temperature=0.2,
+        max_tokens=500,
+    )
+    print("[OpportunityMatcher]   Business context generated")
+    return resp.choices[0].message.content.strip()
+
 def call_openai_opportunity_finder(
     client: OpenAI,
     model: str,
     user: User,
     events: List[Event],
+    existingOpps: List[Opportunity],
+    categories: dict,
     max_output_tokens: int,
 ) -> List[Dict[str, Any]]:
 
     events_payload = [ev.to_dict() for ev in events]
+    existing_opps_payload = [opp.to_dict() for opp in existingOpps]
 
     system_prompt = """B2B analyst identifying ACTIONABLE opportunities user can execute in 3-12 months.
 
@@ -388,15 +459,15 @@ QUALITY OVER QUANTITY:
 CONFIDENCE SCORING (STRICT & BELIEVABLE):
 Confidence is NOT optimism.
 Score confidence based on:
-1) Business model fit
+1) Business model fit !!Important: Opportunities must be related to the model/sector of the business. Cross-Sector Opportunities must be rare
 2) Ability to act now (timing)
 3) Clarity of execution path
 4) Strength of evidence from events
 
 Guidelines:
-- 0.50–0.60 → weak but plausible
-- 0.60–0.75 → solid, actionable
-- 0.75–0.85 → strong opportunity
+- 0.6-0.7 → weak but plausible
+- 0.7-0.8 → solid, actionable
+- 0.8-0.85 → strong opportunity
 - 0.85–0.90 → very strong, obvious fit
 - >0.90 → exceptional, rare, near-perfect fit
 
@@ -412,17 +483,23 @@ SOURCE QUALITY:
 - Strongly prefer opportunities supported by multiple related events and sources
 - Single-event opportunities are allowed ONLY if exceptionally clear and actionable
 
-FINAL RULE:
-If events are mostly informational and cannot be converted into real business actions for THIS user, return an empty opportunities array.
+FINAL RULES:
+- If events are mostly informational and cannot be converted into real business actions for THIS user, return an empty opportunities array.
+- Do NOT repeat or rephrase existing opportunities
+- If an idea overlaps, discard it
+- Only return genuinely new opportunities
 
     )
 """
     user_prompt = f"""
 USER BUSINESS:
-{user.get_context()}
+{user.detailed_user_context}
 
 EVENTS:
 {json.dumps(events_payload, default=_json_safe, indent=2)}
+
+EXISTING OPPORTUNITIES:
+{json.dumps(existing_opps_payload, default=_json_safe, indent=2)}
 
 ---
 
@@ -459,6 +536,7 @@ For each opportunity, provide:
 
 - categories  
   Ordered by relevance — PRIMARY category first
+  Categories must be given from this list: {json.dumps(categories, default=_json_safe, indent=2)}, which is in form of (category_id: category_name). You MUST ONLY RETURN THE CATEGORY ID'S WHICH EXIST IN THIS LIST
 
 - confidence  
   Conservative decimal score (0–1), based on:
@@ -481,7 +559,7 @@ SPECIAL:
 If — and ONLY IF — you can identify ONE exceptional opportunity (confidence > 0.9) using broader ecosystem knowledge AND it clearly fits this user’s business model, include it. Otherwise, omit it.
 
 IMPORTANT:
-- Only include opportunities with confidence ≥ 0.5
+- Only include opportunities with confidence ≥ 0.6
 - If nothing truly actionable exists, return an empty array
 - We want EXECUTABLE BUSINESS OPPORTUNITIES, not insights or commentary
 
@@ -499,7 +577,8 @@ IMPORTANT:
                     "type": "json_schema",
                     "json_schema": openai_opportunity_schema(),
                 },
-                temperature=0.25,
+                temperature=0,
+                top_p=1.0,
                 max_tokens=max_output_tokens,
             )
 
@@ -537,6 +616,7 @@ def process_user_opportunities(
     model: str,
     user: User,
     events: List[Event],
+    categories: dict,
     max_events_per_batch: int,
     min_confidence: float,
     max_output_tokens: int,
@@ -547,6 +627,8 @@ def process_user_opportunities(
     print(f"[OpportunityMatcher]   Existing opportunities: {existing}")
 
     all_opps: List[Opportunity] = []
+
+    existing_opps: List[Opportunity] = db.get_existing_opportunities(user.email)
 
     cursor = 0
     total_events = len(events)
@@ -565,7 +647,7 @@ def process_user_opportunities(
 
             try:
                 raw_opps = call_openai_opportunity_finder(
-                    client, model, user, batch_events, max_output_tokens
+                    client, model, user, batch_events, existing_opps, categories, max_output_tokens
                 )
 
                 time_found = _now_iso()
@@ -586,8 +668,7 @@ def process_user_opportunities(
                                 elif ev.source:
                                     sources.append(ev.source)
 
-                    all_opps.append(
-                        Opportunity(
+                    opport = Opportunity(
                             opportunity_id=str(uuid.uuid4()),
                             for_email=user.email,
                             title=ro["title"],
@@ -603,7 +684,8 @@ def process_user_opportunities(
                             sources=sources,
                             event_ids=ro.get("source_event_ids", []),
                         )
-                    )
+                    all_opps.append(opport)
+                    existing_opps.append(opport)
 
                 print(f"found {len(raw_opps)} opportunities")
                 cursor += batch_size
@@ -665,18 +747,23 @@ def main() -> int:
     events = db.fetch_events(days_back=args.days_back)
     print(f"[OpportunityMatcher] Loaded {len(events)} events")
 
+    categories = db.get_categories()
+    print(f"[OpportunityMatcher] Loaded {len(categories)} categories")
+
     users = db.fetch_users()
     if args.user_email:
         users = [u for u in users if u.email == args.user_email]
 
     total = 0
     for u in users:
+        u.detailed_user_context = get_detailed_user_context(client, args.model, u)
         total += process_user_opportunities(
             db,
             client,
             args.model,
             u,
             events,
+            categories,
             args.max_events_per_batch,
             args.min_confidence,
             args.max_output_tokens,
