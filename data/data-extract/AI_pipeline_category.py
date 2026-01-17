@@ -68,12 +68,31 @@ DEFAULT_MODEL = "gpt-4.1-mini"
 DEFAULT_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 DEFAULT_TOP_K = 8
-DEFAULT_MAX_EVENT_CHARS_CAT = 4000
+DEFAULT_MAX_EVENT_CHARS_CAT = 1600
 DEFAULT_MAX_OUTPUT_TOKENS_CAT = 500
 
-DEFAULT_MIN_CONF = 0.85
-DEFAULT_MAX_EVENT_CHARS_ENRICH = 4500
+DEFAULT_OPP_GATE_MIN_CONF = 0.70
+DEFAULT_GATE_MAX_EVENT_CHARS = 1600
+DEFAULT_GATE_MAX_OUTPUT_TOKENS = 450
+
+DEFAULT_MIN_CONF = 0.70
+DEFAULT_MAX_EVENT_CHARS_ENRICH = 1600
 DEFAULT_MAX_OUTPUT_TOKENS_ENRICH = 450
+
+
+def _is_insufficient_quota(err: Exception) -> bool:
+    """Return True if the OpenAI error indicates exhausted quota (insufficient_quota).
+
+    Note: this is different from transient 429 rate-limit errors; sleeping will not resolve it.
+    """
+    msg = str(err)
+    return (
+        'insufficient_quota' in msg
+        or 'You exceeded your current quota' in msg
+        or 'check your plan and billing details' in msg
+    )
+
+
 
 CACHE_EMB_FILENAME = "category_embeddings.npz"
 
@@ -83,6 +102,10 @@ DEFAULT_MASTER_FILENAME = "category_master.json"
 
 def _now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _opportunity_flag(is_opportunity: bool) -> str:
+    return "Yes" if bool(is_opportunity) else "No"
 
 
 # ---------------------------
@@ -134,6 +157,45 @@ def safe_truncate(text: str, max_chars: int) -> str:
     if len(text) <= max_chars:
         return text
     return text[: max_chars - 1] + "…"
+
+
+def heuristic_gate_summary(ev: Dict[str, Any]) -> str:
+    """Deterministic fallback summary used in --dry-run or if OpenAI is unavailable.
+
+    Produces a short neutral summary (<= 450 chars) using available event fields.
+    """
+    title = (ev.get("title_text") or ev.get("title_raw") or ev.get("title") or "").strip()
+    summ = (ev.get("summary_text") or "").strip()
+    body = (ev.get("body_text") or "").strip()
+    blob = " ".join([x for x in [summ, body] if x]).strip()
+    if not blob:
+        blob = (ev.get("categorization_text") or "").strip()
+
+    if title and blob:
+        s = f"{title}. {blob}"
+    elif title:
+        s = title
+    else:
+        s = blob
+    s = " ".join(s.split()).strip()
+    if len(s) > 450:
+        s = s[:449].rstrip() + "…"
+    return s
+
+
+def heuristic_opportunity_gate(ev: Dict[str, Any]) -> Dict[str, Any]:
+    """Dry-run / fallback opportunity gate output."""
+    return {
+        "summary": heuristic_gate_summary(ev),
+        "is_opportunity": False,
+        "confidence": 0.0,
+        "opportunity_types": [],
+        "primary_company": "",
+        "related_companies": [],
+        "recommended_action": "",
+        "tags": [],
+        "exclusion_reason": "dry-run (no OpenAI call)",
+    }
 
 
 # ---------------------------
@@ -307,6 +369,168 @@ def openai_categorization_schema() -> Dict[str, Any]:
         "strict": True,
     }
 
+
+def openai_opportunity_gate_schema() -> Dict[str, Any]:
+    """Schema for Stage 0: Opportunity qualification + summary.
+
+    Notes for strict mode (OpenAI): all properties required; no additional properties.
+    """
+    return {
+        "name": "opportunity_gate",
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "summary": {"type": "string"},
+                "is_opportunity": {"type": "boolean"},
+                "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+                "opportunity_types": {"type": "array", "items": {"type": "string"}},
+                "primary_company": {"type": "string"},
+                "related_companies": {"type": "array", "items": {"type": "string"}},
+                "recommended_action": {"type": "string"},
+                "tags": {"type": "array", "items": {"type": "string"}},
+                "exclusion_reason": {"type": "string"},
+            },
+            "required": [
+                "summary",
+                "is_opportunity",
+                "confidence",
+                "opportunity_types",
+                "primary_company",
+                "related_companies",
+                "recommended_action",
+                "tags",
+                "exclusion_reason",
+            ],
+        },
+        "strict": True,
+    }
+
+
+def build_event_text_for_gate(ev: Dict[str, Any], max_chars: int) -> str:
+    """Build a compact, information-dense text for the opportunity gate."""
+    parts: List[str] = []
+    title = (ev.get("title_text") or ev.get("title_raw") or ev.get("title") or "").strip()
+    if title:
+        parts.append(f"Title: {title}")
+
+    src = (ev.get("source") or ev.get("source_name") or "").strip()
+    if src:
+        parts.append(f"Source: {src}")
+
+    url = (ev.get("link") or ev.get("url") or "").strip()
+    if url:
+        parts.append(f"URL: {url}")
+
+    summary = (ev.get("summary_text") or "").strip()
+    if summary:
+        parts.append(f"Summary: {summary}")
+
+    body = (ev.get("body_text") or "").strip()
+    if body:
+        parts.append(f"Body: {body}")
+
+    # Fallback to categorization_text if present
+    cat_text = (ev.get("categorization_text") or "").strip()
+    if cat_text and (not body or len(body) < 200):
+        parts.append(f"Text: {cat_text}")
+
+    return safe_truncate("\n".join(parts).strip(), max_chars)
+
+
+def call_openai_opportunity_gate(
+    client: "OpenAI",
+    model: str,
+    event_text: str,
+    max_output_tokens: int,
+    max_retries: int,
+    sleep_s: float,
+) -> Dict[str, Any]:
+    """Stage 0: Determine if the event is an actionable business opportunity.
+
+    Always returns a summary (even for non-opportunities).
+    """
+    if OpenAI is None:
+        raise RuntimeError("openai package is not installed. Run: pip install openai")
+
+    system = (
+        "You are a senior Web3 SaaS business development analyst. "
+        "Your job is to separate actionable business/partnership opportunities from general crypto news. "
+        "An item is an opportunity ONLY if a BD/partnerships professional could take a concrete action within 1–4 weeks "
+        "(outreach, integration, partnership pitch, vendor sourcing, sales lead, RFP/grant application, pilot proposal). "
+        "If it is primarily market commentary, price action, macro narrative, general product announcements without a clear partnership angle, "
+        "or speculative discussion, it is NOT an opportunity. "
+        "Always write a concise factual summary based only on the event text. "
+        "Do not invent facts."
+    )
+
+    user = (
+        "Analyze the event below and return JSON that matches the schema.\n\n"
+        "Event text:\n"
+        f"{event_text}\n\n"
+        "Instructions:\n"
+        "1) summary: 2–3 sentences, neutral and factual (<= 450 characters).\n"
+        "2) is_opportunity: true only if actionable within 1–4 weeks.\n"
+        "3) confidence: 0..1 for the is_opportunity decision.\n"
+        "4) opportunity_types: choose relevant types such as Partner/Integration, BD Lead/Sales, Grants/RFP, Hiring/Outsourcing, "
+        "Co-marketing, Liquidity/Market-making, Infrastructure Vendor, Exchange Listing, Compliance/RegTech, Ecosystem Program.\n"
+        "5) primary_company: the main org/project in focus, else ''.\n"
+        "6) related_companies: other orgs/projects mentioned, else [].\n"
+        "7) recommended_action: if is_opportunity=true, give one concrete next action; else ''.\n"
+        "8) tags: 3–8 short tags grounded in the text (e.g., 'L2', 'stablecoin', 'custody', 'SDK').\n"
+        "9) exclusion_reason: if is_opportunity=false, briefly say why (<= 140 chars); else ''.\n"
+    )
+
+    last_err: Optional[Exception] = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            resp = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                response_format={"type": "json_schema", "json_schema": openai_opportunity_gate_schema()},
+                max_tokens=max_output_tokens,
+                temperature=0,
+            )
+            raw = resp.choices[0].message.content or ""
+            data = json.loads(raw)
+            if not isinstance(data, dict):
+                raise ValueError("Opportunity gate response is not a JSON object")
+
+            # Defensive cleanup
+            data["summary"] = str(data.get("summary", "") or "").strip()[:600]
+            data["primary_company"] = str(data.get("primary_company", "") or "").strip()[:140]
+            data["recommended_action"] = str(data.get("recommended_action", "") or "").strip()[:220]
+            data["exclusion_reason"] = str(data.get("exclusion_reason", "") or "").strip()[:180]
+
+            try:
+                data["confidence"] = max(0.0, min(1.0, float(data.get("confidence", 0.0) or 0.0)))
+            except Exception:
+                data["confidence"] = 0.0
+
+            data["opportunity_types"] = [str(x).strip()[:60] for x in (data.get("opportunity_types") or []) if str(x).strip()]
+            data["related_companies"] = [str(x).strip()[:80] for x in (data.get("related_companies") or []) if str(x).strip()]
+            data["tags"] = [str(x).strip()[:40] for x in (data.get("tags") or []) if str(x).strip()]
+
+            data["is_opportunity"] = bool(data.get("is_opportunity"))
+            return data
+        except Exception as e:
+            # Quota exhaustion is not transient; do not waste retries.
+            if _is_insufficient_quota(e):
+                raise RuntimeError(
+                    'OpenAI API quota exhausted (insufficient_quota). '
+                    'Update billing / add credits for your OpenAI project, or use a different API key. '
+                    'This is not a rate-limit error, so retry/sleep will not fix it.'
+                ) from e
+
+            last_err = e
+            time.sleep(sleep_s * attempt)
+            continue
+
+    raise RuntimeError(f"OpenAI opportunity gate failed after {max_retries} attempts: {last_err}")
+
 def call_openai_classifier(
     client: "OpenAI",
     model: str,
@@ -324,12 +548,13 @@ def call_openai_classifier(
     if OpenAI is None:
         raise RuntimeError("openai package is not installed. Run: pip install openai")
 
-    # Keep candidate list compact to reduce tokens.
+    # Keep candidate list compact to reduce tokens. Prompts
     cand_lines = "\n".join([f"- {cid}: {name}" for cid, name, _sim in candidates])
 
     system = (
-        "You are an expert Web3 intelligence classifier. "
-        "Score how well the event matches EACH candidate category. "
+        "You are an expert Web3 SaaS business development classifier. "
+        "The event has already been qualified as an actionable opportunity. "
+        "Score how well the opportunity matches EACH candidate category. "
         "Use ONLY the provided candidate categories. "
         "Return a confidence in [0,1] for every candidate. "
         "Keep each reason to 1 short sentence, grounded only in the event text."
@@ -414,6 +639,14 @@ def call_openai_classifier(
             return {"category_predictions": preds}
 
         except Exception as e:
+            # Quota exhaustion is not transient; do not waste retries.
+            if _is_insufficient_quota(e):
+                raise RuntimeError(
+                    'OpenAI API quota exhausted (insufficient_quota). '
+                    'Update billing / add credits for your OpenAI project, or use a different API key. '
+                    'This is not a rate-limit error, so retry/sleep will not fix it.'
+                ) from e
+
             last_err = e
             time.sleep(sleep_s * attempt)
             continue
@@ -610,6 +843,14 @@ def call_openai_enricher(
 
             return data
         except Exception as e:
+            # Quota exhaustion is not transient; do not waste retries.
+            if _is_insufficient_quota(e):
+                raise RuntimeError(
+                    'OpenAI API quota exhausted (insufficient_quota). '
+                    'Update billing / add credits for your OpenAI project, or use a different API key. '
+                    'This is not a rate-limit error, so retry/sleep will not fix it.'
+                ) from e
+
             last_err = e
             time.sleep(sleep_s * attempt)
             continue
@@ -670,8 +911,29 @@ def main() -> int:
     parser.add_argument(
         "--pair-threshold",
         type=float,
-        default=0.75,
-        help="Emit category-event pairs only if confidence >= this threshold (default 0.75).",
+        default=0.70,
+        help="Emit category-event pairs only if confidence >= this threshold (default 0.70).",
+    )
+
+    # Opportunity gate
+    parser.add_argument(
+        "--opportunity-min-confidence",
+        type=float,
+        default=DEFAULT_OPP_GATE_MIN_CONF,
+        help="Stage 0 opportunity gate: treat as opportunity only if gate confidence >= this (default 0.70).",
+    )
+
+    parser.add_argument(
+        "--gate-max-event-chars",
+        type=int,
+        default=DEFAULT_GATE_MAX_EVENT_CHARS,
+        help="Max chars from event text sent to the opportunity gate.",
+    )
+    parser.add_argument(
+        "--gate-max-output-tokens",
+        type=int,
+        default=DEFAULT_GATE_MAX_OUTPUT_TOKENS,
+        help="Max OpenAI output tokens for the opportunity gate.",
     )
 
     parser.add_argument(
@@ -692,7 +954,7 @@ def main() -> int:
         "--min-confidence",
         type=float,
         default=DEFAULT_MIN_CONF,
-        help="Only enrich when ai_category.confidence >= this.",
+        help="Only enrich when ai_category.confidence >= this (default 0.70).",
     )
     parser.add_argument(
         "--enrich-max-event-chars",
@@ -785,32 +1047,101 @@ def main() -> int:
                 skipped_cached += 1
                 continue
 
-            # ---- Categorize ----
-            event_text = build_event_text_for_categorization(ev, int(args.max_event_chars))
+            out_ev = dict(ev)
+
+            # Ensure ingested_at is set (used downstream for ordering + DB columns)
+            if not (out_ev.get("ingested_at") or "").__str__().strip():
+                out_ev["ingested_at"] = _now_iso()
+
+            # ---- Stage 0: Opportunity gate (always runs; always returns summary) ----
+            gate_text = build_event_text_for_gate(out_ev, int(args.gate_max_event_chars))
+            if args.dry_run:
+                gate = heuristic_opportunity_gate(out_ev)
+            else:
+                assert client is not None
+                gate = call_openai_opportunity_gate(
+                    client=client,
+                    model=args.model,
+                    event_text=gate_text,
+                    max_output_tokens=int(args.gate_max_output_tokens),
+                    max_retries=int(args.max_retries),
+                    sleep_s=float(args.sleep),
+                )
+
+            is_opp = bool(gate.get("is_opportunity")) and float(gate.get("confidence") or 0.0) >= float(
+                args.opportunity_min_confidence
+            )
+            out_ev["opportunity_flag"] = _opportunity_flag(is_opp)
+
+            # Preserve original preprocessed summary (RSS/description-based) for traceability
+            if "rss_summary_text" not in out_ev:
+                out_ev["rss_summary_text"] = out_ev.get("summary_text")
+
+            # Always provide a summary for downstream UI/email.
+            gate_summary = str(gate.get("summary") or "").strip()
+            if gate_summary:
+                out_ev["summary_text"] = gate_summary
+
+            # ---- Stage 1: Categorization (ONLY for opportunities) ----
+            ai_category: Dict[str, Any] = {
+                "model": args.model if not args.dry_run else "dry-run",
+                "embed_model": args.embed_model,
+                "created_at": _now_iso(),
+                "version": "ai-v3",
+                "opportunity_gate": gate,
+            }
+
+            if not is_opp:
+                # Non-opportunity: store gate info and skip categorization/enrichment
+                ai_category.update(
+                    {
+                        "method": "opportunity-gate-only",
+                        "candidate_opportunities": [],
+                        "category_predictions": [],
+                        "category_predictions_thresholded": [],
+                        "primary_category_id": None,
+                        "secondary_category_ids": [],
+                        "confidence": 0.0,
+                        "reasoning": "",
+                    }
+                )
+
+                ai_enrichment = {
+                    "skipped": True,
+                    "skipped_reason": "not an opportunity (stage0)",
+                    "created_at": _now_iso(),
+                    "model": args.model if not args.dry_run else "dry-run",
+                    "version": "enrich-v1",
+                    "min_confidence_gate": float(args.min_confidence),
+                    "max_event_chars": int(args.enrich_max_event_chars),
+                    "max_output_tokens": int(args.enrich_max_output_tokens),
+                }
+
+                out_ev["ai_category"] = ai_category
+                out_ev["ai_primary_category_id"] = None
+                out_ev["ai_secondary_category_ids"] = []
+                out_ev["ai_category_confidence"] = 0.0
+                out_ev["ai_category_predictions"] = []
+                out_ev["ai_category_predictions_thresholded"] = []
+                out_ev["ai_enrichment"] = ai_enrichment
+                write_jsonl_line(fout, out_ev)
+                written += 1
+                if eid:
+                    done_ids.add(eid)
+                continue
+
+            # Opportunity: run categorization
+            event_text = build_event_text_for_categorization(out_ev, int(args.max_event_chars))
             top = shortlist_opportunities(st_model, event_text, opp_emb, opp_ids, int(args.top_k))
             candidates = [(oid, opp_map[oid].category_name, sim) for oid, sim in top]
 
-            # Build a quick similarity map for relevance scoring (embedding-based; no extra OpenAI calls)
-            sim_by_id = {oid: float(sim) for oid, _, sim in candidates}
-            sims = np.asarray(list(sim_by_id.values()), dtype=np.float32)
-            sim_min = float(np.min(sims)) if sims.size else 0.0
-            sim_max = float(np.max(sims)) if sims.size else 0.0
-            denom = (sim_max - sim_min) if (sim_max - sim_min) > 1e-9 else 1.0
-            relevance_by_id = {oid: float((sim - sim_min) / denom) for oid, sim in sim_by_id.items()}
+            ai_category["candidate_opportunities"] = [
+                {"id": oid, "name": name, "sim": round(sim, 4)} for oid, name, sim in candidates
+            ]
+            ai_category["max_event_chars"] = int(args.max_event_chars)
+            ai_category["top_k"] = int(args.top_k)
 
-            ai_category: Dict[str, Any] = {
-                "candidate_opportunities": [
-                    {"id": oid, "name": name, "sim": round(sim, 4)} for oid, name, sim in candidates
-                ],
-                "model": args.model if not args.dry_run else "dry-run",
-                "embed_model": args.embed_model,
-                "max_event_chars": int(args.max_event_chars),
-                "top_k": int(args.top_k),
-                "created_at": _now_iso(),
-                "version": "ai-v2",
-            }
             if args.dry_run:
-                # In dry-run, we do not call OpenAI. Emit 0.0 confidence for all candidates.
                 ai_category["category_predictions"] = [
                     {"category_id": oid, "confidence": 0.0, "reason": "dry-run (no OpenAI call)"}
                     for oid, _, _ in candidates
@@ -830,12 +1161,11 @@ def main() -> int:
                 ai_category.update(result)
                 ai_category["method"] = "sentence-transformers+openai"
 
-            # Derive primary/secondary for backward compatibility from category_predictions.
             preds = ai_category.get("category_predictions") or []
             if not isinstance(preds, list):
                 preds = []
 
-            # call_openai_classifier already sorts by confidence desc.
+            # Primary category = top confidence prediction (single-category contract)
             primary_id = candidates[0][0] if candidates else None
             primary_conf = 0.0
             primary_reason = ""
@@ -847,31 +1177,23 @@ def main() -> int:
                 except Exception:
                     pass
 
-            secondary_ids: List[int] = []
-            for p_ in preds[1:3]:
-                try:
-                    secondary_ids.append(int(p_.get("category_id")))
-                except Exception:
-                    continue
-
             ai_category["primary_category_id"] = primary_id
-            ai_category["secondary_category_ids"] = secondary_ids
+            ai_category["secondary_category_ids"] = []
             ai_category["confidence"] = max(0.0, min(1.0, float(primary_conf)))
             ai_category["reasoning"] = primary_reason
 
-            # Thresholded list for downstream convenience (CategoryFeedBuilder will also filter).
-            ai_category["category_predictions_thresholded"] = [
-                p_ for p_ in preds
-                if isinstance(p_, dict) and float(p_.get("confidence", 0.0) or 0.0) >= float(args.pair_threshold)
-            ]
+            # Downstream convenience: only keep primary prediction if it passes pair_threshold
+            if preds and float(primary_conf) >= float(args.pair_threshold):
+                ai_category["category_predictions_thresholded"] = [preds[0]]
+            else:
+                ai_category["category_predictions_thresholded"] = []
 
             conf = float(ai_category.get("confidence", 0.0) or 0.0)
 
-            # ---- Enrich (gated) ----
+            # ---- Stage 2: Enrich (ONLY for opportunities; gated by category confidence) ----
             if conf < float(args.min_confidence):
                 skipped_low += 1
                 if args.only_high_confidence:
-                    # Do not write low-confidence events at all
                     continue
 
                 ai_enrichment = {
@@ -900,14 +1222,14 @@ def main() -> int:
                     meta = {"skipped": True, "skipped_reason": "dry-run (no OpenAI call)"}
                 else:
                     assert client is not None
-                    enrich_text = build_event_text_for_enrichment(ev, int(args.enrich_max_event_chars))
+                    enrich_text = build_event_text_for_enrichment(out_ev, int(args.enrich_max_event_chars))
                     enrichment = call_openai_enricher(
                         client=client,
                         model=args.model,
                         event_text=enrich_text,
                         opportunity_context={
                             "primary_category_id": ai_category.get("primary_category_id"),
-                            "secondary_category_ids": ai_category.get("secondary_category_ids"),
+                            "secondary_category_ids": [],
                         },
                         max_output_tokens=int(args.enrich_max_output_tokens),
                         max_retries=int(args.max_retries),
@@ -927,11 +1249,9 @@ def main() -> int:
                     "max_output_tokens": int(args.enrich_max_output_tokens),
                 }
 
-            out_ev = dict(ev)
             out_ev["ai_category"] = ai_category
-            # Convenience top-level fields for DB ingestion
             out_ev["ai_primary_category_id"] = ai_category.get("primary_category_id")
-            out_ev["ai_secondary_category_ids"] = ai_category.get("secondary_category_ids")
+            out_ev["ai_secondary_category_ids"] = []
             out_ev["ai_category_confidence"] = ai_category.get("confidence")
             out_ev["ai_category_predictions"] = ai_category.get("category_predictions")
             out_ev["ai_category_predictions_thresholded"] = ai_category.get("category_predictions_thresholded")

@@ -173,6 +173,7 @@ def event_to_db_row(ev: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "event_id": ev.get("event_id"),
+        "opportunity_flag": ev.get("opportunity_flag"),
         "source": ev.get("source") or ev.get("source_name"),
         "title": ev.get("title_text") or ev.get("title_raw"),
         "url": ev.get("link") or ev.get("url"),
@@ -190,6 +191,57 @@ def event_to_db_row(ev: Dict[str, Any]) -> Dict[str, Any]:
         "ai_category": ai_cat,
         "ai_enrichment": ev.get("ai_enrichment"),
     }
+
+
+def build_category_event_rows(events: List[Dict[str, Any]], pair_threshold: float) -> List[Dict[str, Any]]:
+    """Build one row per (category_id, event_id) for qualified opportunities.
+
+    Contract:
+    - Only Stage0 opportunities (opportunity_flag == 'Yes') are emitted.
+    - Only the PRIMARY category is emitted (single-category assignment).
+    - Only if ai_category.confidence >= pair_threshold.
+    """
+    rows: List[Dict[str, Any]] = []
+    for ev in events:
+        if str(ev.get("opportunity_flag") or "").strip() != "Yes":
+            continue
+
+        eid = str(ev.get("event_id") or "").strip()
+        if not eid:
+            continue
+
+        ai_cat = ev.get("ai_category") if isinstance(ev.get("ai_category"), dict) else {}
+        pid = ai_cat.get("primary_category_id")
+        if pid is None:
+            continue
+
+        conf = safe_float(ai_cat.get("confidence"), 0.0)
+        if conf < float(pair_threshold):
+            continue
+
+        gate = ai_cat.get("opportunity_gate") if isinstance(ai_cat.get("opportunity_gate"), dict) else {}
+
+        rows.append(
+            {
+                "category_id": int(pid),
+                "event_id": eid,
+                "opportunity_flag": "Yes",
+                "confidence": conf,
+                "reason": ai_cat.get("reasoning"),
+                "primary_company": gate.get("primary_company"),
+                "related_companies": gate.get("related_companies") or [],
+                "opportunity_types": gate.get("opportunity_types") or [],
+                "tags": gate.get("tags") or [],
+                "metadata": {
+                    "recommended_action": gate.get("recommended_action"),
+                    "exclusion_reason": gate.get("exclusion_reason"),
+                },
+                "published_at": ev.get("published_at"),
+                "ingested_at": ev.get("ingested_at"),
+            }
+        )
+
+    return rows
 
 
 def build_category_feeds(
@@ -286,6 +338,12 @@ def main() -> int:
     )
     ap.add_argument("--top", type=int, default=20, help="Max events per category feed (default 20).")
     ap.add_argument("--decimals", type=int, default=3, help="Score decimal places in feed_compact (default 3).")
+    ap.add_argument(
+        "--pair-threshold",
+        type=float,
+        default=0.70,
+        help="Emit category-event rows only if ai_category.confidence >= this threshold (default 0.70).",
+    )
     args = ap.parse_args()
 
     script_dir = Path(__file__).resolve().parent
@@ -359,20 +417,26 @@ def main() -> int:
         for oid in sorted(seen):
             opp_rows.append({"category_id": oid, "category_name": f"Category {oid}", "category_desc": ""})
 
-    # Build category feeds
+    # Build category-event rows (pipeline contract for Import_PostGreSQL.py)
+    category_event_rows = build_category_event_rows(events, pair_threshold=float(args.pair_threshold))
+
+    # Build compact feeds (optional; not required by the importer)
     feed_rows = build_category_feeds(events, top_n=int(args.top), decimals=int(args.decimals))
 
     out_events = data_dir / "Final_events.jsonl"
     out_opps = data_dir / "Final_categories.jsonl"
+    out_category_events = data_dir / "Final_category_events.jsonl"
     out_feeds = data_dir / "Final_category_feed.jsonl"
 
     write_jsonl(out_events, event_rows)
     write_jsonl(out_opps, opp_rows)
+    write_jsonl(out_category_events, category_event_rows)
     write_jsonl(out_feeds, feed_rows)
 
     print(f"[CategoryFeedBuilder] Input:  {in_path}")
     print(f"[CategoryFeedBuilder] Wrote:  {out_events} ({len(event_rows)} rows)")
     print(f"[CategoryFeedBuilder] Wrote:  {out_opps} ({len(opp_rows)} rows)")
+    print(f"[CategoryFeedBuilder] Wrote:  {out_category_events} ({len(category_event_rows)} rows)")
     print(f"[CategoryFeedBuilder] Wrote:  {out_feeds} ({len(feed_rows)} rows)")
     return 0
 
