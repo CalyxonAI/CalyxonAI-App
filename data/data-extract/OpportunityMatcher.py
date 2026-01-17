@@ -77,6 +77,7 @@ class TokenTracker:
             "o3": (2.0, 8.0),
             "gpt-5.1": (1.25, 10),
             "o3-mini": (1.1, 4.4),
+            "gpt-5-mini": (0.25, 2),
         }
         return pricing.get(model)
 
@@ -976,7 +977,7 @@ def call_openai_opportunity_finder(
 
     events_payload = [ev.to_dict() for ev in events]
 
-    only_include_keys = ["title", "summary", "reason", "who_to_contact", "suggested_outreach_angle", "categories", "confidence", "tags", "target_company"]
+    only_include_keys = ["title", "summary", "target_company"]
     existing_opps_payload = [opp.to_dict() for opp in existingOpps]
     short_opps = [ {key: opp[key] for key in only_include_keys if key in opp} for opp in existing_opps_payload]
 
@@ -1260,7 +1261,7 @@ def process_user_opportunities(
                 # raw_opps = deduplicate_opportunities(raw_opps)
                 
                 # Feedback-based refinement loop
-                MAX_CYCLES = 2
+                MAX_CYCLES = 1
                 TARGET_RATING = 9.0
                 MIN_OPPORTUNITIES = 0
                 
@@ -1274,7 +1275,7 @@ def process_user_opportunities(
                         break
 
                     # Stop if this is the last cycle
-                    if cycle == MAX_CYCLES:
+                    if cycle > MAX_CYCLES:
                         print(f"[OpportunityMatcher]     Max cycles reached, using best version (rating: {best_rating})")
                         break
                     
