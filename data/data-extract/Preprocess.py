@@ -62,6 +62,11 @@ DEFAULT_INPUT = DATA_DIR / "events.json"
 DEFAULT_CLEAN_OUTPUT = DATA_DIR / "events_clean.jsonl"
 DEFAULT_OUTPUT = DATA_DIR / "events_enriched.jsonl"
 
+# Filter window
+# Events older than this many days are dropped during preprocessing.
+# (Planned change: set to 7 days in the near future.)
+DEFAULT_MAX_AGE_DAYS = 10
+
 
 # ---------------------------
 # Cleaner helpers (from EventCleaner.py)
@@ -768,10 +773,16 @@ def main() -> int:
     )
 
     # Cleaner knobs
-    ap.add_argument("--max-body-chars", type=int, default=3500, help="Max chars for cleaned body_text")
-    ap.add_argument("--max-categorization-chars", type=int, default=3000, help="Max chars for categorization_text")
+    # Keep detailed texts compact for the AI pipeline.
+    # Default is 1600 chars so downstream LLM stages have enough context without excessive token usage.
+    ap.add_argument("--max-body-chars", type=int, default=1600, help="Max chars for cleaned body_text")
+    ap.add_argument("--max-categorization-chars", type=int, default=1600, help="Max chars for categorization_text")
     ap.add_argument("--max-summary-html-chars", type=int, default=2000, help="Max chars for summary_html")
     ap.add_argument("--nodedupe", action="store_true", help="Disable de-duplication (dedupe is ON by default)")
+
+    # Age filter
+    ap.add_argument("--max-age-days", type=int, default=DEFAULT_MAX_AGE_DAYS,
+        help=f"Drop events older than this many days (default: {DEFAULT_MAX_AGE_DAYS}).")
 
     # Contact enrichment knobs
     ap.add_argument("--fetch-article", action="store_true", help="Fetch article HTML for better contact coverage (slower).")
@@ -797,7 +808,8 @@ def main() -> int:
 
     dedupe_enabled = not bool(args.nodedupe)
     seen: Set[str] = set()
-    now_iso = _dt.datetime.now(tz=_dt.timezone.utc).isoformat()
+    now_dt = _dt.datetime.now(tz=_dt.timezone.utc)
+    now_iso = now_dt.isoformat()
 
     cfg = FetchConfig(
         fetch_article=bool(args.fetch_article),
@@ -807,9 +819,14 @@ def main() -> int:
         sleep_s=float(args.sleep),
     )
 
+    # Compute cutoff for dropping old events
+    max_age_days = int(args.max_age_days)
+    cutoff_dt = now_dt - _dt.timedelta(days=max_age_days)
+
     total_read = 0
     total_cleaned = 0
     total_written = 0
+    total_filtered_old = 0
 
     clean_f = clean_out_path.open("w", encoding="utf-8") if clean_out_path else None
     try:
@@ -823,6 +840,21 @@ def main() -> int:
                     max_categorization_chars=int(args.max_categorization_chars),
                     max_summary_html_chars=int(args.max_summary_html_chars),
                 )
+
+                # Drop events older than cutoff (keeps events with missing/unparseable published_at)
+                try:
+                    pub_raw = cleaned.get('published_at')
+                    pub_dt = dateparser.parse(pub_raw) if pub_raw else None
+                    if pub_dt is not None:
+                        if pub_dt.tzinfo is None:
+                            pub_dt = pub_dt.replace(tzinfo=_dt.timezone.utc)
+                        pub_dt = pub_dt.astimezone(_dt.timezone.utc)
+                        if pub_dt < cutoff_dt:
+                            total_filtered_old += 1
+                            continue
+                except Exception:
+                    # If we cannot parse the published date, keep the event.
+                    pass
 
                 eid = str(cleaned.get("event_id") or "")
                 if dedupe_enabled:
@@ -853,6 +885,7 @@ def main() -> int:
     print(f"[Preprocess] Records read:    {total_read}")
     print(f"[Preprocess] Records cleaned: {total_cleaned}")
     print(f"[Preprocess] Records written: {total_written}")
+    print(f"[Preprocess] Records filtered (old): {total_filtered_old}")
     print(f"[Preprocess] Dedupe: {'ON' if dedupe_enabled else 'OFF'}")
     print(f"[Preprocess] Fetch article:       {'ON' if cfg.fetch_article else 'OFF'}")
     print(f"[Preprocess] Fetch contact pages: {'ON' if cfg.fetch_contact_pages else 'OFF'}")

@@ -115,6 +115,15 @@ def ensure_list(v: Any) -> List[Any]:
     return [v]
 
 
+def ensure_schema(cur) -> None:
+    """Best-effort schema alignment for new pipeline fields.
+
+    Adds opportunity_flag columns if they do not exist.
+    """
+    cur.execute("ALTER TABLE final_events ADD COLUMN IF NOT EXISTS opportunity_flag text;")
+    cur.execute("ALTER TABLE final_category_events ADD COLUMN IF NOT EXISTS opportunity_flag text;")
+
+
 # ==========================================================
 # SQL: UPSERT final_categories
 # ==========================================================
@@ -151,6 +160,7 @@ def upsert_categories(cur, rows: List[Dict[str, Any]]) -> int:
 UPSERT_EVENTS_SQL = """
 INSERT INTO final_events (
   event_id,
+  opportunity_flag,
   source,
   title,
   url,
@@ -166,7 +176,7 @@ INSERT INTO final_events (
   updated_at
 )
 VALUES (
-  %s, %s, %s, %s,
+  %s, %s, %s, %s, %s,
   %s, %s,
   %s, %s,
   %s, %s,
@@ -175,6 +185,7 @@ VALUES (
   now()
 )
 ON CONFLICT (event_id) DO UPDATE SET
+  opportunity_flag = EXCLUDED.opportunity_flag,
   source = EXCLUDED.source,
   title = EXCLUDED.title,
   url = EXCLUDED.url,
@@ -199,6 +210,7 @@ def upsert_events(cur, rows: List[Dict[str, Any]]) -> int:
             continue
 
         source = r.get("source") or r.get("source_name")
+        opportunity_flag = r.get("opportunity_flag")
         title = r.get("title") or r.get("title_text") or r.get("title_raw")
         url = r.get("url") or r.get("link")
 
@@ -218,6 +230,7 @@ def upsert_events(cur, rows: List[Dict[str, Any]]) -> int:
         params.append(
             (
                 event_id,
+                opportunity_flag,
                 source,
                 title,
                 url,
@@ -245,6 +258,7 @@ UPSERT_CATEGORY_EVENTS_SQL = """
 INSERT INTO final_category_events (
   category_id,
   event_id,
+  opportunity_flag,
   confidence,
   reason,
   primary_company,
@@ -258,6 +272,7 @@ INSERT INTO final_category_events (
 )
 VALUES (
   %s, %s,
+  %s,
   %s, %s,
   %s,
   %s, %s, %s,
@@ -266,6 +281,7 @@ VALUES (
   now()
 )
 ON CONFLICT (category_id, event_id) DO UPDATE SET
+  opportunity_flag = EXCLUDED.opportunity_flag,
   confidence = EXCLUDED.confidence,
   reason = EXCLUDED.reason,
   primary_company = EXCLUDED.primary_company,
@@ -302,6 +318,7 @@ def upsert_category_events(cur, rows: List[Dict[str, Any]]) -> int:
 
         reason = r.get("reason")
         primary_company = r.get("primary_company")
+        opportunity_flag = r.get("opportunity_flag")
 
         related_companies = r.get("related_companies")
         opportunity_types = r.get("opportunity_types")
@@ -315,6 +332,7 @@ def upsert_category_events(cur, rows: List[Dict[str, Any]]) -> int:
             (
                 int(cid),
                 eid,
+                opportunity_flag,
                 conf_f,
                 reason,
                 primary_company,
@@ -362,6 +380,10 @@ def main() -> int:
     conn.autocommit = False
     try:
         with conn.cursor() as cur:
+            # Ensure new columns exist (idempotent)
+            ensure_schema(cur)
+            conn.commit()
+
             # 1) Categories first (FK dependency)
             cat_rows = list(read_jsonl(FINAL_CATEGORIES_FILE))
             n1 = upsert_categories(cur, cat_rows)
