@@ -5,12 +5,12 @@ def get_openai_remaining_balance(api_key):
     headers = {"Authorization": f"Bearer {api_key}"}
     
     # 1. Get the Hard Limit (Total Budget)
-    sub_req = requests.get("https://api.openai.com/v1/dashboard/billing/subscription", headers=headers)
-    print(sub_req)
-    if sub_req.status_code != 200:
-        return "Error: Could not fetch subscription info."
+    # sub_req = requests.get("https://api.openai.com/v1/dashboard/billing/subscription", headers=headers)
+    # print(sub_req)
+    # if sub_req.status_code != 200:
+    #     return "Error: Could not fetch subscription info."
     
-    hard_limit = sub_req.json().get("hard_limit_usd", 0)
+    # hard_limit = sub_req.json().get("hard_limit_usd", 0)
 
     # 2. Get Total Usage for the current period
     # Billing cycles usually start on the 1st of the month

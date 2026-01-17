@@ -75,6 +75,8 @@ class TokenTracker:
             "gpt-4o": (2.5, 10.0),
             "gpt-4o-mini": (0.15, 0.6),
             "o3": (2.0, 8.0),
+            "gpt-5.1": (1.25, 10),
+            "o3-mini": (1.1, 4.4),
         }
         return pricing.get(model)
 
@@ -281,6 +283,13 @@ class DatabaseManager:
         if psycopg2 is None:
             raise RuntimeError("psycopg2 not installed")
 
+        # Store connection parameters for reconnection
+        self.host = host
+        self.port = port
+        self.user = user
+        self.password = password
+        self.database = database
+        
         self.conn = psycopg2.connect(
             host=host, port=port, user=user, password=password, database=database
         )
@@ -374,30 +383,53 @@ class DatabaseManager:
             ON CONFLICT (opportunity_id) DO NOTHING
         """
 
-        with self.conn.cursor() as cur:
-            for o in opportunities:
-                cur.execute(
-                    query,
-                    (
-                        o.opportunity_id,
-                        o.for_email,
-                        o.title,
-                        o.summary,
-                        o.reason,
-                        o.who_to_contact,
-                        o.suggested_outreach_angle,
-                        o.categories,
-                        o.time_found,
-                        o.confidence,
-                        o.tags,
-                        o.target_company,
-                        o.sources,
-                        o.event_ids,
-                    ),
-                )
+        # Retry logic for connection failures
+        max_retries = 3
+        for attempt in range(1, max_retries + 1):
+            try:
+                # Check connection health
+                self.check_connection()
+                
+                with self.conn.cursor() as cur:
+                    for o in opportunities:
+                        cur.execute(
+                            query,
+                            (
+                                o.opportunity_id,
+                                o.for_email,
+                                o.title,
+                                o.summary,
+                                o.reason,
+                                o.who_to_contact,
+                                o.suggested_outreach_angle,
+                                o.categories,
+                                o.time_found,
+                                o.confidence,
+                                o.tags,
+                                o.target_company,
+                                o.sources,
+                                o.event_ids,
+                            ),
+                        )
 
-        self.conn.commit()
-        return len(opportunities)
+                self.conn.commit()
+                return len(opportunities)
+                
+            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+                print(f"[OpportunityMatcher] WARNING: Database error on attempt {attempt}/{max_retries}: {e}")
+                try:
+                    self.conn.rollback()
+                except:
+                    pass
+                
+                if attempt < max_retries:
+                    time.sleep(2 * attempt)  # Backoff: 2s, 4s, 6s
+                    continue
+                else:
+                    print(f"[OpportunityMatcher] ERROR: Failed to save opportunities after {max_retries} attempts")
+                    raise
+        
+        return 0
 
     def get_existing_opportunity_count(self, email: str) -> int:
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
@@ -443,6 +475,28 @@ class DatabaseManager:
     def close(self):
         if self.conn:
             self.conn.close()
+    
+    def check_connection(self):
+        """Check if database connection is alive, reconnect if needed."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT 1")
+        except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+            print(f"[OpportunityMatcher] WARNING: Database connection lost, reconnecting...")
+            try:
+                self.conn.close()
+            except:
+                pass
+            # Reconnect using stored parameters
+            self.conn = psycopg2.connect(
+                host=self.host,
+                port=self.port,
+                user=self.user,
+                password=self.password,
+                database=self.database
+            )
+            self.conn.autocommit = False
+            print(f"[OpportunityMatcher] Database reconnected successfully")
 
 
 # ---------------------------
@@ -572,6 +626,7 @@ def get_detailed_user_context(
     user: User,
     tracker: TokenTracker = None
 ) -> str:
+    start_time = time.time()
     resp = client.chat.completions.create(
         model=model,
         messages=[
@@ -593,9 +648,10 @@ def get_detailed_user_context(
         temperature=0.2,
         max_tokens=500,
     )
+    elapsed = time.time() - start_time
     if tracker:
-        tracker.add_usage(resp.usage)
-    print("[OpportunityMatcher]   Business context generated")
+        tracker.add_usage(resp.usage, model)
+    print(f"[OpportunityMatcher]   Business context generated ({elapsed:.2f}s)")
     return resp.choices[0].message.content.strip()
 
 
@@ -607,6 +663,9 @@ def call_critic_ai(
     categories: dict,
     tracker: TokenTracker = None,
 ) -> Dict[str, Any]:
+    only_include_keys = ["title", "summary", "reason", "who_to_contact", "suggested_outreach_angle", "categories", "confidence", "tags", "target_company"]
+    short_opps = [ {key: opp[key] for key in only_include_keys if key in opp} for opp in opportunities]
+
     """Critic AI evaluates opportunities from the business owner's perspective."""
     
     system_prompt = """You are the BUSINESS OWNER receiving these partnership opportunity recommendations.
@@ -629,7 +688,7 @@ When reframing, fix:
 - Wrong business angle
 - Missing execution details
 - Weak "who to contact"
-- Categories not ordered by relevance (primary first)
+- Categories not ordered by relevance (primary first) BUT DONT CHANGE THE CATEGORY ID'S EACH OPPORTUNITY IS MAPPED TO
 - Confidence mismatch
 - Integration surface and details (for Integration Opportunities)
 - Target Product and Flow, if needed
@@ -657,14 +716,8 @@ Be a TOUGH critic - business owners don't want noise, they want signal."""
     user_prompt = f"""BUSINESS CONTEXT:
 {user.detailed_user_context}
 
-INTERESTED CATEGORIES:
-{', '.join(user.interested_categories)}
-
-AVAILABLE CATEGORY IDS:
-{json.dumps(categories, indent=2)}
-
 PROPOSED OPPORTUNITIES:
-{json.dumps(opportunities, indent=2)}
+{json.dumps(short_opps, separators=(",", ":"))}
 
 ---
 
@@ -677,6 +730,7 @@ EVALUATE each opportunity:
 For weak/wrong opportunities: either REFRAME them properly or DISCARD.
 Provide an overall rating (0-10) and feedback."""
 
+    start_time = time.time()
     try:
         resp = client.chat.completions.create(
             model=model,
@@ -688,17 +742,40 @@ Provide an overall rating (0-10) and feedback."""
                 "type": "json_schema",
                 "json_schema": openai_feedback_schema(),
             },
-            max_completion_tokens=3000,
+            max_completion_tokens=2500,
         )
         
+        elapsed = time.time() - start_time
         raw = resp.choices[0].message.content
+        
+        if not raw or not raw.strip():
+            print(f"[OpportunityMatcher] WARNING: Empty response from Critic AI ({elapsed:.2f}s)")
+            return {
+                "overall_rating": 5,
+                "overall_feedback": "Critic returned empty response",
+                "opportunity_feedback": []
+            }
+        
         if tracker:
             tracker.add_usage(resp.usage, model)
-        feedback = json.loads(raw)
+        
+        try:
+            feedback = json.loads(raw)
+        except json.JSONDecodeError as je:
+            print(f"[OpportunityMatcher] WARNING: Critic JSON parse error ({elapsed:.2f}s): {je}")
+            print(f"[OpportunityMatcher] Response preview: {raw[:200]}...")
+            return {
+                "overall_rating": 5,
+                "overall_feedback": "Critic response was invalid JSON",
+                "opportunity_feedback": []
+            }
+        
+        print(f"[OpportunityMatcher]       Critic completed ({elapsed:.2f}s)")
         return feedback
         
     except Exception as e:
-        print(f"[OpportunityMatcher] WARNING: Critic AI failed: {e}")
+        elapsed = time.time() - start_time
+        print(f"[OpportunityMatcher] WARNING: Critic AI failed ({elapsed:.2f}s): {e}")
         # Return default feedback if critic fails
         return {
             "overall_rating": 5,
@@ -720,6 +797,8 @@ def refine_opportunities_with_feedback(
     """Regenerate opportunities based on critic feedback, keeping good ones and fixing bad ones."""
     
     events_payload = [ev.to_dict() for ev in events]
+    only_include_keys = ["title", "summary", "reason", "who_to_contact", "suggested_outreach_angle", "categories", "confidence", "tags", "target_company"]
+    short_opps = [ {key: opp[key] for key in only_include_keys if key in opp} for opp in original_opportunities]
     
     system_prompt = """B2B analyst identifying ACTIONABLE opportunities user can execute in 3-12 months.
 
@@ -781,17 +860,17 @@ FINAL RULES:
 {user.detailed_user_context}
 
 EVENTS:
-{json.dumps(events_payload, default=_json_safe, indent=2)}
+{json.dumps(events_payload, default=_json_safe, separators=(",", ":"))}
 
 CRITIC FEEDBACK:
 Overall Rating: {feedback.get('overall_rating', 0)}/10
 Feedback: {feedback.get('overall_feedback', '')}
 
 ORIGINAL OPPORTUNITIES WITH DETAILED FEEDBACK:
-{json.dumps(list(zip(original_opportunities, feedback.get('opportunity_feedback', []))), indent=2)}
+{json.dumps(list(zip(short_opps, feedback.get('opportunity_feedback', []))), separators=(",", ":"))}
 
 AVAILABLE CATEGORIES:
-{json.dumps(categories, indent=2)}
+{json.dumps(categories, separators=(",", ":"))}
 
 ---
 
@@ -842,6 +921,7 @@ IMPORTANT:
 - QUALITY over quantity — we want ELITE opportunities only
 """
 
+    start_time = time.time()
     try:
         resp = client.chat.completions.create(
             model=model,
@@ -857,14 +937,29 @@ IMPORTANT:
             max_tokens=max_output_tokens,
         )
         
+        elapsed = time.time() - start_time
         raw = resp.choices[0].message.content
+        
+        if not raw or not raw.strip():
+            print(f"[OpportunityMatcher] WARNING: Empty response from Refinement ({elapsed:.2f}s)")
+            return original_opportunities
+        
         if tracker:
             tracker.add_usage(resp.usage, model)
-        parsed = json.loads(raw)
+        
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError as je:
+            print(f"[OpportunityMatcher] WARNING: Refinement JSON parse error ({elapsed:.2f}s): {je}")
+            print(f"[OpportunityMatcher] Response preview: {raw[:200]}...")
+            return original_opportunities
+        
+        print(f"[OpportunityMatcher]       Refinement completed ({elapsed:.2f}s)")
         return parsed.get("opportunities", [])
         
     except Exception as e:
-        print(f"[OpportunityMatcher] WARNING: Refinement failed: {e}")
+        elapsed = time.time() - start_time
+        print(f"[OpportunityMatcher] WARNING: Refinement failed ({elapsed:.2f}s): {e}")
         return original_opportunities  # Return originals if refinement fails
 
 
@@ -880,7 +975,10 @@ def call_openai_opportunity_finder(
 ) -> List[Dict[str, Any]]:
 
     events_payload = [ev.to_dict() for ev in events]
+
+    only_include_keys = ["title", "summary", "reason", "who_to_contact", "suggested_outreach_angle", "categories", "confidence", "tags", "target_company"]
     existing_opps_payload = [opp.to_dict() for opp in existingOpps]
+    short_opps = [ {key: opp[key] for key in only_include_keys if key in opp} for opp in existing_opps_payload]
 
     system_prompt = """B2B analyst identifying ACTIONABLE opportunities user can execute in 3-12 months.
 
@@ -958,10 +1056,10 @@ USER BUSINESS:
 {user.detailed_user_context}
 
 EVENTS:
-{json.dumps(events_payload, default=_json_safe, indent=2)}
+{json.dumps(events_payload, default=_json_safe, separators=(",", ":"))}
 
 EXISTING OPPORTUNITIES:
-{json.dumps(existing_opps_payload, default=_json_safe, indent=2)}
+{json.dumps(short_opps, default=_json_safe, separators=(",", ":"))}
 
 ---
 
@@ -998,7 +1096,7 @@ For each opportunity, provide:
 
 - categories  
   Ordered by relevance — PRIMARY category first
-  Categories must be given from this list: {json.dumps(categories, default=_json_safe, indent=2)}, which is in form of (category_id: category_name). You MUST ONLY RETURN THE CATEGORY ID'S WHICH EXIST IN THIS LIST
+  Categories must be given from this list: {json.dumps(categories, default=_json_safe, separators=(",", ":"))}, which is in form of (category_id: category_name). You MUST ONLY RETURN THE CATEGORY ID'S WHICH EXIST IN THIS LIST
 
 - confidence  
   Conservative decimal score (0–1), based on:
@@ -1029,6 +1127,7 @@ IMPORTANT:
 """
 
     for attempt in range(1, MAX_OPENAI_RETRIES + 1):
+        start_time = time.time()
         try:
             resp = client.chat.completions.create(
                 model=model,
@@ -1042,13 +1141,34 @@ IMPORTANT:
                 },
                 temperature=0,
                 top_p=1.0,
-                max_tokens=max_output_tokens,
+                max_completion_tokens=max_output_tokens,
             )
 
+            elapsed = time.time() - start_time
             raw = resp.choices[0].message.content
+            
+            # Validate response content
+            if not raw or not raw.strip():
+                print(f"\n[OpportunityMatcher] WARNING: Empty response from OpenAI (attempt {attempt}/{MAX_OPENAI_RETRIES})")
+                if attempt < MAX_OPENAI_RETRIES:
+                    time.sleep(OPENAI_RETRY_BACKOFF * attempt)
+                    continue
+                return []
+            
             if tracker:
                 tracker.add_usage(resp.usage, model)
-            parsed = json.loads(raw)
+            
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError as je:
+                print(f"\n[OpportunityMatcher] WARNING: JSON parse error (attempt {attempt}/{MAX_OPENAI_RETRIES}): {je}")
+                print(f"[OpportunityMatcher] Response preview: {raw[:200]}...")
+                if attempt < MAX_OPENAI_RETRIES:
+                    time.sleep(OPENAI_RETRY_BACKOFF * attempt)
+                    continue
+                return []
+            
+            print(f"({elapsed:.2f}s)", end=" ")
             return parsed.get("opportunities", [])
 
         except (APIConnectionError, APITimeoutError) as e:
@@ -1106,6 +1226,7 @@ def process_user_opportunities(
     tracker: TokenTracker = None,
 ) -> int:
 
+    user_start_time = time.time()
     print(f"\n[OpportunityMatcher] Processing user: {user.email}")
     existing = db.get_existing_opportunity_count(user.email)
     print(f"[OpportunityMatcher]   Existing opportunities: {existing}")
@@ -1132,14 +1253,14 @@ def process_user_opportunities(
             try:
                 # Initial generation
                 raw_opps = call_openai_opportunity_finder(
-                    client, "gpt-4o", user, batch_events, existing_opps, categories, max_output_tokens, tracker
+                    client, "gpt-5.1", user, batch_events, existing_opps, categories, max_output_tokens, tracker
                 )
                 
                 # Deduplicate immediately
                 # raw_opps = deduplicate_opportunities(raw_opps)
                 
                 # Feedback-based refinement loop
-                MAX_CYCLES = 3
+                MAX_CYCLES = 2
                 TARGET_RATING = 9.0
                 MIN_OPPORTUNITIES = 0
                 
@@ -1151,10 +1272,15 @@ def process_user_opportunities(
                     if not raw_opps:
                         print(f"\n[OpportunityMatcher]     Cycle {cycle}: No opportunities generated, ending loop")
                         break
+
+                    # Stop if this is the last cycle
+                    if cycle == MAX_CYCLES:
+                        print(f"[OpportunityMatcher]     Max cycles reached, using best version (rating: {best_rating})")
+                        break
                     
                     # Get critic feedback (always evaluate, even if <3 opportunities)
                     print(f"\n[OpportunityMatcher]     Cycle {cycle}: Getting critic feedback...")
-                    feedback = call_critic_ai(client, "o3", user, raw_opps, categories, tracker)
+                    feedback = call_critic_ai(client, "o3-mini", user, raw_opps, categories, tracker)
                     rating = feedback.get('overall_rating', 0)
                     
                     print(f"[OpportunityMatcher]     Rating: {rating}/10 - {feedback.get('overall_feedback', '')}")
@@ -1168,12 +1294,7 @@ def process_user_opportunities(
                     if rating >= TARGET_RATING and len(raw_opps) >= MIN_OPPORTUNITIES:
                         print(f"[OpportunityMatcher]     ✓ Target rating achieved!")
                         break
-                    
-                    # Stop if this is the last cycle
-                    if cycle == MAX_CYCLES:
-                        print(f"[OpportunityMatcher]     Max cycles reached, using best version (rating: {best_rating})")
-                        break
-                    
+                                       
                     # Refine based on feedback (continue even if <3 opportunities, AI might generate more)
                     print(f"[OpportunityMatcher]     Refining opportunities based on feedback...")
                     raw_opps = refine_opportunities_with_feedback(
@@ -1238,12 +1359,15 @@ def process_user_opportunities(
                 continue
 
 
+    user_elapsed = time.time() - user_start_time
     if all_opps:
         saved = db.save_opportunities(all_opps)
         print(f"[OpportunityMatcher]   Saved {saved} new opportunities")
+        print(f"[OpportunityMatcher]   User processing completed in {user_elapsed:.2f}s")
         return saved
 
     print(f"[OpportunityMatcher]   No opportunities found")
+    print(f"[OpportunityMatcher]   User processing completed in {user_elapsed:.2f}s")
     return 0
 
 
@@ -1252,6 +1376,7 @@ def process_user_opportunities(
 # ---------------------------
 
 def main() -> int:
+    script_start_time = time.time()
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--days-back", type=int, default=30)
@@ -1261,6 +1386,7 @@ def main() -> int:
     parser.add_argument("--user-email")
 
     args = parser.parse_args()
+    print(f"[OpportunityMatcher] Script started at {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
 
     if load_dotenv:
         load_dotenv()
@@ -1291,7 +1417,7 @@ def main() -> int:
     print(f"[OpportunityMatcher] Loaded {len(categories)} categories")
 
     users = db.fetch_users()
-    users = [users[1], users[2], users[3], users[0]]
+    users = [users[1]] # , users[2], users[3], users[0]]
     if args.user_email:
         users = [u for u in users if u.email == args.user_email]
 
@@ -1311,7 +1437,9 @@ def main() -> int:
             tracker,
         )
 
+    script_elapsed = time.time() - script_start_time
     print(f"\n[OpportunityMatcher] COMPLETE — Total opportunities created: {total}")
+    print(f"[OpportunityMatcher] Total execution time: {script_elapsed:.2f}s ({script_elapsed/60:.2f} minutes)")
     
     # Print cost summary
     tracker.print_summary()
