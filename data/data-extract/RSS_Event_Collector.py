@@ -10,6 +10,7 @@ This collector is intentionally "dumb":
 - It does NOT try to detect funding/partnership/etc.
 - It emits one record per RSS item (entry).
 - It preserves raw RSS fields (often HTML) and adds minimal normalization.
+- Optionally fetches full article body text (up to 15000 chars or whole body) for detailed content.
 - Downstream steps (EventCleaner.py, EventCategorizerAI.py) perform cleaning + AI classification.
 
 Outputs
@@ -17,12 +18,20 @@ Outputs
 Default output: Data/events.json  (JSON array)
 Optional output: Data/events.jsonl (JSON Lines)
 
+Collected fields:
+- event_id: stable hash-based ID
+- source_name, feed_url, link, guid, published_at
+- title_raw, description_raw, content_raw: raw RSS fields
+- body_text_raw: full article body (up to 15000 chars or whole body, requires --fetch-html)
+- page_title_raw, page_excerpt_raw: optional fetched page data
+- created_at: collection timestamp
+
 Config
 ------
-Expects funding_rss_sources.json in the same folder as this script (kept for backwards compatibility).
+Expects Web3_rss_sources.json in the same folder as this script.
 Format:
 [
-  {"name": "CoinDesk", "url": "https://example.com/rss"},
+  {"name": "CoinDesk", "url": "https://example.com/rss", "enabled": true},
   ...
 ]
 
@@ -32,9 +41,9 @@ pip install feedparser requests beautifulsoup4 lxml python-dateutil
 
 Usage
 -----
-python RSS_Event_Collector.py
+python RSS_Event_Collector.py  (default: fetches HTML for full body text)
 python RSS_Event_Collector.py --output-format jsonl --dedupe --max-items-per-feed 50
-python RSS_Event_Collector.py --fetch-html  (optional; slower)
+python RSS_Event_Collector.py --no-fetch-html  (skip HTML fetching for speed)
 """
 
 from __future__ import annotations
@@ -171,7 +180,57 @@ def fetch_article_title_and_excerpt(session: requests.Session, url: str, timeout
         return "", ""
 
 
-def load_rss_sources(config_path: Path) -> List[Dict[str, str]]:
+def fetch_article_full_body(session: requests.Session, url: str, timeout: int = 15, max_chars: int = 15000) -> str:
+    """
+    Fetch article page HTML and extract full body text up to max_chars (or whole body).
+    Extracts paragraphs, headings, list items, and other text content.
+    Best-effort and can be slower; disable for speed.
+    """
+    if not url:
+        return ""
+    try:
+        resp = session.get(url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        if resp.status_code >= 400:
+            return ""
+        soup = BeautifulSoup(resp.text, "lxml")
+        for tag in soup(["script", "style", "noscript", "nav", "footer"]):
+            tag.decompose()
+
+        # Collect main content: paragraphs, headings, list items
+        text_parts = []
+        for tag in soup.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "div"]):
+            text = tag.get_text(" ", strip=True)
+            if text and len(text.strip()) > 10:  # Skip very short fragments
+                text_parts.append(text)
+
+        body_text = " ".join(text_parts)
+        body_text = " ".join(body_text.split()).strip()  # Normalize whitespace
+
+        if len(body_text) > max_chars:
+            body_text = body_text[:max_chars].rstrip()
+
+        return body_text
+    except Exception:
+        return ""
+
+
+def load_rss_sources(config_path: Path) -> List[Dict[str, Any]]:
+    """Load RSS sources from JSON.
+
+    Backwards compatible with the legacy format:
+        [{"name": "...", "url": "..."}, ...]
+
+    Extended format supported:
+        {
+          "name": "...",
+          "url": "...",
+          "enabled": true,
+          "source_type": "media|governance|github_releases|...",
+          "notes": "optional"
+        }
+
+    Only name+url are required. Missing 'enabled' defaults to True.
+    """
     if not config_path.exists():
         logger.error(f"RSS sources config not found: {config_path}")
         return []
@@ -181,14 +240,28 @@ def load_rss_sources(config_path: Path) -> List[Dict[str, str]]:
         if not isinstance(data, list):
             logger.error("RSS sources config must be a JSON array.")
             return []
-        sources: List[Dict[str, str]] = []
+
+        sources: List[Dict[str, Any]] = []
         for obj in data:
             if not isinstance(obj, dict):
                 continue
             name = str(obj.get("name") or "").strip()
             url = str(obj.get("url") or "").strip()
-            if name and url:
-                sources.append({"name": name, "url": url})
+            if not (name and url):
+                continue
+
+            enabled_val = obj.get("enabled", True)
+            enabled = bool(enabled_val) if isinstance(enabled_val, (bool, int)) else str(enabled_val).strip().lower() not in {"false", "0", "no"}
+            source_type = str(obj.get("source_type") or "").strip()
+            notes = str(obj.get("notes") or "").strip()
+
+            sources.append({
+                "name": name,
+                "url": url,
+                "enabled": enabled,
+                "source_type": source_type,
+                "notes": notes,
+            })
         return sources
     except Exception as e:
         logger.exception(f"Failed to load RSS sources: {e}")
@@ -226,6 +299,7 @@ def collect_feed_events(
     session: requests.Session,
     source_name: str,
     feed_url: str,
+    source_type: str,
     max_items: int,
     fetch_html: bool,
     timeout: int = 20,
@@ -263,11 +337,13 @@ def collect_feed_events(
         description_raw = str(entry.get("summary") or entry.get("description") or "")
         content_raw = entry_content_raw(entry)
 
-        # Optional: fetch full article and store an excerpt (best-effort)
+        # Optional: fetch full article and store title + excerpt + full body text (best-effort)
         page_title = ""
         page_excerpt = ""
+        body_text_raw = ""
         if fetch_html and link:
             page_title, page_excerpt = fetch_article_title_and_excerpt(session, link)
+            body_text_raw = fetch_article_full_body(session, link, max_chars=15000)
 
         event_id = stable_event_id(
             source_name=source_name,
@@ -294,6 +370,7 @@ def collect_feed_events(
             # Optional fetched page data (may be empty)
             "page_title_raw": page_title,
             "page_excerpt_raw": page_excerpt,
+            "body_text_raw": body_text_raw,  # Full article body text (up to 15000 chars or whole body)
 
             "created_at": datetime.now(UTC).isoformat(),
 
@@ -345,7 +422,8 @@ def main() -> None:
     ap.add_argument("--output-format", choices=["json", "jsonl"], default="json", help="Output file format")
     ap.add_argument("--max-items-per-feed", type=int, default=100, help="Max items per feed (0 = no limit)")
     ap.add_argument("--dedupe", action="store_true", help="De-duplicate by event_id")
-    ap.add_argument("--fetch-html", action="store_true", help="Fetch article HTML for excerpt (slower)")
+    ap.add_argument("--fetch-html", action="store_true", default=True, help="Fetch article HTML for excerpt and full body text (up to 15000 chars or whole body)")
+    ap.add_argument("--no-fetch-html", dest="fetch_html", action="store_false", help="Disable HTML fetching (faster)")
     ap.add_argument("--feed-timeout", type=int, default=30, help="Feed fetch timeout in seconds (default: 30)")
     args = ap.parse_args()
 
@@ -357,12 +435,20 @@ def main() -> None:
     all_events: List[Dict[str, Any]] = []
     with requests.Session() as session:
         for src in sources:
-            name = src["name"]
-            url = src["url"]
+            name = str(src.get("name") or "")
+            url = str(src.get("url") or "")
+            enabled = bool(src.get("enabled", True))
+            source_type = str(src.get("source_type") or "")
+
+            if not enabled:
+                logger.info(f"Skipping disabled feed: {name} ({url})")
+                continue
+
             all_events.extend(collect_feed_events(
                 session=session,
                 source_name=name,
                 feed_url=url,
+                source_type=source_type,
                 max_items=args.max_items_per_feed,
                 fetch_html=args.fetch_html,
                 timeout=args.feed_timeout,

@@ -13,7 +13,6 @@
 ## Authentications
 
 - **_VPS Users_**:
-
   - **root (sudo)**: `mRY1xrcLTduv#`
   - **webmain (for Web Frontend)**: `webmain#main001@calyxonai`
   - **deploy (for App Dev)**: `deploy#main002@calyxonai`
@@ -22,12 +21,10 @@
 
 - **_Bolt.new_**: `cameron@neoviaglobal.com`/`puTEdKJ2vyv%D`
 - **_Auth0_**: ` admin@calyxonai.com` /`&e21u5V5QJd!^`
-
   - **Client ID**: ft6XpOQJgUlimQCBIWjCMulqHydkYyIu
   - **Client Secret**: QOJ5ezkBF-ijHO3BkQj6Rj7MJ-r3z80t_HiJmFox5aLkMXliJ_uKxbaGJZTzW7Tw
 
 - **_Emails_**:
-
   - `support@calyxonai.com` / `XEy%9pGhL7YQ7`
   - `admin@calyxonai.com` /
   - `cameron@calyxonai.com` /
@@ -123,6 +120,7 @@ sudo -i -u postgres
 psql
 # prompt becomes: postgres=#
 
+\c testdb    #  Connects to testdb;
 \q # To exit psql
 exit # To exit user
 

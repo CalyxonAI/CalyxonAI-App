@@ -64,8 +64,16 @@ DEFAULT_OUTPUT = DATA_DIR / "events_enriched.jsonl"
 
 # Filter window
 # Events older than this many days are dropped during preprocessing.
-# (Planned change: set to 7 days in the near future.)
-DEFAULT_MAX_AGE_DAYS = 10
+DEFAULT_MAX_AGE_DAYS = 60
+
+# Lightweight noise filtering
+# --------------------------
+# The RSS collector intentionally gathers *all* events, while this stage
+# can drop obvious low-signal items (e.g., pure price/TA/roundups) to reduce
+# downstream AI costs.
+#
+# This filter is intentionally conservative: it only removes items that are
+# very likely to be non-actionable news.
 
 
 # ---------------------------
@@ -89,22 +97,161 @@ _BOILERPLATE_PHRASES = [
 _WS_RE = re.compile(r"\s+")
 
 
+# ---------------------------
+# Conservative noise filter
+# ---------------------------
+
+# These patterns are intended to catch obvious low-signal market commentary
+# (price predictions, technical analysis, roundups). They are NOT meant to
+# remove legitimate product launches, partnerships, grants, listings, etc.
+# 
+# Made more lenient to pass more events (removed aggressive patterns that caught
+# legitimate news with incidental price mentions).
+
+NOISE_TITLE_PATTERNS: List[re.Pattern] = [
+    re.compile(r"\bprice\s+prediction\b", re.IGNORECASE),
+    re.compile(r"\btechnical\s+analysis\b", re.IGNORECASE),
+    re.compile(r"\bchart\s+analysis\b", re.IGNORECASE),
+    re.compile(r"\btrading\s+signals\b", re.IGNORECASE),
+    re.compile(r"\b(?:buy|sell)\s+signal\b", re.IGNORECASE),
+]
+
+LOW_SIGNAL_DOMAINS = {
+    # Keep collecting these sources, but their price/TA content is often noise.
+    "bitcoinist.com",
+    "newsbtc.com",
+    "cryptopotato.com",
+    "cryptonews.com",
+}
+
+
+def _noise_score(text: str) -> int:
+    if not text:
+        return 0
+    score = 0
+    for pat in NOISE_TITLE_PATTERNS:
+        if pat.search(text):
+            score += 1
+    return score
+
+
+def is_obvious_noise_item(title_text: str, summary_text: str, link: str) -> Tuple[bool, Optional[str]]:
+    """Return (should_drop, reason).
+
+    Conservative rule:
+      - Drop if title hits any strong pattern, OR
+      - Drop if low-signal domain AND title indicates price/TA.
+    """
+    t = (title_text or "").strip()
+    s = (summary_text or "").strip()
+    dom = get_domain(link or "")
+
+    score_t = _noise_score(t)
+    score_s = _noise_score(s)
+
+    if score_t >= 1:
+        return True, "noise:title_market_ta_or_roundup"
+
+    if dom in LOW_SIGNAL_DOMAINS and (score_t + score_s) >= 1:
+        return True, "noise:low_signal_domain_market_ta"
+
+    return False, None
+
+
+def is_too_old(published_iso: str, now_dt: _dt.datetime, max_age_days: int) -> Tuple[bool, Optional[str]]:
+    try:
+        dt = dateparser.parse(published_iso)
+        if dt is None:
+            return False, None
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=_dt.timezone.utc)
+        dt = dt.astimezone(_dt.timezone.utc)
+        age = now_dt - dt
+        if age > _dt.timedelta(days=max_age_days):
+            return True, f"old:{age.days}d"
+    except Exception:
+        return False, None
+    return False, None
+
+
 def html_to_text(html: str) -> str:
+    """Convert HTML to mostly-plain text.
+
+    Requirements (per client):
+    - Remove HTML tags except paragraph structure.
+    - Preserve links inline as 'text (url)' format.
+    - Keep at most ~15000 characters after stripping.
+
+    Notes:
+    - This function intentionally keeps paragraph breaks (\n\n) so downstream
+      models get more coherent context than a single collapsed line.
+    """
     if not html:
         return ""
+
     soup = BeautifulSoup(html, "lxml")
-    for tag in soup(["script", "style", "noscript"]):
+
+    # Remove common non-content blocks.
+    for tag in soup(["script", "style", "noscript", "svg"]):
         tag.decompose()
-    for tag in soup.find_all(["nav", "footer", "header", "aside"]):
+    for tag in soup.find_all(["nav", "footer", "header", "aside", "figure", "img"]):
         tag.decompose()
-    text = soup.get_text(separator=" ")
-    return _WS_RE.sub(" ", text).strip()
+
+    # Preserve links inline: convert <a href="url">text</a> to 'text (url)'
+    for link in soup.find_all("a"):
+        href = link.get("href", "").strip()
+        text = link.get_text(strip=True)
+        if href and text:
+            link.replace_with(f"{text} ({href})")
+        elif text:
+            link.replace_with(text)
+
+    # Turn <br> into explicit breaks so we can recover paragraph structure.
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+
+    # Prefer block-level elements to preserve natural paragraphs.
+    blocks = soup.find_all(["p", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6"])
+    paras: List[str] = []
+    if blocks:
+        for b in blocks:
+            t = b.get_text(separator=" ", strip=True)
+            if t:
+                paras.append(t)
+    else:
+        raw = soup.get_text(separator="\n")
+        paras = [p.strip() for p in re.split(r"\n{2,}", raw) if p and p.strip()]
+
+    # Normalize paragraphs (no limit on paragraph count).
+    cleaned_paras: List[str] = []
+    for p in paras:
+        p2 = _WS_RE.sub(" ", p).strip()
+        if p2:
+            cleaned_paras.append(p2)
+
+    text = "\n\n".join(cleaned_paras).strip()
+    if len(text) > 15000:
+        cut = text[:15000].rstrip()
+        # Avoid cutting in the middle of a word when feasible.
+        if len(cut) > 50 and not cut.endswith((" ", "\n")):
+            cut = cut.rsplit(" ", 1)[0].rstrip()
+        text = cut
+
+    return text
 
 
-def normalize_text(text: str, max_chars: int) -> str:
+def normalize_text(text: str, max_chars: int = 15000) -> str:
     if not text:
         return ""
-    t = _WS_RE.sub(" ", text).strip()
+    # Preserve paragraph breaks if present, while still normalizing whitespace.
+    raw = str(text)
+    if "\n" in raw:
+        paras = [p.strip() for p in re.split(r"\n{2,}", raw) if p and p.strip()]
+        paras = [_WS_RE.sub(" ", p).strip() for p in paras if p and p.strip()]
+        t = "\n\n".join(paras).strip()
+    else:
+        t = _WS_RE.sub(" ", raw).strip()
+
     low = t.lower()
 
     for phrase in _BOILERPLATE_PHRASES:
@@ -234,8 +381,9 @@ def iter_items_from_file(path: Path) -> Iterable[Dict[str, Any]]:
         raise ValueError("Input must be .json or .jsonl")
 
 
-ALLOWED_TAGS = ["a", "p", "br", "ul", "ol", "li", "b", "strong", "i", "em", "code", "blockquote"]
-ALLOWED_ATTRS = {"a": ["href", "title", "rel", "target"]}
+# More aggressive HTML filtering: only allow minimal semantic tags (removed: a, ul, ol, li, code, blockquote)
+ALLOWED_TAGS = ["p", "br", "b", "strong", "i", "em"]
+ALLOWED_ATTRS = {}
 ALLOWED_PROTOCOLS = ["http", "https", "mailto"]
 
 
@@ -248,7 +396,7 @@ def _bleach_link_callback(attrs, new=False):
     return attrs
 
 
-def sanitize_summary_html(raw_html: str, max_chars: int = 2000) -> str:
+def sanitize_summary_html(raw_html: str, max_chars: int = 1800) -> str:
     if not raw_html:
         return ""
 
@@ -772,17 +920,29 @@ def main() -> int:
         help=f"Optional intermediate cleaned JSONL path. Example: {DEFAULT_CLEAN_OUTPUT}",
     )
 
+    # Filtering knobs (defaults chosen to work without CLI usage)
+    ap.add_argument(
+        "--max-age-days",
+        type=int,
+        default=DEFAULT_MAX_AGE_DAYS,
+        help=f"Drop events older than this many days. Default: {DEFAULT_MAX_AGE_DAYS}",
+    )
+    ap.add_argument(
+        "--disable-noise-filter",
+        action="store_true",
+        help="Disable conservative market/TA/roundup noise filtering.",
+    )
+    ap.add_argument(
+        "--keep-filtered",
+        action="store_true",
+        help="Write filtered-out items too, marked with preprocess_filtered_out=true (debug).",
+    )
+
     # Cleaner knobs
-    # Keep detailed texts compact for the AI pipeline.
-    # Default is 1600 chars so downstream LLM stages have enough context without excessive token usage.
-    ap.add_argument("--max-body-chars", type=int, default=1600, help="Max chars for cleaned body_text")
-    ap.add_argument("--max-categorization-chars", type=int, default=1600, help="Max chars for categorization_text")
+    ap.add_argument("--max-body-chars", type=int, default=1800, help="Max chars for cleaned body_text")
+    ap.add_argument("--max-categorization-chars", type=int, default=1800, help="Max chars for categorization_text")
     ap.add_argument("--max-summary-html-chars", type=int, default=2000, help="Max chars for summary_html")
     ap.add_argument("--nodedupe", action="store_true", help="Disable de-duplication (dedupe is ON by default)")
-
-    # Age filter
-    ap.add_argument("--max-age-days", type=int, default=DEFAULT_MAX_AGE_DAYS,
-        help=f"Drop events older than this many days (default: {DEFAULT_MAX_AGE_DAYS}).")
 
     # Contact enrichment knobs
     ap.add_argument("--fetch-article", action="store_true", help="Fetch article HTML for better contact coverage (slower).")
@@ -819,14 +979,11 @@ def main() -> int:
         sleep_s=float(args.sleep),
     )
 
-    # Compute cutoff for dropping old events
-    max_age_days = int(args.max_age_days)
-    cutoff_dt = now_dt - _dt.timedelta(days=max_age_days)
-
     total_read = 0
     total_cleaned = 0
     total_written = 0
     total_filtered_old = 0
+    total_filtered_noise = 0
 
     clean_f = clean_out_path.open("w", encoding="utf-8") if clean_out_path else None
     try:
@@ -841,21 +998,6 @@ def main() -> int:
                     max_summary_html_chars=int(args.max_summary_html_chars),
                 )
 
-                # Drop events older than cutoff (keeps events with missing/unparseable published_at)
-                try:
-                    pub_raw = cleaned.get('published_at')
-                    pub_dt = dateparser.parse(pub_raw) if pub_raw else None
-                    if pub_dt is not None:
-                        if pub_dt.tzinfo is None:
-                            pub_dt = pub_dt.replace(tzinfo=_dt.timezone.utc)
-                        pub_dt = pub_dt.astimezone(_dt.timezone.utc)
-                        if pub_dt < cutoff_dt:
-                            total_filtered_old += 1
-                            continue
-                except Exception:
-                    # If we cannot parse the published date, keep the event.
-                    pass
-
                 eid = str(cleaned.get("event_id") or "")
                 if dedupe_enabled:
                     if eid and eid in seen:
@@ -866,6 +1008,41 @@ def main() -> int:
                 total_cleaned += 1
                 if clean_f is not None:
                     write_jsonl_line(clean_f, cleaned)
+
+                # Age filtering (default: drop older than DEFAULT_MAX_AGE_DAYS)
+                too_old, old_reason = is_too_old(
+                    published_iso=str(cleaned.get("published_at") or ""),
+                    now_dt=now_dt,
+                    max_age_days=int(args.max_age_days),
+                )
+                if too_old:
+                    total_filtered_old += 1
+                    if not bool(args.keep_filtered):
+                        continue
+                    cleaned["preprocess_filtered_out"] = True
+                    cleaned["preprocess_filter_reason"] = old_reason or "old"
+                    cleaned["contact"] = {"skipped": True}
+                    write_jsonl_line(fout, cleaned)
+                    total_written += 1
+                    continue
+
+                # Conservative noise filtering
+                if not bool(args.disable_noise_filter):
+                    drop, why = is_obvious_noise_item(
+                        title_text=str(cleaned.get("title_text") or ""),
+                        summary_text=str(cleaned.get("summary_text") or ""),
+                        link=str(cleaned.get("link") or ""),
+                    )
+                    if drop:
+                        total_filtered_noise += 1
+                        if not bool(args.keep_filtered):
+                            continue
+                        cleaned["preprocess_filtered_out"] = True
+                        cleaned["preprocess_filter_reason"] = why or "noise"
+                        cleaned["contact"] = {"skipped": True}
+                        write_jsonl_line(fout, cleaned)
+                        total_written += 1
+                        continue
 
                 enriched = enrich_contact_one(cleaned, session=session, cfg=cfg)
                 write_jsonl_line(fout, enriched)
@@ -885,7 +1062,11 @@ def main() -> int:
     print(f"[Preprocess] Records read:    {total_read}")
     print(f"[Preprocess] Records cleaned: {total_cleaned}")
     print(f"[Preprocess] Records written: {total_written}")
-    print(f"[Preprocess] Records filtered (old): {total_filtered_old}")
+    print(f"[Preprocess] Filtered (old):   {total_filtered_old} (>{int(args.max_age_days)} days)")
+    if not bool(args.disable_noise_filter):
+        print(f"[Preprocess] Filtered (noise): {total_filtered_noise} (market/TA/roundup)")
+    else:
+        print("[Preprocess] Filtered (noise): DISABLED")
     print(f"[Preprocess] Dedupe: {'ON' if dedupe_enabled else 'OFF'}")
     print(f"[Preprocess] Fetch article:       {'ON' if cfg.fetch_article else 'OFF'}")
     print(f"[Preprocess] Fetch contact pages: {'ON' if cfg.fetch_contact_pages else 'OFF'}")
