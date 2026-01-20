@@ -708,7 +708,7 @@ OVERALL RATING (0-10):
 - Duplicate or well overlapping opportunities must be penalized. The best one should be kept and rest dropped
 - Opportunities, which are more like feature addition or brainstorm, or future plannings should be penalized. We need to only deliver actual ACTIONABLE BUSINESS OPPORTUNITIES
 - If the counterparty is a DAO-governed protocol, the opportunity must involve: Governance proposal, Technical PR, Liquidity incentive program —not “reach out to BD”
-- Opportunity must be actionable - target company reachable. It must not be a dream-like: not a big company which will not care about small companies like us. 
+- Opportunity must be actionable - target company reachable. It must not be a dream-like: not a big company which will not care about small companies
 - Opportunity must be operational, not like - “Partnership with DeFi Protocols like Aave or Uniswap”, which cannot be done, due to Aave and Uniswap not doing BD integrations like this
 - Risk must be taken into account for confidence 
 
@@ -1281,7 +1281,7 @@ def process_user_opportunities(
                     
                     # Get critic feedback (always evaluate, even if <3 opportunities)
                     print(f"\n[OpportunityMatcher]     Cycle {cycle}: Getting critic feedback...")
-                    feedback = call_critic_ai(client, "o3-mini", user, raw_opps, categories, tracker)
+                    feedback = call_critic_ai(client, "gpt-5-mini", user, raw_opps, categories, tracker)
                     rating = feedback.get('overall_rating', 0)
                     
                     print(f"[OpportunityMatcher]     Rating: {rating}/10 - {feedback.get('overall_feedback', '')}")
