@@ -3,14 +3,14 @@
 Import_PostGreSQL.py (Option A, working-config style)
 
 UPSERT into:
-  - public.final_categories
-  - public.final_events
-  - public.final_category_events
+  - public.final_events (with opportunity_flag field)
+
+# DEPRECATED - No longer importing:
+#   - public.final_categories (static, no need to re-import)
+#   - public.final_category_events (table dropped, using opportunity_flag instead)
 
 Reads the JSONL exports produced by CategoryFeedBuilder.py:
-  ./Data/Final_categories.jsonl
   ./Data/Final_events.jsonl
-  ./Data/Final_category_events.jsonl
 
 Notes
 -----
@@ -19,9 +19,9 @@ Notes
 
 2) Uses psycopg2 + execute_batch for performance.
 
-3) Compatible with your new Option-A schema:
-   - final_events has NO legacy primary/secondary fields.
-   - final_category_events stores one row per (category_id, event_id) with confidence + enrichment fields.
+3) Updated for new pipeline:
+   - final_events includes opportunity_flag field for binary classification
+   - All events (opportunities and non-opportunities) are imported
 """
 
 from __future__ import annotations
@@ -56,8 +56,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_DIR = SCRIPT_DIR / "Data"
 
 FINAL_EVENTS_FILE = DATA_DIR / "Final_events.jsonl"
-FINAL_CATEGORIES_FILE = DATA_DIR / "Final_categories.jsonl"
-FINAL_CATEGORY_EVENTS_FILE = DATA_DIR / "Final_category_events.jsonl"
+# DEPRECATED: Categories are static, no need to re-import
+# FINAL_CATEGORIES_FILE = DATA_DIR / "Final_categories.jsonl"
+# DEPRECATED: final_category_events table dropped
+# FINAL_CATEGORY_EVENTS_FILE = DATA_DIR / "Final_category_events.jsonl"
 
 
 # Optional: read connection overrides from environment variables (same as old)
@@ -118,40 +120,42 @@ def ensure_list(v: Any) -> List[Any]:
 def ensure_schema(cur) -> None:
     """Best-effort schema alignment for new pipeline fields.
 
-    Adds opportunity_flag columns if they do not exist.
+    Adds opportunity_flag column if it does not exist.
     """
     cur.execute("ALTER TABLE final_events ADD COLUMN IF NOT EXISTS opportunity_flag text;")
-    cur.execute("ALTER TABLE final_category_events ADD COLUMN IF NOT EXISTS opportunity_flag text;")
+    # DEPRECATED: final_category_events table dropped
+    # cur.execute("ALTER TABLE final_category_events ADD COLUMN IF NOT EXISTS opportunity_flag text;")
 
 
 # ==========================================================
-# SQL: UPSERT final_categories
+# SQL: UPSERT final_categories - DEPRECATED
 # ==========================================================
-UPSERT_CATEGORIES_SQL = """
-INSERT INTO final_categories (
-  category_id,
-  category_name,
-  category_desc,
-  updated_at
-)
-VALUES (%s, %s, %s, now())
-ON CONFLICT (category_id) DO UPDATE SET
-  category_name = EXCLUDED.category_name,
-  category_desc = EXCLUDED.category_desc,
-  updated_at = now();
-"""
+# Categories are static and don't change, no need to re-import
+# UPSERT_CATEGORIES_SQL = """
+# INSERT INTO final_categories (
+#   category_id,
+#   category_name,
+#   category_desc,
+#   updated_at
+# )
+# VALUES (%s, %s, %s, now())
+# ON CONFLICT (category_id) DO UPDATE SET
+#   category_name = EXCLUDED.category_name,
+#   category_desc = EXCLUDED.category_desc,
+#   updated_at = now();
+# """
 
 
-def upsert_categories(cur, rows: List[Dict[str, Any]]) -> int:
-    params: List[Tuple[Any, ...]] = []
-    for r in rows:
-        cid = r.get("category_id")
-        if cid is None:
-            continue
-        params.append((int(cid), r.get("category_name"), r.get("category_desc")))
-    if params:
-        execute_batch(cur, UPSERT_CATEGORIES_SQL, params, page_size=1000)
-    return len(params)
+# def upsert_categories(cur, rows: List[Dict[str, Any]]) -> int:
+#     params: List[Tuple[Any, ...]] = []
+#     for r in rows:
+#         cid = r.get("category_id")
+#         if cid is None:
+#             continue
+#         params.append((int(cid), r.get("category_name"), r.get("category_desc")))
+#     if params:
+#         execute_batch(cur, UPSERT_CATEGORIES_SQL, params, page_size=1000)
+#     return len(params)
 
 
 # ==========================================================
@@ -252,102 +256,103 @@ def upsert_events(cur, rows: List[Dict[str, Any]]) -> int:
 
 
 # ==========================================================
-# SQL: UPSERT final_category_events (Option A)
+# SQL: UPSERT final_category_events - DEPRECATED
 # ==========================================================
-UPSERT_CATEGORY_EVENTS_SQL = """
-INSERT INTO final_category_events (
-  category_id,
-  event_id,
-  opportunity_flag,
-  confidence,
-  reason,
-  primary_company,
-  related_companies,
-  opportunity_types,
-  tags,
-  metadata,
-  published_at,
-  ingested_at,
-  updated_at
-)
-VALUES (
-  %s, %s,
-  %s,
-  %s, %s,
-  %s,
-  %s, %s, %s,
-  %s,
-  %s, %s,
-  now()
-)
-ON CONFLICT (category_id, event_id) DO UPDATE SET
-  opportunity_flag = EXCLUDED.opportunity_flag,
-  confidence = EXCLUDED.confidence,
-  reason = EXCLUDED.reason,
-  primary_company = EXCLUDED.primary_company,
-  related_companies = EXCLUDED.related_companies,
-  opportunity_types = EXCLUDED.opportunity_types,
-  tags = EXCLUDED.tags,
-  metadata = EXCLUDED.metadata,
-  published_at = EXCLUDED.published_at,
-  ingested_at = EXCLUDED.ingested_at,
-  updated_at = now();
-"""
+# Table dropped - using opportunity_flag in final_events instead
+# UPSERT_CATEGORY_EVENTS_SQL = """
+# INSERT INTO final_category_events (
+#   category_id,
+#   event_id,
+#   opportunity_flag,
+#   confidence,
+#   reason,
+#   primary_company,
+#   related_companies,
+#   opportunity_types,
+#   tags,
+#   metadata,
+#   published_at,
+#   ingested_at,
+#   updated_at
+# )
+# VALUES (
+#   %s, %s,
+#   %s,
+#   %s, %s,
+#   %s,
+#   %s, %s, %s,
+#   %s,
+#   %s, %s,
+#   now()
+# )
+# ON CONFLICT (category_id, event_id) DO UPDATE SET
+#   opportunity_flag = EXCLUDED.opportunity_flag,
+#   confidence = EXCLUDED.confidence,
+#   reason = EXCLUDED.reason,
+#   primary_company = EXCLUDED.primary_company,
+#   related_companies = EXCLUDED.related_companies,
+#   opportunity_types = EXCLUDED.opportunity_types,
+#   tags = EXCLUDED.tags,
+#   metadata = EXCLUDED.metadata,
+#   published_at = EXCLUDED.published_at,
+#   ingested_at = EXCLUDED.ingested_at,
+#   updated_at = now();
+# """
 
 
-def upsert_category_events(cur, rows: List[Dict[str, Any]]) -> int:
-    """
-    Expects rows like those produced by CategoryFeedBuilder.py Final_category_events.jsonl.
-    Required: category_id, event_id, confidence
-    """
-    params: List[Tuple[Any, ...]] = []
-    for r in rows:
-        cid = r.get("category_id")
-        eid = (r.get("event_id") or "").strip()
-        if cid is None or not eid:
-            continue
+# def upsert_category_events(cur, rows: List[Dict[str, Any]]) -> int:
+#     """
+#     Expects rows like those produced by CategoryFeedBuilder.py Final_category_events.jsonl.
+#     Required: category_id, event_id, confidence
+#     """
+#     params: List[Tuple[Any, ...]] = []
+#     for r in rows:
+#         cid = r.get("category_id")
+#         eid = (r.get("event_id") or "").strip()
+#         if cid is None or not eid:
+#             continue
 
-        conf = r.get("confidence")
-        try:
-            conf_f = float(conf) if conf is not None else None
-        except Exception:
-            conf_f = None
-        if conf_f is None:
-            # without confidence, this row isn't meaningful
-            continue
+#         conf = r.get("confidence")
+#         try:
+#             conf_f = float(conf) if conf is not None else None
+#         except Exception:
+#             conf_f = None
+#         if conf_f is None:
+#             # without confidence, this row isn't meaningful
+#             continue
 
-        reason = r.get("reason")
-        primary_company = r.get("primary_company")
-        opportunity_flag = r.get("opportunity_flag")
+#         reason = r.get("reason")
+#         primary_company = r.get("primary_company")
+#         opportunity_flag = r.get("opportunity_flag")
 
-        related_companies = r.get("related_companies")
-        opportunity_types = r.get("opportunity_types")
-        tags = r.get("tags")
-        metadata = r.get("metadata")
+#         related_companies = r.get("related_companies")
+#         opportunity_types = r.get("opportunity_types")
+#         tags = r.get("tags")
+#         metadata = r.get("metadata")
 
-        published_at = parse_timestamptz(r.get("published_at"))
-        ingested_at = parse_timestamptz(r.get("ingested_at"))
+#         published_at = parse_timestamptz(r.get("published_at"))
+#         ingested_at = parse_timestamptz(r.get("ingested_at"))
 
-        params.append(
-            (
-                int(cid),
-                eid,
-                opportunity_flag,
-                conf_f,
-                reason,
-                primary_company,
-                Json(ensure_list(related_companies)),
-                Json(ensure_list(opportunity_types)),
-                Json(ensure_list(tags)),
-                Json(metadata if isinstance(metadata, dict) else {}),
-                published_at,
-                ingested_at,
-            )
-        )
+#         params.append(
+#             (
+#                 int(cid),
+#                 eid,
+#                 opportunity_flag,
+#                 conf_f,
+#                 reason,
+#                 primary_company,
+#                 Json(ensure_list(related_companies)),
+#                 Json(ensure_list(opportunity_types)),
+#                 Json(ensure_list(tags)),
+#                 Json(metadata if isinstance(metadata, dict) else {}),
+#                 published_at,
+#                 ingested_at,
+#             )
+#         )
 
-    if params:
-        execute_batch(cur, UPSERT_CATEGORY_EVENTS_SQL, params, page_size=1000)
-    return len(params)
+#     if params:
+#         execute_batch(cur, UPSERT_CATEGORY_EVENTS_SQL, params, page_size=1000)
+#     return len(params)
 
 
 # ==========================================================
@@ -355,9 +360,11 @@ def upsert_category_events(cur, rows: List[Dict[str, Any]]) -> int:
 # ==========================================================
 def main() -> int:
     print("[import] Using files:")
-    print(f"  - {FINAL_CATEGORIES_FILE}")
     print(f"  - {FINAL_EVENTS_FILE}")
-    print(f"  - {FINAL_CATEGORY_EVENTS_FILE}")
+    # DEPRECATED: Categories are static
+    # print(f"  - {FINAL_CATEGORIES_FILE}")
+    # DEPRECATED: final_category_events table dropped
+    # print(f"  - {FINAL_CATEGORY_EVENTS_FILE}")
 
     cfg = get_pg_config_from_env()
     try:
@@ -384,23 +391,23 @@ def main() -> int:
             ensure_schema(cur)
             conn.commit()
 
-            # 1) Categories first (FK dependency)
-            cat_rows = list(read_jsonl(FINAL_CATEGORIES_FILE))
-            n1 = upsert_categories(cur, cat_rows)
-            conn.commit()
-            print(f"[import] Upserted categories: {n1}")
+            # DEPRECATED: Categories are static, no need to re-import
+            # cat_rows = list(read_jsonl(FINAL_CATEGORIES_FILE))
+            # n1 = upsert_categories(cur, cat_rows)
+            # conn.commit()
+            # print(f"[import] Upserted categories: {n1}")
 
-            # 2) Events (FK dependency for category_events)
+            # Import events with opportunity_flag
             ev_rows = list(read_jsonl(FINAL_EVENTS_FILE))
-            n2 = upsert_events(cur, ev_rows)
+            n_events = upsert_events(cur, ev_rows)
             conn.commit()
-            print(f"[import] Upserted events: {n2}")
+            print(f"[import] Upserted events: {n_events}")
 
-            # 3) Category-event pairs
-            ce_rows = list(read_jsonl(FINAL_CATEGORY_EVENTS_FILE))
-            n3 = upsert_category_events(cur, ce_rows)
-            conn.commit()
-            print(f"[import] Upserted category_events rows: {n3}")
+            # DEPRECATED: final_category_events table dropped
+            # ce_rows = list(read_jsonl(FINAL_CATEGORY_EVENTS_FILE))
+            # n3 = upsert_category_events(cur, ce_rows)
+            # conn.commit()
+            # print(f"[import] Upserted category_events rows: {n3}")
 
         return 0
     finally:

@@ -64,7 +64,7 @@ DEFAULT_OUTPUT = DATA_DIR / "events_enriched.jsonl"
 
 # Filter window
 # Events older than this many days are dropped during preprocessing.
-DEFAULT_MAX_AGE_DAYS = 7
+DEFAULT_MAX_AGE_DAYS = 60
 
 # Lightweight noise filtering
 # --------------------------
@@ -104,19 +104,16 @@ _WS_RE = re.compile(r"\s+")
 # These patterns are intended to catch obvious low-signal market commentary
 # (price predictions, technical analysis, roundups). They are NOT meant to
 # remove legitimate product launches, partnerships, grants, listings, etc.
+# 
+# Made more lenient to pass more events (removed aggressive patterns that caught
+# legitimate news with incidental price mentions).
 
 NOISE_TITLE_PATTERNS: List[re.Pattern] = [
     re.compile(r"\bprice\s+prediction\b", re.IGNORECASE),
     re.compile(r"\btechnical\s+analysis\b", re.IGNORECASE),
     re.compile(r"\bchart\s+analysis\b", re.IGNORECASE),
-    re.compile(r"\bmarket\s+(?:wrap|recap)\b", re.IGNORECASE),
-    re.compile(r"\bweekly\s+(?:recap|roundup|digest)\b", re.IGNORECASE),
-    re.compile(r"\bdaily\s+(?:recap|roundup|digest|brief)\b", re.IGNORECASE),
-    re.compile(r"\btop\s+(?:gainers|losers)\b", re.IGNORECASE),
     re.compile(r"\btrading\s+signals\b", re.IGNORECASE),
     re.compile(r"\b(?:buy|sell)\s+signal\b", re.IGNORECASE),
-    re.compile(r"\b(?:surges|surged|plunges|plunged|dumps|dumped|pumps|pumped)\b", re.IGNORECASE),
-    re.compile(r"\b(?:up|down)\s+\d{1,3}%\b", re.IGNORECASE),
 ]
 
 LOW_SIGNAL_DOMAINS = {
@@ -178,21 +175,83 @@ def is_too_old(published_iso: str, now_dt: _dt.datetime, max_age_days: int) -> T
 
 
 def html_to_text(html: str) -> str:
+    """Convert HTML to mostly-plain text.
+
+    Requirements (per client):
+    - Remove HTML tags except paragraph structure.
+    - Preserve links inline as 'text (url)' format.
+    - Keep at most ~15000 characters after stripping.
+
+    Notes:
+    - This function intentionally keeps paragraph breaks (\n\n) so downstream
+      models get more coherent context than a single collapsed line.
+    """
     if not html:
         return ""
+
     soup = BeautifulSoup(html, "lxml")
-    for tag in soup(["script", "style", "noscript"]):
+
+    # Remove common non-content blocks.
+    for tag in soup(["script", "style", "noscript", "svg"]):
         tag.decompose()
-    for tag in soup.find_all(["nav", "footer", "header", "aside"]):
+    for tag in soup.find_all(["nav", "footer", "header", "aside", "figure", "img"]):
         tag.decompose()
-    text = soup.get_text(separator=" ")
-    return _WS_RE.sub(" ", text).strip()
+
+    # Preserve links inline: convert <a href="url">text</a> to 'text (url)'
+    for link in soup.find_all("a"):
+        href = link.get("href", "").strip()
+        text = link.get_text(strip=True)
+        if href and text:
+            link.replace_with(f"{text} ({href})")
+        elif text:
+            link.replace_with(text)
+
+    # Turn <br> into explicit breaks so we can recover paragraph structure.
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+
+    # Prefer block-level elements to preserve natural paragraphs.
+    blocks = soup.find_all(["p", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6"])
+    paras: List[str] = []
+    if blocks:
+        for b in blocks:
+            t = b.get_text(separator=" ", strip=True)
+            if t:
+                paras.append(t)
+    else:
+        raw = soup.get_text(separator="\n")
+        paras = [p.strip() for p in re.split(r"\n{2,}", raw) if p and p.strip()]
+
+    # Normalize paragraphs (no limit on paragraph count).
+    cleaned_paras: List[str] = []
+    for p in paras:
+        p2 = _WS_RE.sub(" ", p).strip()
+        if p2:
+            cleaned_paras.append(p2)
+
+    text = "\n\n".join(cleaned_paras).strip()
+    if len(text) > 15000:
+        cut = text[:15000].rstrip()
+        # Avoid cutting in the middle of a word when feasible.
+        if len(cut) > 50 and not cut.endswith((" ", "\n")):
+            cut = cut.rsplit(" ", 1)[0].rstrip()
+        text = cut
+
+    return text
 
 
-def normalize_text(text: str, max_chars: int) -> str:
+def normalize_text(text: str, max_chars: int = 15000) -> str:
     if not text:
         return ""
-    t = _WS_RE.sub(" ", text).strip()
+    # Preserve paragraph breaks if present, while still normalizing whitespace.
+    raw = str(text)
+    if "\n" in raw:
+        paras = [p.strip() for p in re.split(r"\n{2,}", raw) if p and p.strip()]
+        paras = [_WS_RE.sub(" ", p).strip() for p in paras if p and p.strip()]
+        t = "\n\n".join(paras).strip()
+    else:
+        t = _WS_RE.sub(" ", raw).strip()
+
     low = t.lower()
 
     for phrase in _BOILERPLATE_PHRASES:
@@ -322,8 +381,9 @@ def iter_items_from_file(path: Path) -> Iterable[Dict[str, Any]]:
         raise ValueError("Input must be .json or .jsonl")
 
 
-ALLOWED_TAGS = ["a", "p", "br", "ul", "ol", "li", "b", "strong", "i", "em", "code", "blockquote"]
-ALLOWED_ATTRS = {"a": ["href", "title", "rel", "target"]}
+# More aggressive HTML filtering: only allow minimal semantic tags (removed: a, ul, ol, li, code, blockquote)
+ALLOWED_TAGS = ["p", "br", "b", "strong", "i", "em"]
+ALLOWED_ATTRS = {}
 ALLOWED_PROTOCOLS = ["http", "https", "mailto"]
 
 
@@ -336,7 +396,7 @@ def _bleach_link_callback(attrs, new=False):
     return attrs
 
 
-def sanitize_summary_html(raw_html: str, max_chars: int = 2000) -> str:
+def sanitize_summary_html(raw_html: str, max_chars: int = 1800) -> str:
     if not raw_html:
         return ""
 
@@ -879,8 +939,8 @@ def main() -> int:
     )
 
     # Cleaner knobs
-    ap.add_argument("--max-body-chars", type=int, default=1600, help="Max chars for cleaned body_text")
-    ap.add_argument("--max-categorization-chars", type=int, default=1600, help="Max chars for categorization_text")
+    ap.add_argument("--max-body-chars", type=int, default=1800, help="Max chars for cleaned body_text")
+    ap.add_argument("--max-categorization-chars", type=int, default=1800, help="Max chars for categorization_text")
     ap.add_argument("--max-summary-html-chars", type=int, default=2000, help="Max chars for summary_html")
     ap.add_argument("--nodedupe", action="store_true", help="Disable de-duplication (dedupe is ON by default)")
 

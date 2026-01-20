@@ -61,6 +61,91 @@ except Exception:
 
 
 # ---------------------------
+# Token Tracking & Cost Estimation
+# ---------------------------
+
+class TokenTracker:
+    """Track OpenAI token usage and estimated costs."""
+
+    def __init__(self):
+        self.model_usage = {}
+        self.total_input_tokens = 0
+        self.total_output_tokens = 0
+        self.total_estimated_cost = 0.0
+
+    def get_pricing(self, model: str):
+        """Return (input_cost_per_1m, output_cost_per_1m) in USD per 1M tokens."""
+        pricing = {
+            "gpt-4o": (2.5, 10.0),
+            "gpt-4o-mini": (0.15, 0.6),
+            "gpt-4.1-mini": (0.15, 0.6),  # Alias
+            "o3": (2.0, 8.0),
+            "o3-mini": (1.1, 4.4),
+            "gpt-5.1": (1.25, 10.0),
+            "gpt-5-mini": (0.25, 2.0),
+        }
+        return pricing.get(model)
+
+    def _ensure_model(self, model: str):
+        if model not in self.model_usage:
+            self.model_usage[model] = {
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "estimated_cost": 0.0,
+            }
+
+    def add_usage(self, usage, model: str = "gpt-4o"):
+        if not usage:
+            return
+
+        pricing = self.get_pricing(model)
+        if not pricing:
+            raise ValueError(f"No pricing found for model: {model}")
+
+        self._ensure_model(model)
+
+        input_tokens = getattr(usage, "prompt_tokens", 0)
+        output_tokens = getattr(usage, "completion_tokens", 0)
+
+        input_cost_per_1m, output_cost_per_1m = pricing
+
+        cost = (input_tokens / 1_000_000) * input_cost_per_1m + (output_tokens / 1_000_000) * output_cost_per_1m
+
+        self.model_usage[model]["input_tokens"] += input_tokens
+        self.model_usage[model]["output_tokens"] += output_tokens
+        self.model_usage[model]["estimated_cost"] += cost
+
+        self.total_input_tokens += input_tokens
+        self.total_output_tokens += output_tokens
+        self.total_estimated_cost += cost
+
+    def print_summary(self):
+        print("\n" + "=" * 72)
+        print("[AI_pipeline] MODEL-WISE USAGE SUMMARY")
+        print("=" * 72)
+
+        for model, data in self.model_usage.items():
+            total_tokens = data["input_tokens"] + data["output_tokens"]
+            print(f"\nModel: {model}")
+            print("-" * 72)
+            print(f"  Input tokens:   {data['input_tokens']:,}")
+            print(f"  Output tokens:  {data['output_tokens']:,}")
+            print(f"  Total tokens:   {total_tokens:,}")
+            print(f"  Estimated cost: ${data['estimated_cost']:.4f}")
+
+        print("\n" + "=" * 72)
+        print("[AI_pipeline] TOTAL USAGE SUMMARY")
+        print("=" * 72)
+
+        total_tokens = self.total_input_tokens + self.total_output_tokens
+        print(f"  Total input tokens:   {self.total_input_tokens:,}")
+        print(f"  Total output tokens:  {self.total_output_tokens:,}")
+        print(f"  Grand total tokens:   {total_tokens:,}")
+        print(f"  Total estimated cost: ${self.total_estimated_cost:.4f}")
+        print("=" * 72)
+
+
+# ---------------------------
 # Defaults / constants
 # ---------------------------
 
@@ -445,6 +530,7 @@ def call_openai_opportunity_gate(
     max_output_tokens: int,
     max_retries: int,
     sleep_s: float,
+    tracker: Optional[TokenTracker] = None,
 ) -> Dict[str, Any]:
     """Stage 0: Determine if the event is an actionable business opportunity.
 
@@ -494,6 +580,8 @@ def call_openai_opportunity_gate(
                 max_tokens=max_output_tokens,
                 temperature=0,
             )
+            if tracker:
+                tracker.add_usage(resp.usage, model)
             raw = resp.choices[0].message.content or ""
             data = json.loads(raw)
             if not isinstance(data, dict):
@@ -539,6 +627,7 @@ def call_openai_classifier(
     max_output_tokens: int,
     max_retries: int,
     sleep_s: float,
+    tracker: Optional[TokenTracker] = None,
 ) -> Dict[str, Any]:
     """Stage A: score each candidate category with confidence + short reason.
 
@@ -586,6 +675,8 @@ def call_openai_classifier(
                 max_tokens=max_output_tokens,
                 temperature=0,
             )
+            if tracker:
+                tracker.add_usage(resp.usage, model)
             raw = resp.choices[0].message.content or ""
 
             try:
@@ -747,6 +838,181 @@ def openai_enrichment_schema() -> Dict[str, Any]:
     }
 
 
+def openai_summary_and_enrichment_schema() -> Dict[str, Any]:
+    """Combined schema for summary + enrichment in one LLM call."""
+    return {
+        "name": "summary_and_enrichment",
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "summary": {"type": "string"},
+                "event_type": {
+                    "type": "string",
+                    "enum": [
+                        "regulatory",
+                        "security_incident",
+                        "market_update",
+                        "funding",
+                        "partnership",
+                        "integration",
+                        "product_launch",
+                        "protocol_upgrade",
+                        "listing",
+                        "governance",
+                        "research_report",
+                        "other",
+                    ],
+                },
+                "entities": {"type": "array", "items": {"type": "string"}},
+                "tokens": {"type": "array", "items": {"type": "string"}},
+                "chains": {"type": "array", "items": {"type": "string"}},
+                "key_points": {"type": "array", "items": {"type": "string"}},
+                "why_it_matters": {"type": "array", "items": {"type": "string"}},
+                "recommended_action": {"type": "string"},
+                "contact_leads": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "name": {"type": ["string", "null"]},
+                            "role": {"type": ["string", "null"]},
+                            "email": {"type": ["string", "null"]},
+                            "url": {"type": ["string", "null"]},
+                        },
+                        "required": ["name", "role", "email", "url"],
+                    },
+                },
+                "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+            },
+            "required": [
+                "summary",
+                "event_type",
+                "entities",
+                "tokens",
+                "chains",
+                "key_points",
+                "why_it_matters",
+                "recommended_action",
+                "contact_leads",
+                "confidence",
+            ],
+        },
+        "strict": True,
+    }
+
+
+def call_openai_summary_and_enrichment(
+    client: "OpenAI",
+    model: str,
+    event_text: str,
+    max_output_tokens: int,
+    max_retries: int,
+    sleep_s: float,
+    tracker: Optional[TokenTracker] = None,
+) -> Dict[str, Any]:
+    """Combined call: generates summary + enrichment in one LLM call."""
+    system = (
+        "You are a Web3 intelligence analyst. "
+        "For the given event, provide: "
+        "1) A concise 2-3 sentence summary explaining what happened and why it matters. "
+        "2) Structured enrichment data (entities, tokens, chains, key points, etc.). "
+        "Do NOT invent facts. If a field is not present, return empty lists or nulls. "
+        "Keep key_points to 1-3 bullets, why_it_matters to 1-2 bullets, recommended_action to one sentence."
+    )
+
+    user = (
+        f"Event text:\n{event_text}\n\n"
+        "Rules:\n"
+        "- summary: 2-3 sentences explaining what happened and why it matters.\n"
+        "- event_type: must be one of the enum values.\n"
+        "- entities: organization/project/protocol names only (no generic words).\n"
+        "- tokens: symbols like BTC, ETH; omit if not present.\n"
+        "- chains: network names like Ethereum, Solana; omit if not present.\n"
+        "- key_points: 1-3 short bullets.\n"
+        "- why_it_matters: 1-2 short bullets.\n"
+        "- recommended_action: one sentence.\n"
+        "- contact_leads: only include leads explicitly present (names/roles/emails/urls). If none, return [].\n"
+        "- confidence: 0-1 reflecting certainty.\n"
+    )
+
+    last_err: Optional[Exception] = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            resp = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                response_format={"type": "json_schema", "json_schema": openai_summary_and_enrichment_schema()},
+                max_tokens=max_output_tokens,
+            )
+            if tracker:
+                tracker.add_usage(resp.usage, model)
+            raw = resp.choices[0].message.content
+            data = json.loads(raw)
+
+            def _uniq_clean(xs: List[str], max_n: int) -> List[str]:
+                out = []
+                seen = set()
+                for x in xs:
+                    x = str(x).strip()
+                    if not x:
+                        continue
+                    k = x.lower()
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    out.append(x)
+                    if len(out) >= max_n:
+                        break
+                return out
+
+            data["entities"] = _uniq_clean(data.get("entities", []), 12)
+            data["tokens"] = _uniq_clean(data.get("tokens", []), 12)
+            data["chains"] = _uniq_clean(data.get("chains", []), 12)
+            data["key_points"] = _uniq_clean(data.get("key_points", []), 3)
+            data["why_it_matters"] = _uniq_clean(data.get("why_it_matters", []), 2)
+
+            conf = float(data.get("confidence", 0.0))
+            data["confidence"] = max(0.0, min(1.0, conf))
+
+            leads = data.get("contact_leads") or []
+            clean_leads = []
+            for ld in leads[:5]:
+                if not isinstance(ld, dict):
+                    continue
+                clean_leads.append(
+                    {
+                        "name": ld.get("name") if ld.get("name") is not None else None,
+                        "role": ld.get("role") if ld.get("role") is not None else None,
+                        "email": ld.get("email") if ld.get("email") is not None else None,
+                        "url": ld.get("url") if ld.get("url") is not None else None,
+                    }
+                )
+            data["contact_leads"] = clean_leads
+
+            summary = str(data.get("summary", "")).strip()
+            data["summary"] = summary
+
+            return data
+        except Exception as e:
+            if _is_insufficient_quota(e):
+                raise RuntimeError(
+                    'OpenAI API quota exhausted (insufficient_quota). '
+                    'Update billing / add credits for your OpenAI project, or use a different API key. '
+                    'This is not a rate-limit error, so retry/sleep will not fix it.'
+                ) from e
+
+            last_err = e
+            time.sleep(sleep_s * attempt)
+            continue
+
+    raise RuntimeError(f"OpenAI summary+enrichment call failed after {max_retries} attempts: {last_err}")
+
+
 def call_openai_enricher(
     client: "OpenAI",
     model: str,
@@ -755,6 +1021,7 @@ def call_openai_enricher(
     max_output_tokens: int,
     max_retries: int,
     sleep_s: float,
+    tracker: Optional[TokenTracker] = None,
 ) -> Dict[str, Any]:
     system = (
         "You are a Web3 intelligence analyst. "
@@ -798,6 +1065,8 @@ def call_openai_enricher(
                 response_format={"type": "json_schema", "json_schema": openai_enrichment_schema()},
                 max_tokens=max_output_tokens,
             )
+            if tracker:
+                tracker.add_usage(resp.usage, model)
             raw = resp.choices[0].message.content
             data = json.loads(raw)
 
@@ -973,6 +1242,11 @@ def main() -> int:
         action="store_true",
         help="If set, only write enriched high-confidence events to output.",
     )
+    parser.add_argument(
+        "--skip-categorization",
+        action="store_true",
+        help="If set, skip opportunity gate and categorization; only run AI enrichment + summary for all events.",
+    )
 
     # Common
     parser.add_argument("--max-retries", type=int, default=3, help="Retries for OpenAI calls.")
@@ -1029,29 +1303,108 @@ def main() -> int:
             return 2
         client = OpenAI()
 
-    done_ids = load_existing_event_ids(out_path)
+    # Initialize token tracker
+    tracker = TokenTracker()
 
+    # Clear caching - always write all events with opportunity_flag
     scanned = 0
     written = 0
     enriched_calls = 0
     skipped_low = 0
-    skipped_cached = 0
     started = time.time()
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    with out_path.open("a", encoding="utf-8") as fout:
+    with out_path.open("w", encoding="utf-8") as fout:
         for ev in read_jsonl(in_path):
             scanned += 1
-            eid = ev.get("event_id")
-            if eid and eid in done_ids:
-                skipped_cached += 1
-                continue
-
             out_ev = dict(ev)
 
             # Ensure ingested_at is set (used downstream for ordering + DB columns)
             if not (out_ev.get("ingested_at") or "").__str__().strip():
                 out_ev["ingested_at"] = _now_iso()
+
+            # ===============================================================
+            # SKIP-CATEGORIZATION MODE: Only AI enrichment + summary, no opportunity flagging
+            # ===============================================================
+            if args.skip_categorization:
+                # Preserve original preprocessed summary
+                if "rss_summary_text" not in out_ev:
+                    out_ev["rss_summary_text"] = out_ev.get("summary_text")
+
+                # ---- Generate AI Summary + Enrichment in ONE LLM call ----
+                # Use up to 6000 chars from the 15,000 char body
+                event_text = build_event_text_for_enrichment(out_ev, 6000)
+                
+                if args.dry_run:
+                    combined = {
+                        "summary": "Dry-run summary",
+                        "event_type": "other",
+                        "entities": [],
+                        "tokens": [],
+                        "chains": [],
+                        "key_points": [],
+                        "why_it_matters": [],
+                        "recommended_action": "",
+                        "contact_leads": [],
+                        "confidence": 0.0,
+                    }
+                    meta = {"skipped": True, "skipped_reason": "dry-run (no OpenAI call)"}
+                else:
+                    assert client is not None
+                    combined = call_openai_summary_and_enrichment(
+                        client=client,
+                        model=args.model,
+                        event_text=event_text,
+                        max_output_tokens=800,  # Increased for summary + enrichment
+                        max_retries=int(args.max_retries),
+                        sleep_s=float(args.sleep),
+                        tracker=tracker,
+                    )
+                    meta = {"skipped": False, "skipped_reason": None}
+                    enriched_calls += 1
+
+                # Set AI-generated summary
+                summary = combined.get("summary", "").strip()
+                if summary:
+                    out_ev["summary_text"] = summary
+
+                # Build enrichment object (excluding summary)
+                enrichment = {k: v for k, v in combined.items() if k != "summary"}
+                
+                ai_enrichment = {
+                    **enrichment,
+                    **meta,
+                    "created_at": _now_iso(),
+                    "model": args.model if not args.dry_run else "dry-run",
+                    "version": "enrich-v2-combined",
+                    "max_event_chars": 6000,
+                    "max_output_tokens": 800,
+                }
+
+                # No categorization or opportunity flagging
+                out_ev["opportunity_flag"] = "N/A"
+                out_ev["ai_category"] = None
+                out_ev["ai_primary_category_id"] = None
+                out_ev["ai_secondary_category_ids"] = []
+                out_ev["ai_category_confidence"] = None
+                out_ev["ai_category_predictions"] = []
+                out_ev["ai_category_predictions_thresholded"] = []
+                out_ev["ai_enrichment"] = ai_enrichment
+
+                write_jsonl_line(fout, out_ev)
+                written += 1
+
+                if written > 0 and written % 25 == 0:
+                    elapsed = time.time() - started
+                    rate = written / elapsed if elapsed > 0 else 0.0
+                    print(
+                        f"[AI_pipeline] written={written} openai_enrich_calls={enriched_calls} rate={rate:.2f} ev/s"
+                    )
+                continue
+
+            # ===============================================================
+            # NORMAL MODE: Opportunity gate + categorization + enrichment
+            # ===============================================================
 
             # ---- Stage 0: Opportunity gate (always runs; always returns summary) ----
             gate_text = build_event_text_for_gate(out_ev, int(args.gate_max_event_chars))
@@ -1066,6 +1419,7 @@ def main() -> int:
                     max_output_tokens=int(args.gate_max_output_tokens),
                     max_retries=int(args.max_retries),
                     sleep_s=float(args.sleep),
+                    tracker=tracker,
                 )
 
             is_opp = bool(gate.get("is_opportunity")) and float(gate.get("confidence") or 0.0) >= float(
@@ -1126,8 +1480,6 @@ def main() -> int:
                 out_ev["ai_enrichment"] = ai_enrichment
                 write_jsonl_line(fout, out_ev)
                 written += 1
-                if eid:
-                    done_ids.add(eid)
                 continue
 
             # Opportunity: run categorization
@@ -1157,6 +1509,7 @@ def main() -> int:
                     max_output_tokens=int(args.max_output_tokens),
                     max_retries=int(args.max_retries),
                     sleep_s=float(args.sleep),
+                    tracker=tracker,
                 )
                 ai_category.update(result)
                 ai_category["method"] = "sentence-transformers+openai"
@@ -1234,6 +1587,7 @@ def main() -> int:
                         max_output_tokens=int(args.enrich_max_output_tokens),
                         max_retries=int(args.max_retries),
                         sleep_s=float(args.sleep),
+                        tracker=tracker,
                     )
                     meta = {"skipped": False, "skipped_reason": None}
                     enriched_calls += 1
@@ -1258,8 +1612,6 @@ def main() -> int:
             out_ev["ai_enrichment"] = ai_enrichment
             write_jsonl_line(fout, out_ev)
             written += 1
-            if eid:
-                done_ids.add(eid)
 
             if written > 0 and written % 25 == 0:
                 elapsed = time.time() - started
@@ -1274,7 +1626,11 @@ def main() -> int:
     print(f"[AI_pipeline] Written: {written}")
     print(f"[AI_pipeline] OpenAI enrichment calls: {enriched_calls}")
     print(f"[AI_pipeline] Skipped low-confidence: {skipped_low}")
-    print(f"[AI_pipeline] Skipped cached: {skipped_cached}")
+
+    # Print token usage and cost summary
+    if not args.dry_run:
+        tracker.print_summary()
+
     return 0
 
 

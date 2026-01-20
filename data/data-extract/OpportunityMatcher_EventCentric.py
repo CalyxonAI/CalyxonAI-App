@@ -1,0 +1,1599 @@
+#!/usr/bin/env python3
+"""OpportunityMatcher_EventCentric_UPDATED.py
+
+Purpose
+-------
+Event-centric opportunity classifier: Analyze events independently and classify
+strong, *client-gate compliant* business opportunities without user context.
+
+Client Gate Criteria (enforced)
+-------------------------------
+Hard exclusions (auto-fail):
+- price moves
+- market recaps
+- opinion/editorial
+- macro narrative
+- funding-only without a clear external action
+
+Minimum evidence to pass (must have at least one):
+- explicit partnership/integration
+- grants/RFP/program open
+- vendor/procurement need
+- support added with a clear BD action
+
+Required outputs (Finder/Refiner):
+- is_opportunity
+- reason (why opportunity)
+- evidence_snippet (verbatim)
+- recommended_action (ONLY if is_opportunity==true; grounded in evidence)
+
+Pipeline
+--------
+1. Fetch events from DB
+2. BATCHER AGENT: group related events
+3. GATEKEEPER AGENT: apply exclusions + extract evidence snippets/types
+4. FINDER AGENT: produce compliant opportunity objects for gated events
+5. CRITIC AGENT: compliance-first evaluation (keep/reframe/discard)
+6. REFINER AGENT: regenerate compliant opportunities based on critic feedback
+7. Deterministic confidence = f(sub-scores) (not "vibes")
+8. Deduplicate and save to DB
+
+Notes on storage
+----------------
+The DB schema in this script (opportunities_events_centric) does not include
+separate columns for is_opportunity/evidence_snippet/recommended_action.
+To keep the script deployable without migrations, this implementation maps:
+- reason: stored as a structured multi-line string including evidence + reason
+- suggested_outreach_angle: stored as recommended_action (only for TRUE)
+
+If you add DB columns later, update Opportunity + save_opportunities accordingly.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+
+# ---------------------------
+# Reachability / Realism Gate (Client Feedback)
+# ---------------------------
+
+MEGA_COUNTERPARTIES = {
+    "standard chartered", "coinbase", "cftc", "sec", "fca", "bny", "bny mellon", "jpmorgan",
+    "visa", "mastercard", "blackrock", "goldman", "morgan stanley", "citigroup", "citi",
+    "hsbc", "barclays", "bank of america", "bofa", "fidelity", "binance", "kraken",
+    "european central bank", "ecb", "federal reserve", "treasury", "imf", "world bank",
+}
+
+OPEN_MOTION_RE = re.compile(
+    r"\b(apply|applications? open|call for proposals|rfp|rfq|rfi|tender|procurement|vendor|partner program|partners? portal|join(?:ing)? program|accepting (?:partners|vendors|bids))\b",
+    re.IGNORECASE,
+)
+
+ELLIPSIS_RE = re.compile(r"\.{3,}")
+
+def is_mega_counterparty(text: str) -> bool:
+    t = (text or "").strip().lower()
+    if not t:
+        return False
+    for k in MEGA_COUNTERPARTIES:
+        if k in t:
+            return True
+    return False
+
+def has_open_motion(evidence_type: str, evidence_snippet: str, title: str = "", target_company: str = "") -> bool:
+    combined = " ".join([title or "", target_company or "", evidence_snippet or ""]).strip()
+    if OPEN_MOTION_RE.search(combined):
+        return True
+    # Evidence-type based allowances
+    if evidence_type in {"grant_or_rfp_or_program_open", "vendor_or_procurement_need"}:
+        return True
+    if evidence_type == "support_added_with_bd_action" and OPEN_MOTION_RE.search(evidence_snippet or ""):
+        return True
+    # Partnerships are only acceptable for mega counterparties if it is an explicit named partnership/integration.
+    if evidence_type == "partnership_or_integration":
+        return True
+    return False
+
+def enforce_verbatim_snippet(snippet: Optional[str], max_words: int = 20) -> Optional[str]:
+    if snippet is None:
+        return None
+    s = (snippet or "").strip()
+    if not s:
+        return None
+    # Remove ellipses markers; keep text verbatim otherwise (no paraphrase).
+    s = ELLIPSIS_RE.sub(" ", s).strip()
+    # Cap to ~max_words by taking the first max_words words (still a verbatim prefix).
+    words = s.split()
+    if len(words) > max_words:
+        s = " ".join(words[:max_words])
+    return s.strip() or None
+
+# ---------------------------
+# Optional Imports
+# ---------------------------
+
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+except Exception:
+    psycopg2 = None
+
+try:
+    from openai import OpenAI, APIConnectionError, APITimeoutError
+except Exception:
+    OpenAI = None
+
+try:
+    from dotenv import load_dotenv
+except Exception:
+    load_dotenv = None
+
+
+class OpenAIRequestTooLarge(Exception):
+    pass
+
+
+class TokenTracker:
+    """Track OpenAI token usage and estimated costs."""
+
+    def __init__(self):
+        self.model_usage = {}
+        self.total_input_tokens = 0
+        self.total_output_tokens = 0
+        self.total_estimated_cost = 0.0
+
+    def get_pricing(self, model: str):
+        """Return (input_cost_per_1m, output_cost_per_1m) in USD per 1M tokens."""
+        pricing = {
+            "gpt-4o": (2.5, 10.0),
+            "gpt-4o-mini": (0.15, 0.6),
+            "o3": (2.0, 8.0),
+            "gpt-5.1": (1.25, 10.0),
+            "o3-mini": (1.1, 4.4),
+            "gpt-5-mini": (0.25, 2.0),
+        }
+        return pricing.get(model)
+
+    def _ensure_model(self, model: str):
+        if model not in self.model_usage:
+            self.model_usage[model] = {
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "estimated_cost": 0.0,
+            }
+
+    def add_usage(self, usage, model: str = "gpt-4o"):
+        if not usage:
+            return
+
+        pricing = self.get_pricing(model)
+        if not pricing:
+            raise ValueError(f"No pricing found for model: {model}")
+
+        self._ensure_model(model)
+
+        input_tokens = getattr(usage, "prompt_tokens", 0)
+        output_tokens = getattr(usage, "completion_tokens", 0)
+
+        input_cost_per_1m, output_cost_per_1m = pricing
+
+        cost = (input_tokens / 1_000_000) * input_cost_per_1m + (output_tokens / 1_000_000) * output_cost_per_1m
+
+        self.model_usage[model]["input_tokens"] += input_tokens
+        self.model_usage[model]["output_tokens"] += output_tokens
+        self.model_usage[model]["estimated_cost"] += cost
+
+        self.total_input_tokens += input_tokens
+        self.total_output_tokens += output_tokens
+        self.total_estimated_cost += cost
+
+    def print_summary(self):
+        print("\n" + "=" * 72)
+        print("[OpportunityMatcher] MODEL-WISE USAGE SUMMARY")
+        print("=" * 72)
+
+        for model, data in self.model_usage.items():
+            total_tokens = data["input_tokens"] + data["output_tokens"]
+            print(f"\nModel: {model}")
+            print("-" * 72)
+            print(f"  Input tokens:   {data['input_tokens']:,}")
+            print(f"  Output tokens:  {data['output_tokens']:,}")
+            print(f"  Total tokens:   {total_tokens:,}")
+            print(f"  Estimated cost: ${data['estimated_cost']:.4f}")
+
+        print("\n" + "=" * 72)
+        print("[OpportunityMatcher] TOTAL USAGE SUMMARY")
+        print("=" * 72)
+
+        total_tokens = self.total_input_tokens + self.total_output_tokens
+        print(f"  Total input tokens:   {self.total_input_tokens:,}")
+        print(f"  Total output tokens:  {self.total_output_tokens:,}")
+        print(f"  Grand total tokens:   {total_tokens:,}")
+        print(f"  Total estimated cost: ${self.total_estimated_cost:.4f}")
+        print("=" * 72)
+
+
+# ---------------------------
+# Configuration
+# ---------------------------
+
+DEFAULT_MODEL = "gpt-5.1"      # Finder + Batcher default
+DEFAULT_GATEKEEPER_MODEL = "gpt-4o-mini"
+DEFAULT_CRITIC_MODEL = "o3"
+DEFAULT_REFINER_MODEL = "gpt-5.1"
+
+DEFAULT_MAX_EVENTS_PER_BATCH = 20
+DEFAULT_MAX_OUTPUT_TOKENS = 2200
+DEFAULT_MIN_CONFIDENCE = 0.60
+
+MAX_OPENAI_RETRIES = 3
+OPENAI_RETRY_BACKOFF = 3.0
+
+BATCH_SHRINK_STEP = 5
+MIN_EVENTS_PER_BATCH = 3
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _json_safe(obj: Any) -> Any:
+    if isinstance(obj, datetime):
+        return obj.isoformat()
+    return obj
+
+
+def _clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, x))
+
+
+def confidence_from_subscores(sub: Dict[str, int]) -> float:
+    """Deterministic confidence from sub-scores.
+
+    Expected keys: fit_score, evidence_score, actionability_score, feasibility_score (each 0..3).
+    """
+    keys = ["fit_score", "evidence_score", "actionability_score", "feasibility_score"]
+    total = 0
+    for k in keys:
+        v = int(sub.get(k, 0))
+        v = max(0, min(3, v))
+        total += v
+    return _clamp(total / 12.0)
+
+
+# ---------------------------
+# Data Models
+# ---------------------------
+
+@dataclass
+class Event:
+    event_id: str
+    title: Optional[str]
+    summary: Optional[str]
+    description: Optional[str]
+    tags: List[str]
+    published_at: Optional[str]
+    source: Optional[str]
+    url: Optional[str]
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "event_id": self.event_id,
+            "title": self.title or "",
+            "summary": self.summary or "",
+            "description": self.description or "",
+            "tags": self.tags or [],
+            "published_at": self.published_at or "",
+            "source": self.source or "",
+            "url": self.url or "",
+        }
+
+
+@dataclass
+class GateResult:
+    event_id: str
+    hard_exclusion: bool
+    hard_exclusion_reason: Optional[str]
+    evidence_type: str
+    evidence_snippet: Optional[str]
+
+    def passes(self) -> bool:
+        return (not self.hard_exclusion) and self.evidence_type != "none" and bool(self.evidence_snippet)
+
+
+@dataclass
+class Opportunity:
+    opportunity_id: str
+    title: str
+    summary: str
+    reason: str
+    who_to_contact: Optional[str]
+    suggested_outreach_angle: str  # mapped to recommended_action
+    categories: List[str]
+    time_found: str
+    confidence: float
+    tags: List[str]
+    target_company: Optional[str]
+    sources: List[str]
+    event_ids: str  # pipe-separated
+    event_titles: str  # pipe-separated
+
+
+# ---------------------------
+# Database Operations
+# ---------------------------
+
+class DatabaseManager:
+    def __init__(self, host: str, port: int, user: str, password: str, database: str, schema: str = "public"):
+        if psycopg2 is None:
+            raise RuntimeError("psycopg2 not installed")
+
+        self.host = host
+        self.port = port
+        self.user = user
+        self.password = password
+        self.database = database
+        # Explicit schema control helps when the DB user has a non-default search_path.
+        self.schema = (schema or "public").strip()
+
+        self.conn = psycopg2.connect(host=host, port=port, user=user, password=password, database=database)
+        self.conn.autocommit = False
+
+        # Ensure queries hit the expected schema (matches your older script behavior in practice).
+        self._set_search_path()
+
+    def _set_search_path(self):
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(f"SET search_path TO {self.schema}")
+        except Exception:
+            # If permissions disallow SET, continue; queries may still work if fully qualified.
+            pass
+
+    def debug_db_snapshot(self) -> None:
+        """Print a small DB snapshot to quickly diagnose 'Loaded 0 events' scenarios."""
+        try:
+            with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("SELECT current_database() AS db, current_schema() AS schema")
+                meta = cur.fetchone() or {}
+
+                # These counts are intentionally lightweight and safe.
+                cur.execute(f"SELECT COUNT(*) AS n FROM {self.schema}.final_events")
+                n_events = (cur.fetchone() or {}).get("n", 0)
+                cur.execute(f"SELECT COUNT(*) AS n FROM {self.schema}.final_categories")
+                n_cats = (cur.fetchone() or {}).get("n", 0)
+
+            print(f"[OpportunityMatcher] DB Snapshot: database={meta.get('db')} schema={meta.get('schema')} (configured schema={self.schema})")
+            print(f"[OpportunityMatcher] DB Snapshot: final_events={n_events} rows | final_categories={n_cats} rows")
+        except Exception as e:
+            print(f"[OpportunityMatcher] DB Snapshot: unavailable ({e})")
+
+    def fetch_events(self, limit: Optional[int] = None, days_back: int = 30) -> List[Event]:
+        query = """
+            SELECT
+                event_id,
+                title,
+                summary_text,
+                body_text,
+                published_at,
+                source,
+                url
+            FROM {schema}.final_events
+            WHERE published_at >= NOW() - INTERVAL %s
+            ORDER BY published_at DESC
+        """
+        query = query.format(schema=self.schema)
+        if limit:
+            query += f" LIMIT {limit}"
+
+        with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(query, (f"{days_back} days",))
+            rows = cur.fetchall()
+
+        events: List[Event] = []
+        for r in rows:
+            events.append(
+                Event(
+                    event_id=r["event_id"],
+                    title=r.get("title"),
+                    summary=r.get("summary_text"),
+                    description=r.get("body_text"),
+                    tags=[],
+                    published_at=r["published_at"].isoformat() if r.get("published_at") else None,
+                    source=r.get("source"),
+                    url=r.get("url"),
+                )
+            )
+        return events
+
+    def get_categories(self) -> dict:
+        with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(f"SELECT category_name, category_text_id FROM {self.schema}.final_categories")
+            rows = cur.fetchall()
+        return {r["category_text_id"]: r["category_name"] for r in rows}
+
+    def check_connection(self):
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT 1")
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            try:
+                self.conn.close()
+            except Exception:
+                pass
+            self.conn = psycopg2.connect(
+                host=self.host,
+                port=self.port,
+                user=self.user,
+                password=self.password,
+                database=self.database,
+            )
+            self.conn.autocommit = False
+            self._set_search_path()
+
+    def save_opportunities(self, opportunities: List[Opportunity]) -> int:
+        if not opportunities:
+            return 0
+
+        query = f"""
+            INSERT INTO {self.schema}.opportunities_events_centric (
+                opportunity_id,
+                for_email,
+                title,
+                summary,
+                reason,
+                who_to_contact,
+                suggested_outreach_angle,
+                categories,
+                time_found,
+                confidence,
+                tags,
+                target_company,
+                sources,
+                event_ids,
+                event_titles
+            ) VALUES (
+                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
+            )
+            ON CONFLICT (opportunity_id) DO NOTHING
+        """
+
+        max_retries = 3
+        for attempt in range(1, max_retries + 1):
+            try:
+                self.check_connection()
+                with self.conn.cursor() as cur:
+                    for o in opportunities:
+                        cur.execute(
+                            query,
+                            (
+                                o.opportunity_id,
+                                "UNASSIGNED",
+                                o.title,
+                                o.summary,
+                                o.reason,
+                                o.who_to_contact,
+                                o.suggested_outreach_angle,
+                                o.categories,
+                                o.time_found,
+                                o.confidence,
+                                o.tags,
+                                o.target_company,
+                                o.sources,
+                                o.event_ids,
+                                o.event_titles,
+                            ),
+                        )
+                self.conn.commit()
+                return len(opportunities)
+            except (psycopg2.OperationalError, psycopg2.InterfaceError) as e:
+                print(f"[OpportunityMatcher] WARNING: DB error attempt {attempt}/{max_retries}: {e}")
+                try:
+                    self.conn.rollback()
+                except Exception:
+                    pass
+                if attempt < max_retries:
+                    time.sleep(2 * attempt)
+                    continue
+                raise
+
+        return 0
+
+    def close(self):
+        if self.conn:
+            self.conn.close()
+
+
+# ---------------------------
+# OpenAI Schemas
+# ---------------------------
+
+def openai_batching_schema() -> Dict[str, Any]:
+    return {
+        "name": "event_batching",
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "batches": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "batch_id": {"type": "number"},
+                            "event_ids": {"type": "array", "items": {"type": "string"}},
+                            "relationship_reason": {"type": "string"},
+                        },
+                        "required": ["batch_id", "event_ids", "relationship_reason"],
+                    },
+                }
+            },
+            "required": ["batches"],
+        },
+        "strict": True,
+    }
+
+
+def openai_gatekeeper_schema() -> Dict[str, Any]:
+    return {
+        "name": "gatekeeper_results",
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "event_id": {"type": "string"},
+                            "hard_exclusion": {"type": "boolean"},
+                            "hard_exclusion_reason": {"type": ["string", "null"]},
+                            "evidence_type": {
+                                "type": "string",
+                                "enum": [
+                                    "partnership_or_integration",
+                                    "grant_or_rfp_or_program_open",
+                                    "vendor_or_procurement_need",
+                                    "support_added_with_bd_action",
+                                    "none",
+                                ],
+                            },
+                            "evidence_snippet": {"type": ["string", "null"]},
+                        },
+                        "required": [
+                            "event_id",
+                            "hard_exclusion",
+                            "hard_exclusion_reason",
+                            "evidence_type",
+                            "evidence_snippet",
+                        ],
+                    },
+                }
+            },
+            "required": ["results"],
+        },
+        "strict": True,
+    }
+
+
+def openai_opportunity_schema_v2() -> Dict[str, Any]:
+    """Client-required output schema + sub-scores for deterministic confidence."""
+    return {
+        "name": "opportunity_extraction_v2",
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "opportunities": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "is_opportunity": {"type": "boolean"},
+                            "title": {"type": "string"},
+                            "reason": {"type": "string"},
+                            "evidence_type": {
+                                "type": "string",
+                                "enum": [
+                                    "partnership_or_integration",
+                                    "grant_or_rfp_or_program_open",
+                                    "vendor_or_procurement_need",
+                                    "support_added_with_bd_action",
+                                ],
+                            },
+                            "evidence_snippet": {"type": "string"},
+                            "recommended_action": {"type": ["string", "null"]},
+                            "opportunity_mode": {"type": ["string", "null"], "enum": ["inbound", "outbound"]},
+                            "who_to_contact": {"type": ["string", "null"]},
+                            "target_company": {"type": ["string", "null"]},
+                                                        "categories": {"type": "array", "items": {"type": "string"}},
+                            "tags": {"type": "array", "items": {"type": "string"}},
+                            "source_event_ids": {"type": "array", "items": {"type": "string"}},
+                            "sub_scores": {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "properties": {
+                                    "fit_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                    "evidence_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                    "actionability_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                    "feasibility_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                },
+                                "required": ["fit_score", "evidence_score", "actionability_score", "feasibility_score"],
+                            },
+                        },
+                        "required": [
+                            "is_opportunity",
+                            "title",
+                            "reason",
+                            "evidence_type",
+                            "evidence_snippet",
+                            "recommended_action",
+                            "who_to_contact",
+                            "target_company",
+                            "categories",
+                            "tags",
+                            "source_event_ids",
+                            "sub_scores",
+                        ],
+                    },
+                }
+            },
+            "required": ["opportunities"],
+        },
+        "strict": True,
+    }
+
+
+def openai_feedback_schema_v2() -> Dict[str, Any]:
+    """Critic schema: compliance-first judgments and optional reframes."""
+    return {
+        "name": "opportunity_feedback_v2",
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "overall_rating": {"type": "number"},
+                "overall_feedback": {"type": "string"},
+                "opportunity_feedback": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "index": {"type": "number"},
+                            "status": {"type": "string", "enum": ["keep", "reframe", "discard"]},
+                            "feedback": {"type": "string"},
+                            "corrected_sub_scores": {
+                                "type": ["object", "null"],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "fit_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                    "evidence_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                    "actionability_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                    "feasibility_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                },
+                                "required": ["fit_score", "evidence_score", "actionability_score", "feasibility_score"],
+                            },
+                            "reframed_opportunity": {
+                                "type": ["object", "null"],
+                                "additionalProperties": False,
+                                "properties": {
+                                    "is_opportunity": {"type": "boolean"},
+                                    "title": {"type": "string"},
+                                    "reason": {"type": "string"},
+                                    "evidence_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "partnership_or_integration",
+                                            "grant_or_rfp_or_program_open",
+                                            "vendor_or_procurement_need",
+                                            "support_added_with_bd_action",
+                                        ],
+                                    },
+                                    "evidence_snippet": {"type": "string"},
+                                    "recommended_action": {"type": ["string", "null"]},
+                                    "opportunity_mode": {"type": ["string", "null"], "enum": ["inbound", "outbound"]},
+                                    "who_to_contact": {"type": ["string", "null"]},
+                                    "target_company": {"type": ["string", "null"]},
+                                    "categories": {"type": "array", "items": {"type": "string"}},
+                                    "tags": {"type": "array", "items": {"type": "string"}},
+                                    "source_event_ids": {"type": "array", "items": {"type": "string"}},
+                                    "sub_scores": {
+                                        "type": "object",
+                                        "additionalProperties": False,
+                                        "properties": {
+                                            "fit_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                            "evidence_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                            "actionability_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                            "feasibility_score": {"type": "integer", "minimum": 0, "maximum": 3},
+                                        },
+                                        "required": ["fit_score", "evidence_score", "actionability_score", "feasibility_score"],
+                                    },
+                                },
+                                "required": [
+                                    "is_opportunity",
+                                    "title",
+                                    "reason",
+                                    "evidence_type",
+                                    "evidence_snippet",
+                                    "recommended_action",
+                                    "who_to_contact",
+                                    "target_company",
+                                    "categories",
+                                    "tags",
+                                    "source_event_ids",
+                                    "sub_scores",
+                                ],
+                            },
+                        },
+                        "required": ["index", "status", "feedback", "corrected_sub_scores", "reframed_opportunity"],
+                    },
+                },
+            },
+            "required": ["overall_rating", "overall_feedback", "opportunity_feedback"],
+        },
+        "strict": True,
+    }
+
+
+# ---------------------------
+# Agent: Batcher
+# ---------------------------
+
+def batch_related_events(
+    client: OpenAI,
+    model: str,
+    events: List[Event],
+    max_batch_size: int,
+    tracker: Optional[TokenTracker] = None,
+) -> List[List[Event]]:
+    if len(events) <= max_batch_size:
+        return [events]
+
+    event_summaries = [
+        {
+            "event_id": ev.event_id,
+            "title": ev.title or "",
+            "summary": ev.summary or "",
+            "source": ev.source or "",
+        }
+        for ev in events
+    ]
+
+    system_prompt = """You group related events for downstream business-opportunity screening.
+
+Group events together if they refer to the same company/project, the same initiative, the same product launch,
+or different coverage of the same underlying development.
+
+Rules:
+- Maximum 40 events per batch.
+- Every event must appear in exactly one batch.
+- Prefer keeping related coverage together.
+"""
+
+    user_prompt = f"""EVENTS:
+{json.dumps(event_summaries, separators=(",", ":"))}
+
+Task: create intelligent batches (<=40 events each), returning event_ids and a brief relationship_reason."""
+
+    try:
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_schema", "json_schema": openai_batching_schema()},
+            temperature=0.2,
+            max_completion_tokens=2000,
+        )
+        if tracker:
+            tracker.add_usage(resp.usage, model)
+
+        raw = resp.choices[0].message.content
+        if not raw or not raw.strip():
+            raise ValueError("Empty batching response")
+
+        parsed = json.loads(raw)
+        event_map = {ev.event_id: ev for ev in events}
+        batches: List[List[Event]] = []
+        for b in parsed.get("batches", []):
+            batch_events = [event_map[eid] for eid in b.get("event_ids", []) if eid in event_map]
+            if batch_events:
+                batches.append(batch_events)
+        return batches or [events]
+
+    except Exception as e:
+        print(f"  WARNING: Batching failed ({e}), using simple chunking")
+        return [events[i : i + max_batch_size] for i in range(0, len(events), max_batch_size)]
+
+
+# ---------------------------
+# Agent: Gatekeeper
+# ---------------------------
+
+def call_gatekeeper(
+    client: OpenAI,
+    model: str,
+    events: List[Event],
+    tracker: Optional[TokenTracker] = None,
+) -> Dict[str, GateResult]:
+    """Apply client gate criteria and extract evidence snippets/types per event."""
+
+    # Adjust token limit based on batch size (minimum 1800, scale up for larger batches)
+    tokens_per_event = 100
+    base_tokens = 800
+    max_tokens = max(1800, base_tokens + len(events) * tokens_per_event)
+    
+    events_payload = [
+        {
+            "event_id": ev.event_id,
+            "title": ev.title or "",
+            "summary": ev.summary or "",
+            "description": (ev.description or "")[:2500],
+            "source": ev.source or "",
+            "url": ev.url or "",
+        }
+        for ev in events
+    ]
+
+    system_prompt = """You are a compliance gatekeeper for business-opportunity detection.
+
+Apply the client gate criteria:
+
+HARD EXCLUSIONS (auto-fail):
+- price moves, market recaps, opinion/editorial, macro narrative
+- funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)
+
+MINIMUM EVIDENCE TO PASS (must have >=1):
+- explicit partnership/integration (named parties, integration announced, partnership program)
+- grants/RFP/program open (applications open, RFP issued, program launched w/ external participants)
+- vendor/procurement need (tender, procurement, vendor search, hiring for vendor selection)
+- support added WITH a clear BD action (new product support + explicit 'partners/integrators encouraged')
+
+For each event:
+- Set hard_exclusion=true if the event is primarily exclusion content.
+- Choose evidence_type from the allowed enums; choose 'none' if no qualifying evidence.
+- Provide evidence_snippet: a SHORT verbatim excerpt (1-2 sentences) from summary/description proving the evidence.
+  If you cannot find a verbatim excerpt, set evidence_type='none' and evidence_snippet=null.
+
+Output ONLY JSON per schema."""
+
+    user_prompt = f"""EVENTS:
+{json.dumps(events_payload, default=_json_safe, separators=(",", ":"))}
+
+Return gatekeeper results for every event_id."""
+
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_schema", "json_schema": openai_gatekeeper_schema()},
+        temperature=0,
+        max_completion_tokens=max_tokens,
+    )
+
+    if tracker:
+        tracker.add_usage(resp.usage, model)
+
+    raw = resp.choices[0].message.content
+    
+    # Check if response was truncated
+    if resp.usage and hasattr(resp.usage, 'completion_tokens'):
+        if resp.usage.completion_tokens >= max_tokens * 0.95:
+            print(f"  WARNING: Gatekeeper response likely truncated ({resp.usage.completion_tokens}/{max_tokens} tokens)")
+    
+    parsed = json.loads(raw)
+
+    out: Dict[str, GateResult] = {}
+    for r in parsed.get("results", []):
+        gr = GateResult(
+            event_id=r["event_id"],
+            hard_exclusion=bool(r["hard_exclusion"]),
+            hard_exclusion_reason=r.get("hard_exclusion_reason"),
+            evidence_type=r.get("evidence_type") or "none",
+            evidence_snippet=enforce_verbatim_snippet(r.get("evidence_snippet")),
+        )
+        out[gr.event_id] = gr
+    return out
+
+
+# ---------------------------
+# Agent: Finder (Opportunity Extraction)
+# ---------------------------
+
+def call_finder(
+    client: OpenAI,
+    model: str,
+    gated_events: List[Tuple[Event, GateResult]],
+    categories: dict,
+    max_output_tokens: int,
+    tracker: Optional[TokenTracker] = None,
+) -> List[Dict[str, Any]]:
+    """Generate compliant opportunities ONLY from events that already pass Gatekeeper."""
+
+    events_payload = []
+    for ev, gr in gated_events:
+        events_payload.append(
+            {
+                **ev.to_dict(),
+                "gate": {
+                    "evidence_type": gr.evidence_type,
+                    "evidence_snippet": gr.evidence_snippet,
+                },
+            }
+        )
+
+    system_prompt = """You are a business development analyst generating *client-gate compliant* opportunities.
+
+NON-NEGOTIABLE RULES:
+1) You are ONLY given events that already passed Gatekeeper.
+2) Your output MUST follow the required schema fields.
+3) evidence_snippet MUST be verbatim (use the provided gate.evidence_snippet; do not invent).
+   - Keep evidence_snippet SHORT (≈10–20 words) and directly supportive of the claim.
+4) recommended_action is ONLY allowed when is_opportunity=true and must be grounded in evidence_snippet.
+5) NO hard-exclusion content. If you suspect an event is actually exclusion content, set is_opportunity=false.
+
+De-duplication:
+- Avoid producing multiple opportunities for the same target_company + same action.
+
+Sub-scores (0-3 each):
+- fit_score: commercial fit (generic BD fit is ok, but be conservative)
+- evidence_score: how explicit the evidence is (3=explicit named partnership/integration/RFP)
+- actionability_score: can you do a concrete next step within 1–4 weeks? (client definition)
+- feasibility_score: realistic access and timeline
+
+Opportunity mode (required as a field when is_opportunity=true):
+- inbound: there is an explicit external action surface (applications open / RFP / vendor search / partner intake) visible in evidence.
+- outbound: no explicit intake, but there is a concrete initiative/integration/launch in evidence that supports a specific, realistic outreach step within 1–4 weeks.
+  - Outbound recommended_action MUST be specific and anchored to the initiative (avoid generic “explore partnership”).
+
+Do NOT output confidence directly; output sub_scores and the caller will compute confidence deterministically.
+"""
+
+    user_prompt = f"""GATED EVENTS (each includes gate evidence_type + evidence_snippet):
+{json.dumps(events_payload, default=_json_safe, separators=(",", ":"))}
+
+AVAILABLE CATEGORIES (use only these IDs):
+{json.dumps(categories, default=_json_safe, separators=(",", ":"))}
+
+TASK:
+For each distinct business opportunity you can justify, output an object with:
+- is_opportunity
+- reason (1-3 sentences)
+- evidence_snippet (verbatim)
+- recommended_action (only if TRUE)
+- opportunity_mode ("inbound" or "outbound" when is_opportunity=true)
+- target_company, who_to_contact (if you can infer), categories/tags
+- source_event_ids (must be exact event_id values above)
+- sub_scores (0-3 each)
+
+Quality bar:
+- It is acceptable to return zero opportunities.
+- Prefer 2-5 high-quality items per batch (still grounded in evidence).
+"""
+
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_schema", "json_schema": openai_opportunity_schema_v2()},
+        temperature=0.0,
+        top_p=1.0,
+        max_completion_tokens=max_output_tokens,
+    )
+
+    if tracker:
+        tracker.add_usage(resp.usage, model)
+
+    raw = resp.choices[0].message.content
+    parsed = json.loads(raw)
+    return parsed.get("opportunities", [])
+
+
+# ---------------------------
+# Agent: Critic
+# ---------------------------
+
+def call_critic(
+    client: OpenAI,
+    model: str,
+    opportunities: List[Dict[str, Any]],
+    tracker: Optional[TokenTracker] = None,
+) -> Dict[str, Any]:
+    """Compliance-first critic."""
+
+    # Provide critic only the fields relevant to compliance and grounding
+    keys = [
+        "is_opportunity",
+        "title",
+        "reason",
+        "evidence_type",
+        "evidence_snippet",
+        "recommended_action",
+        "target_company",
+        "who_to_contact",
+        "opportunity_mode",
+        "categories",
+        "tags",
+        "source_event_ids",
+        "sub_scores",
+    ]
+    short = [{k: o.get(k) for k in keys} for o in opportunities]
+
+    system_prompt = """You are a compliance critic for business opportunities.
+
+Your job is to enforce the client rules while preserving genuinely actionable items.
+
+Time horizon (product definition):
+- A valid opportunity must support a concrete BD action within 1–4 weeks.
+- If the best next step is >4 weeks away OR timing is unclear → DISCARD.
+
+Grounding rules (non-negotiable):
+- evidence_snippet is the ONLY evidence you can rely on.
+- recommended_action MUST be anchored to specific words/phrases in evidence_snippet.
+  (It does NOT need to quote the word “partner”, but it must clearly tie to the initiative described.)
+
+Hard exclusions (auto-discard):
+- price moves, market recaps, opinion/editorial, macro narrative
+
+Opportunity modes:
+- inbound: explicit external action surface exists in evidence (apply / RFP / vendor search / partner intake).
+- outbound: no explicit intake, but evidence shows a concrete initiative/integration/launch that supports a specific outreach step within 1–4 weeks.
+
+Reachability / realism rule:
+- If you cannot plausibly imagine this opportunity receiving a reply from a partnerships/BD inbox within ~4 weeks → DISCARD.
+- For mega counterparties/regulators: outbound pitches WITHOUT explicit intake (program/RFP/procurement/named integration) must be DISCARDED.
+
+For each opportunity:
+- status: keep | reframe | discard
+- feedback: short, specific
+- corrected_sub_scores: if sub-scores are inflated/deflated
+- reframed_opportunity: if status==reframe, provide a fully corrected version that follows schema.
+
+Be strict, but do not discard valid outbound pitch opportunities when the evidence supports a concrete initiative and the action is specific.
+"""
+
+    user_prompt = f"""OPPORTUNITIES:
+{json.dumps(short, separators=(",", ":"))}
+
+Return your evaluation per schema."""
+
+    try:
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_schema", "json_schema": openai_feedback_schema_v2()},
+            max_completion_tokens=2400,
+        )
+        if tracker:
+            tracker.add_usage(resp.usage, model)
+        raw = resp.choices[0].message.content
+        return json.loads(raw)
+    except Exception as e:
+        print(f"WARNING: Critic failed: {e}")
+        if model == "o3":
+            try:
+                return call_critic(client, "o3-mini", opportunities, tracker)
+            except Exception:
+                pass
+        return {"overall_rating": 5, "overall_feedback": "Critic failed", "opportunity_feedback": []}
+
+
+# ---------------------------
+# Agent: Refiner
+# ---------------------------
+
+def call_refiner(
+    client: OpenAI,
+    model: str,
+    gated_events: List[Tuple[Event, GateResult]],
+    original_opps: List[Dict[str, Any]],
+    critic_feedback: Dict[str, Any],
+    categories: dict,
+    max_output_tokens: int,
+    tracker: Optional[TokenTracker] = None,
+) -> List[Dict[str, Any]]:
+    """Regenerate a compliant set using critic feedback; may drop weak items."""
+
+    events_payload = []
+    for ev, gr in gated_events:
+        events_payload.append(
+            {
+                **ev.to_dict(),
+                "gate": {
+                    "evidence_type": gr.evidence_type,
+                    "evidence_snippet": gr.evidence_snippet,
+                },
+            }
+        )
+
+    system_prompt = """You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
+
+Rules (NON-NEGOTIABLE):
+- Use only the ORIGINAL OPPORTUNITIES plus critic reframes. DO NOT introduce new opportunities.
+- Use only the gated events provided for evidence.
+- evidence_snippet must be verbatim and must match the provided gate evidence (do not invent).
+- recommended_action only if is_opportunity=true and must be grounded in evidence_snippet.
+- Time horizon: the next BD step must be feasible within 1–4 weeks.
+- Prefer DISCARD over speculative reframes.
+- Avoid duplicates.
+
+Use critic feedback to:
+- discard non-compliant items
+- apply critic-provided reframes
+- lightly edit phrasing for clarity without adding new claims
+
+Output only JSON per schema."""
+
+    user_prompt = f"""GATED EVENTS:
+{json.dumps(events_payload, default=_json_safe, separators=(",", ":"))}
+
+ORIGINAL OPPORTUNITIES:
+{json.dumps(original_opps, separators=(",", ":"))}
+
+CRITIC FEEDBACK:
+{json.dumps(critic_feedback, separators=(",", ":"))}
+
+AVAILABLE CATEGORIES:
+{json.dumps(categories, separators=(",", ":"))}
+
+TASK:
+Return a refined list of compliant opportunities (2-5 typical; 0 is acceptable)."""
+
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_schema", "json_schema": openai_opportunity_schema_v2()},
+        temperature=0.1,
+        max_completion_tokens=max_output_tokens,
+    )
+
+    if tracker:
+        tracker.add_usage(resp.usage, model)
+
+    raw = resp.choices[0].message.content
+    parsed = json.loads(raw)
+    return parsed.get("opportunities", [])
+
+
+# ---------------------------
+# Post-processing
+# ---------------------------
+
+def normalize_key(s: str) -> str:
+    s = (s or "").lower().strip()
+    s = re.sub(r"\s+", " ", s)
+    return s
+
+
+def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
+    """Deduplicate opportunities.
+
+    Client feedback: duplicates erode pilot credibility. We dedupe more aggressively:
+    1) Exact/near-exact duplicates by overlapping event_ids (any overlap) → keep highest confidence.
+    2) Secondary key by (target_company + normalized title) → keep highest confidence.
+    """
+    if not opps:
+        return []
+
+    # 1) event_id overlap dedupe
+    kept: List[Opportunity] = []
+    seen_event_sets: List[set] = []
+
+    for o in sorted(opps, key=lambda x: x.confidence, reverse=True):
+        o_set = set((o.event_ids or "").split("|")) if o.event_ids else set()
+        is_dup = False
+        for s in seen_event_sets:
+            if o_set and s and (o_set & s):
+                is_dup = True
+                break
+        if not is_dup:
+            kept.append(o)
+            seen_event_sets.append(o_set)
+
+    # 2) target_company + normalized title fallback
+    best: Dict[str, Opportunity] = {}
+    for o in kept:
+        key = f"{normalize_key(o.target_company or '')}||{normalize_key(o.title)}"
+        if key not in best or o.confidence > best[key].confidence:
+            best[key] = o
+
+    return list(best.values())
+
+
+def build_reason_block(reason: str, evidence_type: str, evidence_snippet: str) -> str:
+    return (
+        "CLIENT_GATE_COMPLIANT_OPPORTUNITY\n"
+        f"Evidence type: {evidence_type}\n"
+        f"Evidence snippet: {evidence_snippet}\n"
+        f"Reason: {reason}"
+    )
+
+
+# ---------------------------
+# Main Processing
+# ---------------------------
+
+def process_events_batch(
+    db: DatabaseManager,
+    client: OpenAI,
+    finder_model: str,
+    gatekeeper_model: str,
+    critic_model: str,
+    refiner_model: str,
+    events: List[Event],
+    categories: dict,
+    max_events_per_batch: int,
+    max_output_tokens: int,
+    min_confidence: float,
+    tracker: Optional[TokenTracker] = None,
+) -> int:
+    all_opps: List[Opportunity] = []
+    all_gate_results: List[Dict[str, Any]] = []  # Track all gatekeeper outputs
+
+    total_events = len(events)
+    print(f"[OpportunityMatcher] Processing {total_events} events...")
+
+    print("[OpportunityMatcher] [Batcher] Grouping related events...")
+    intelligent_batches = batch_related_events(client, finder_model, events, max_events_per_batch, tracker)
+    print(f"[OpportunityMatcher] [Batcher] Created {len(intelligent_batches)} batches\n")
+
+    for batch_num, batch_events in enumerate(intelligent_batches, 1):
+        print(f"[OpportunityMatcher] Batch {batch_num}/{len(intelligent_batches)} ({len(batch_events)} events)...")
+
+        # 1) Gatekeeper
+        try:
+            gate_map = call_gatekeeper(client, gatekeeper_model, batch_events, tracker)
+        except Exception as e:
+            print(f"  WARNING: Gatekeeper failed: {e}")
+            continue
+
+        # Collect gatekeeper results for debugging
+        for event_id, gate_result in gate_map.items():
+            event_obj = next((e for e in batch_events if e.event_id == event_id), None)
+            all_gate_results.append({
+                "batch_num": batch_num,
+                "event_id": event_id,
+                "event_title": event_obj.title if event_obj else "Unknown",
+                "hard_exclusion": gate_result.hard_exclusion,
+                "hard_exclusion_reason": gate_result.hard_exclusion_reason,
+                "evidence_type": gate_result.evidence_type,
+                "evidence_snippet": gate_result.evidence_snippet,
+                "passes_gate": gate_result.passes(),
+            })
+
+        gated: List[Tuple[Event, GateResult]] = []
+        excluded = 0
+        for ev in batch_events:
+            gr = gate_map.get(ev.event_id)
+            if not gr:
+                excluded += 1
+                continue
+            if gr.passes():
+                gated.append((ev, gr))
+            else:
+                excluded += 1
+
+        print(f"  [Gatekeeper] Passed: {len(gated)} | Excluded: {excluded}")
+        if not gated:
+            continue
+
+        # 2) Finder
+        try:
+            raw_opps = call_finder(client, finder_model, gated, categories, max_output_tokens, tracker)
+        except OpenAIRequestTooLarge as e:
+            print(f"  WARNING: Request too large: {e}")
+            continue
+        except Exception as e:
+            print(f"  WARNING: Finder failed: {e}")
+            continue
+
+        # Filter for is_opportunity and compute confidence deterministically
+        filtered: List[Dict[str, Any]] = []
+        filtered_reasons = {"not_opportunity": 0, "low_confidence": 0}
+        
+        for o in raw_opps:
+            if not o.get("is_opportunity", False):
+                filtered_reasons["not_opportunity"] += 1
+                print(f"    DEBUG: Filtered '{o.get('title', 'Untitled')[:50]}' - is_opportunity=False")
+                continue
+            sub = o.get("sub_scores", {}) or {}
+            conf = confidence_from_subscores(sub)
+            if conf < min_confidence:
+                filtered_reasons["low_confidence"] += 1
+                print(f"    DEBUG: Filtered '{o.get('title', 'Untitled')[:50]}' - confidence={conf:.3f} (sub_scores: {sub})")
+                continue
+            o["confidence"] = conf
+            filtered.append(o)
+
+        print(f"  [Finder] Produced: {len(raw_opps)} | Kept after gate+confidence: {len(filtered)}")
+        if len(raw_opps) > len(filtered):
+            print(f"    Filtered: {filtered_reasons['not_opportunity']} (is_opportunity=False), {filtered_reasons['low_confidence']} (confidence<{min_confidence})")
+
+        if not filtered:
+            continue
+
+        # 3) Critic
+        print("  [Critic]", end=" ")
+        feedback = call_critic(client, critic_model, filtered, tracker)
+        rating = float(feedback.get("overall_rating", 0))
+        print(f"rated {rating}/10")
+
+        # Apply critic feedback: keep/reframe/discard
+        final_items: List[Dict[str, Any]] = []
+        fb_items = feedback.get("opportunity_feedback", []) or []
+        for fb in fb_items:
+            idx = int(fb.get("index", -1))
+            if idx < 0 or idx >= len(filtered):
+                continue
+            status = fb.get("status")
+            if status == "discard":
+                continue
+            if status == "keep":
+                # optionally adjust subscores
+                corrected = fb.get("corrected_sub_scores")
+                if corrected:
+                    filtered[idx]["sub_scores"] = corrected
+                    filtered[idx]["confidence"] = confidence_from_subscores(corrected)
+                final_items.append(filtered[idx])
+            if status == "reframe":
+                ro = fb.get("reframed_opportunity")
+                if ro and ro.get("is_opportunity", False):
+                    corrected = fb.get("corrected_sub_scores") or ro.get("sub_scores")
+                    ro["sub_scores"] = corrected
+                    ro["confidence"] = confidence_from_subscores(corrected)
+                    if ro["confidence"] >= min_confidence:
+                        final_items.append(ro)
+
+        # 4) Refiner (only if critic rating is not excellent or if critic discarded most)
+        if rating < 8.5 or len(final_items) == 0:
+            print("  [Refiner]", end=" ")
+            try:
+                refined = call_refiner(
+                    client,
+                    refiner_model,
+                    gated,
+                    final_items or filtered,
+                    feedback,
+                    categories,
+                    max_output_tokens,
+                    tracker,
+                )
+                # Apply same post-filters
+                refined_keep: List[Dict[str, Any]] = []
+                for o in refined:
+                    if not o.get("is_opportunity", False):
+                        continue
+                    conf = confidence_from_subscores(o.get("sub_scores", {}) or {})
+                    if conf < min_confidence:
+                        continue
+                    o["confidence"] = conf
+                    refined_keep.append(o)
+                final_items = refined_keep
+                print(f"→ {len(final_items)}")
+            except Exception as e:
+                print(f"FAILED ({e})")
+
+        if not final_items:
+            continue
+
+        
+
+        # 5) Reachability / Realism enforcement (client feedback)
+        # Discard "pitch mega-institution" items unless the event text shows an explicit open motion
+        # (RFP/procurement, applications open, partner portal/program, or explicit named partnership/integration).
+        reach_filtered: List[Dict[str, Any]] = []
+        for o in final_items:
+            target = (o.get("target_company") or "").strip()
+            title = (o.get("title") or "").strip()
+            et = (o.get("evidence_type") or "").strip()
+            es = enforce_verbatim_snippet(o.get("evidence_snippet")) or ""
+            o["evidence_snippet"] = es
+
+            mega = is_mega_counterparty(target) or is_mega_counterparty(title)
+            if mega and not has_open_motion(et, es, title=title, target_company=target):
+                # Drop from strict output (pilot credibility)
+                continue
+
+            reach_filtered.append(o)
+
+        final_items = reach_filtered
+        if not final_items:
+            continue
+# Convert to DB Opportunity objects
+        time_found = _now_iso()
+        for ro in final_items:
+            event_ids_list = ro.get("source_event_ids", [])
+            if not event_ids_list:
+                continue
+
+            sources: List[str] = []
+            event_titles: List[str] = []
+            # Map sources and titles from batch
+            for eid in event_ids_list:
+                for ev in batch_events:
+                    if ev.event_id == eid:
+                        if ev.url:
+                            sources.append(f"{ev.source}: {ev.url}" if ev.source else ev.url)
+                        elif ev.source:
+                            sources.append(ev.source)
+                        if ev.title:
+                            event_titles.append(ev.title)
+                        break
+
+            if not event_titles:
+                continue
+
+            evidence_type = ro.get("evidence_type")
+            evidence_snippet = enforce_verbatim_snippet(ro.get("evidence_snippet")) or ""
+            reason_block = build_reason_block(ro.get("reason", ""), evidence_type, evidence_snippet)
+
+            recommended_action = ro.get("recommended_action") or ""
+
+            opport = Opportunity(
+                opportunity_id=str(uuid.uuid4()),
+                title=ro.get("title", "").strip(),
+                summary=(ro.get("reason", "").strip()[:800] or "Opportunity"),
+                reason=reason_block,
+                who_to_contact=ro.get("who_to_contact"),
+                suggested_outreach_angle=recommended_action,
+                categories=ro.get("categories", []),
+                time_found=time_found,
+                confidence=float(ro.get("confidence", 0)),
+                tags=ro.get("tags", []),
+                target_company=ro.get("target_company"),
+                sources=sources,
+                event_ids="|".join(event_ids_list),
+                event_titles="|".join(event_titles),
+            )
+            all_opps.append(opport)
+
+        time.sleep(1.5)
+
+    print(f"\n[OpportunityMatcher] Total opportunities (pre-dedupe): {len(all_opps)}")
+    all_opps = dedupe_opportunities(all_opps)
+    print(f"[OpportunityMatcher] Total opportunities (post-dedupe): {len(all_opps)}")
+
+    # Save Gatekeeper results to JSON for auditing
+    if all_gate_results:
+        gatekeeper_output_file = "gatekeeper_results.json"
+        with open(gatekeeper_output_file, "w") as f:
+            json.dump(all_gate_results, f, indent=2, default=_json_safe)
+        print(f"[OpportunityMatcher] Saved {len(all_gate_results)} gatekeeper results to {gatekeeper_output_file}")
+
+    if all_opps:
+        saved = db.save_opportunities(all_opps)
+        print(f"[OpportunityMatcher] Saved {saved} opportunities")
+        return saved
+
+    print("[OpportunityMatcher] No opportunities found")
+    return 0
+
+
+# ---------------------------
+# Entry Point
+# ---------------------------
+
+def main() -> int:
+    script_start_time = time.time()
+
+    parser = argparse.ArgumentParser(description="Event-centric opportunity classifier with client-gate enforcement")
+    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Batcher & Finder")
+    parser.add_argument("--gatekeeper-model", default=DEFAULT_GATEKEEPER_MODEL, help="Model for Gatekeeper")
+    parser.add_argument("--critic-model", default=DEFAULT_CRITIC_MODEL, help="Model for Critic")
+    parser.add_argument("--refiner-model", default=DEFAULT_REFINER_MODEL, help="Model for Refiner")
+    parser.add_argument("--days-back", type=int, default=30, help="Days of events to analyze")
+    parser.add_argument("--max-events-per-batch", type=int, default=20, help="Max events per batch")
+    parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS, help="Max output tokens")
+    parser.add_argument("--min-confidence", type=float, default=DEFAULT_MIN_CONFIDENCE, help="Minimum confidence threshold")
+    parser.add_argument(
+        "--candidate-mode",
+        default="expanded",
+        choices=["strict", "expanded"],
+        help="strict=client-gate only; expanded=more candidates via lower thresholds/prompting",
+    )
+
+    args = parser.parse_args()
+
+    # Candidate mode tuning
+    if args.candidate_mode == "expanded":
+        # Lower threshold to surface more candidates for review (still gate-compliant).
+        if args.min_confidence > 0.60:
+            args.min_confidence = 0.60
+        # Allow slightly more completion budget for additional candidates
+        if args.max_output_tokens < 2800:
+            args.max_output_tokens = 2800
+
+    print(f"[OpportunityMatcher] Script started at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print("[OpportunityMatcher] Mode: EVENT-CENTRIC (client-gate compliant)")
+    print(
+        f"[OpportunityMatcher] Models: Batcher={args.finder_model}, Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
+    )
+
+    if load_dotenv:
+        load_dotenv()
+
+    if not os.getenv("OPENAI_API_KEY"):
+        print("[OpportunityMatcher] ERROR: OPENAI_API_KEY not set")
+        return 1
+
+    required_db_vars = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]
+    missing_vars = [v for v in required_db_vars if not os.getenv(v)]
+    if missing_vars:
+        print(f"[OpportunityMatcher] ERROR: Missing env vars: {', '.join(missing_vars)}")
+        return 1
+
+    client = OpenAI()
+
+    db_schema = os.getenv("DB_SCHEMA", "public")
+    db = DatabaseManager(
+        os.getenv("DB_HOST"),
+        int(os.getenv("DB_PORT", "5432")),
+        os.getenv("DB_USER"),
+        os.getenv("DB_PASSWORD"),
+        os.getenv("DB_NAME"),
+        schema=db_schema,
+    )
+
+    print("[OpportunityMatcher] Connected to database")
+    # Helpful diagnostics; especially useful when the script unexpectedly loads 0 events/categories.
+    db.debug_db_snapshot()
+
+    tracker = TokenTracker()
+
+    events = db.fetch_events(days_back=args.days_back)
+    print(f"[OpportunityMatcher] Loaded {len(events)} events")
+
+    categories = db.get_categories()
+    print(f"[OpportunityMatcher] Loaded {len(categories)} categories")
+
+    total = process_events_batch(
+        db=db,
+        client=client,
+        finder_model=args.finder_model,
+        gatekeeper_model=args.gatekeeper_model,
+        critic_model=args.critic_model,
+        refiner_model=args.refiner_model,
+        events=events,
+        categories=categories,
+        max_events_per_batch=args.max_events_per_batch,
+        max_output_tokens=args.max_output_tokens,
+        min_confidence=args.min_confidence,
+        tracker=tracker,
+    )
+
+    elapsed = time.time() - script_start_time
+    print(f"\n[OpportunityMatcher] COMPLETE — Total opportunities saved: {total}")
+    print(f"[OpportunityMatcher] Execution time: {elapsed:.2f}s ({elapsed/60:.2f} minutes)")
+
+    tracker.print_summary()
+    db.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
