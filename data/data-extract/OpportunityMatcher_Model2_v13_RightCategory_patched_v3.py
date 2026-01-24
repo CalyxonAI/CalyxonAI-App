@@ -63,6 +63,221 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 
+
+import hashlib
+from datetime import timedelta
+from pathlib import Path
+
+# ==========================================================
+# Hardcoded file paths (from Model2_v12)
+# - category_master.json sits in the same folder as this script
+# - Final_events.jsonl sits inside ./data (or ./Data) under this script folder
+# ==========================================================
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+# Prefer ./data, but support ./Data for Windows environments where it already exists.
+DATA_DIR = SCRIPT_DIR / "data"
+if not DATA_DIR.exists():
+    alt = SCRIPT_DIR / "Data"
+    if alt.exists():
+        DATA_DIR = alt
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Final events JSONL (hardcoded)
+_EVENTS_CANDIDATES = [
+    DATA_DIR / "Final_events.jsonl",
+    DATA_DIR / "final_events.jsonl",
+]
+FINAL_EVENTS_JSONL_PATH = next((pp for pp in _EVENTS_CANDIDATES if pp.exists()), _EVENTS_CANDIDATES[0])
+
+# Category master JSON (hardcoded)
+CATEGORY_MASTER_JSON_PATH = SCRIPT_DIR / "category_master.json"
+
+
+# ---------------------------
+# JSONL / Category File Loading
+# ---------------------------
+
+def _try_paths(path_str: str, candidates: List[str]) -> str:
+    """Return first existing path among provided candidates."""
+    if path_str and os.path.exists(path_str):
+        return path_str
+    for c in candidates:
+        if c and os.path.exists(c):
+            return c
+    return path_str
+
+
+def load_events_from_jsonl(path_str: str, days_back: int = 30, limit: Optional[int] = None) -> List["Event"]:
+    """Load events from a JSONL file (one JSON object per line).
+
+    Expected keys (best-effort): event_id, title, summary_text or summary,
+    body_text or description, published_at, source, url.
+    """
+    # Try a few common relative locations without requiring CLI usage.
+    path_str = _try_paths(path_str, [
+        "Final_events.jsonl",
+        "final_events.jsonl",
+        os.path.join("data", "Final_events.jsonl"),
+        os.path.join("data", "final_events.jsonl"),
+        os.path.join("Data", "Final_events.jsonl"),
+        os.path.join("Data", "final_events.jsonl"),
+        os.path.join(os.getcwd(), "data", "Final_events.jsonl"),
+        os.path.join(os.getcwd(), "Data", "Final_events.jsonl"),
+    ])
+    if not os.path.exists(path_str):
+        raise FileNotFoundError(f"events JSONL not found: {path_str}")
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=int(days_back))
+    events: List[Event] = []
+
+    def _parse_dt(v: Any) -> Optional[datetime]:
+        if v is None:
+            return None
+        if isinstance(v, datetime):
+            return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        if isinstance(v, (int, float)):
+            try:
+                return datetime.fromtimestamp(float(v), tz=timezone.utc)
+            except Exception:
+                return None
+        if isinstance(v, str):
+            s = v.strip()
+            if not s:
+                return None
+            try:
+                if s.endswith("Z"):
+                    s = s[:-1] + "+00:00"
+                dt = datetime.fromisoformat(s)
+                return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            except Exception:
+                return None
+        return None
+
+    with open(path_str, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+
+            published_raw = obj.get("published_at") or obj.get("published") or obj.get("date") or obj.get("time")
+            dt = _parse_dt(published_raw)
+            if dt and dt < cutoff:
+                continue
+
+            event_id = obj.get("event_id") or obj.get("id") or obj.get("guid") or ""
+            if not event_id:
+                # stable fallback if missing
+                event_id = hashlib.sha1((obj.get("url") or line).encode("utf-8", errors="ignore")).hexdigest()[:24]
+
+            title = obj.get("title") or ""
+            summary = obj.get("summary_text") or obj.get("summary") or obj.get("rss_summary_text") or ""
+            body = obj.get("body_text") or obj.get("description") or obj.get("content") or ""
+            source = obj.get("source") or obj.get("source_name") or ""
+            url = obj.get("url") or obj.get("link") or ""
+
+            events.append(Event(
+                event_id=str(event_id),
+                title=title,
+                summary=summary,
+                description=body,
+                tags=[],
+                published_at=dt.isoformat() if dt else (published_raw or ""),
+                source=source,
+                url=url,
+            ))
+            if limit and len(events) >= limit:
+                break
+
+    # Sort newest first when dates are present
+    def _sort_key(e: Event):
+        try:
+            s = (e.published_at or "").replace("Z", "+00:00")
+            return datetime.fromisoformat(s) if s else datetime.min.replace(tzinfo=timezone.utc)
+        except Exception:
+            return datetime.min.replace(tzinfo=timezone.utc)
+
+    events.sort(key=_sort_key, reverse=True)
+    return events
+
+
+def load_categories_map(path_str: str) -> Dict[str, str]:
+    """Load categories map {category_id_or_text_id: category_name}.
+
+    Supports multiple shapes:
+    1) {"<id>":"<name>", ...}
+    2) [{"category_text_id":"...", "category_name":"..."}, ...]
+    3) {"version":"...", "categories":[{"category_id":..., "category_name":"...", "sector":"..."} , ...]}
+       (this is the current CalyxOnAI category_master.json shape)
+    """
+    path_str = _try_paths(path_str, [
+        "category_master.json",
+        os.path.join("data", "category_master.json"),
+        os.path.join("Data", "category_master.json"),
+        os.path.join(os.getcwd(), "data", "category_master.json"),
+        os.path.join(os.getcwd(), "Data", "category_master.json"),
+        os.path.join(os.getcwd(), "category_master.json"),
+    ])
+    if not os.path.exists(path_str):
+        return {}
+
+    with open(path_str, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    def _norm(x: Any) -> str:
+        return re.sub(r"\s+", " ", str(x or "").strip())
+
+    out: Dict[str, str] = {}
+
+    # Shape (3): top-level dict with "categories": [...]
+    if isinstance(data, dict) and isinstance(data.get("categories"), list):
+        for r in data.get("categories", []) or []:
+            if not isinstance(r, dict):
+                continue
+            cid = r.get("category_id")
+            sector = r.get("sector")
+            name = r.get("category_name") or r.get("name") or r.get("label") or sector or cid
+            name_n = _norm(name)
+            if cid is not None and _norm(cid):
+                out[_norm(cid)] = name_n
+            if sector is not None and _norm(sector):
+                # Also expose sector as an alias ID; helps downstream categorization.
+                out[_norm(sector)] = name_n
+        return out
+
+    # Shape (1): simple dict map
+    if isinstance(data, dict):
+        return {_norm(k): _norm(v) for k, v in data.items() if _norm(k)}
+
+    # Shape (2): list of dict rows
+    if isinstance(data, list):
+        for r in data:
+            if not isinstance(r, dict):
+                continue
+            tid = (
+                r.get("category_text_id")
+                or r.get("text_id")
+                or r.get("category_id")
+                or r.get("id")
+                or r.get("key")
+            )
+            name = (
+                r.get("category_name")
+                or r.get("name")
+                or r.get("label")
+                or r.get("category")
+                or tid
+            )
+            tid_n = _norm(tid)
+            if tid_n:
+                out[tid_n] = _norm(name)
+
+    return out
+
 # ---------------------------
 # Reachability / Realism Gate (Client Feedback)
 # ---------------------------
@@ -1057,7 +1272,14 @@ def call_critic(
     opportunities: List[Dict[str, Any]],
     tracker: Optional[TokenTracker] = None,
 ) -> Dict[str, Any]:
-    """Compliance-first critic."""
+    """Compliance-first critic.
+
+    Hardening:
+    - Reject empty / whitespace responses before JSON parsing.
+    - Retry once at temperature=0 (same model) to mitigate transient/truncation issues.
+    - Fallback to o3-mini if primary critic fails.
+    - Final fallback returns a safe neutral rating with no item-level feedback.
+    """
 
     # Provide critic only the fields relevant to compliance and grounding
     keys = [
@@ -1122,32 +1344,53 @@ This rule OVERRIDES phrasing quality, novelty, confidence, and sub-scores.
 
 Return your evaluation per schema."""
 
-    try:
-        resp = client.chat.completions.create(
-            model=model,
-            messages=[
+    def _attempt(m: str, attempt_label: str) -> Dict[str, Any]:
+        # NOTE: Some reasoning models (e.g., o3 / o3-mini) do not support temperature control.
+        # For maximum compatibility, only pass temperature when supported.
+        create_kwargs = {
+            "model": m,
+            "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            response_format={"type": "json_schema", "json_schema": openai_feedback_schema_v2()},
-            max_completion_tokens=2400,
-        )
+            "response_format": {"type": "json_schema", "json_schema": openai_feedback_schema_v2()},
+            "max_completion_tokens": 2400,
+        }
+        if m not in {"o3", "o3-mini"}:
+            create_kwargs["temperature"] = 0.0
+
+        resp = client.chat.completions.create(**create_kwargs)
         if tracker:
-            tracker.add_usage(resp.usage, model)
-        raw = resp.choices[0].message.content
+            tracker.add_usage(resp.usage, m)
+
+        raw = (resp.choices[0].message.content or "").strip()
+        if not raw:
+            raise ValueError(f"Empty critic response ({attempt_label})")
         return json.loads(raw)
-    except Exception as e:
-        print(f"WARNING: Critic failed: {e}")
-        if model == "o3":
-            try:
-                return call_critic(client, "o3-mini", opportunities, tracker)
-            except Exception:
-                pass
-        return {"overall_rating": 5, "overall_feedback": "Critic failed", "opportunity_feedback": []}
+
+    # Primary model: try twice (often resolves transient empty/truncated responses)
+    try:
+        return _attempt(model, f"{model}/try1")
+    except Exception as e1:
+        print(f"  [Critic] WARNING: Critic failed: {e1}")
+        try:
+            return _attempt(model, f"{model}/try2")
+        except Exception as e2:
+            print(f"  [Critic] WARNING: Critic failed (retry): {e2}")
+
+    # Fallback: o3-mini (only if not already using it)
+    if model != "o3-mini":
+        try:
+            return _attempt("o3-mini", "o3-mini/try1")
+        except Exception as e3:
+            print(f"  [Critic] WARNING: Critic failed (o3-mini): {e3}")
+
+    return {"overall_rating": 5, "overall_feedback": "Critic failed", "opportunity_feedback": []}
 
 
 # ---------------------------
 # Agent: Refiner
+
 # ---------------------------
 
 def call_refiner(
@@ -1231,6 +1474,75 @@ def normalize_key(s: str) -> str:
     s = re.sub(r"\s+", " ", s)
     return s
 
+
+
+def normalize_categories_list(raw_categories: Any, categories_map: Dict[str, str]) -> List[str]:
+    """Normalize a list of category tokens (IDs / sector aliases / names) into canonical category *names*.
+
+    Why:
+    - LLM outputs may mix numeric IDs (e.g., "11") and names (e.g., "Infrastructure & Chain Integrations").
+    - Downstream CSV/DB/finalizer logic expects stable category labels.
+
+    Strategy:
+    - If token matches a key in categories_map (exact or case/space normalized), map to the canonical name.
+    - If token already matches a known category name (case/space normalized), keep the canonical-cased name.
+    - Otherwise, keep the original token (best-effort), but still de-dupe and strip empties.
+    """
+    if not raw_categories:
+        return []
+
+    # Ensure list-like
+    if isinstance(raw_categories, str):
+        cats = [raw_categories]
+    else:
+        try:
+            cats = list(raw_categories)
+        except Exception:
+            cats = [str(raw_categories)]
+
+    # Precompute normalized maps for robust matching
+    norm_key_to_name: Dict[str, str] = {normalize_key(k): v for k, v in (categories_map or {}).items() if k}
+    # Canonical category names (normalized) -> canonical cased name
+    norm_name_to_name: Dict[str, str] = {}
+    for v in (categories_map or {}).values():
+        vv = (v or "").strip()
+        if vv:
+            norm_name_to_name[normalize_key(vv)] = vv
+
+    out: List[str] = []
+    seen: set = set()
+
+    for tok in cats:
+        s = str(tok or "").strip()
+        if not s:
+            continue
+
+        # 1) Direct key match (exact)
+        mapped = categories_map.get(s) if categories_map else None
+
+        # 2) Normalized key match (handles "11", " infra ", "INFRA", etc.)
+        if not mapped:
+            mapped = norm_key_to_name.get(normalize_key(s))
+
+        # 3) Already a category name (keep canonical casing)
+        if not mapped:
+            mapped = norm_name_to_name.get(normalize_key(s), s)
+
+        mapped = (mapped or "").strip()
+        if not mapped:
+            continue
+
+        if mapped not in seen:
+            seen.add(mapped)
+            out.append(mapped)
+
+    return out
+
+
+def normalize_primary_category(raw_categories: Any, categories_map: Dict[str, str]) -> str:
+    """Return the first (primary) category as a canonical name, or empty string."""
+    cats = normalize_categories_list(raw_categories, categories_map)
+    return cats[0] if cats else ""
 
 EVIDENCE_TYPE_LINE_RE = re.compile(r"^Evidence type:\s*(.+)$", re.MULTILINE)
 EVIDENCE_SNIPPET_LINE_RE = re.compile(r"^Evidence snippet:\s*(.+)$", re.MULTILINE)
@@ -1824,7 +2136,8 @@ def process_events_batch(
                 reason=reason_block,
                 who_to_contact=ro.get("who_to_contact"),
                 suggested_outreach_angle=recommended_action,
-                categories=ro.get("categories", []),
+                categories=normalize_categories_list(ro.get("categories", []), categories),
+                
                 time_found=time_found,
                 confidence=float(ro.get("confidence", 0)),
                 tags=ro.get("tags", []),
@@ -1886,7 +2199,7 @@ def main() -> int:
     script_start_time = time.time()
 
     parser = argparse.ArgumentParser(description="Event-centric opportunity classifier with client-gate enforcement")
-    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Batcher & Finder")
+    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Finder")
     parser.add_argument("--gatekeeper-model", default=DEFAULT_GATEKEEPER_MODEL, help="Model for Gatekeeper")
     parser.add_argument("--critic-model", default=DEFAULT_CRITIC_MODEL, help="Model for Critic")
     parser.add_argument("--refiner-model", default=DEFAULT_REFINER_MODEL, help="Model for Refiner")
@@ -1898,8 +2211,8 @@ def main() -> int:
         "--time-horizon-weeks",
         type=int,
         default=12,
-        choices=[12, 25],
-        help="Time horizon (in weeks) enforced across Finder/Critic/Refiner prompts (1–12 or 1–25 weeks).",
+        choices=[10, 12, 20, 25, 30],
+        help="Time horizon (in weeks) enforced across ALL agent prompts (1–N weeks). Allowed: 10, 12, 20, 25, 30.",
     )
     parser.add_argument(
         "--candidate-mode",
@@ -1912,10 +2225,9 @@ def main() -> int:
 
     # Time horizon configuration (applies to ALL agents via prompt templating)
     horizon_weeks = int(args.time_horizon_weeks)
-    horizon_str = f"1–{TIME_HORIZON_WEEKS} weeks"
     global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
     TIME_HORIZON_WEEKS = horizon_weeks
-    TIME_HORIZON_STR = horizon_str
+    TIME_HORIZON_STR = f"1–{horizon_weeks} weeks"
 
     # Candidate mode tuning
     if args.candidate_mode == "expanded":
@@ -1929,15 +2241,17 @@ def main() -> int:
     print(f"[OpportunityMatcher] Script started at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("[OpportunityMatcher] Mode: EVENT-CENTRIC (client-gate compliant)")
     print(
-        f"[OpportunityMatcher] Models: Batcher={args.finder_model}, Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
+        f"[OpportunityMatcher] Models: Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
     )
 
     if load_dotenv:
         load_dotenv()
 
-    if not os.getenv("OPENAI_API_KEY"):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
         print("[OpportunityMatcher] ERROR: OPENAI_API_KEY not set")
         return 1
+    print(f"[OpportunityMatcher] OPENAI_API_KEY tail: ...{api_key[-5:]}")
 
     required_db_vars = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]
     missing_vars = [v for v in required_db_vars if not os.getenv(v)]
@@ -1962,12 +2276,21 @@ def main() -> int:
     db.debug_db_snapshot()
 
     tracker = TokenTracker()
+    # Load events from JSONL (Model2_v12 behavior)
+    try:
+        events = load_events_from_jsonl(str(FINAL_EVENTS_JSONL_PATH), days_back=args.days_back)
+    except Exception as e:
+        print(f"[OpportunityMatcher] ERROR: Failed to load events from JSONL: {e}")
+        return 1
+    print(f"[OpportunityMatcher] Loaded {len(events)} events from {FINAL_EVENTS_JSONL_PATH}")
 
-    events = db.fetch_events(days_back=args.days_back)
-    print(f"[OpportunityMatcher] Loaded {len(events)} events")
-
-    categories = db.get_categories()
-    print(f"[OpportunityMatcher] Loaded {len(categories)} categories")
+    # Load categories from category_master.json; fall back to DB categories if file missing/empty
+    categories = load_categories_map(str(CATEGORY_MASTER_JSON_PATH))
+    if categories:
+        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from {CATEGORY_MASTER_JSON_PATH}")
+    else:
+        categories = db.get_categories()
+        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from DB")
 
     total = process_events_batch(
         db=db,

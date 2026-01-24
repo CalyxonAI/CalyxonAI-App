@@ -63,6 +63,178 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 
+
+import hashlib
+from datetime import timedelta
+from pathlib import Path
+
+# ==========================================================
+# Hardcoded file paths (from Model2_v12)
+# - category_master.json sits in the same folder as this script
+# - Final_events.jsonl sits inside ./data (or ./Data) under this script folder
+# ==========================================================
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+# Prefer ./data, but support ./Data for Windows environments where it already exists.
+DATA_DIR = SCRIPT_DIR / "data"
+if not DATA_DIR.exists():
+    alt = SCRIPT_DIR / "Data"
+    if alt.exists():
+        DATA_DIR = alt
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Final events JSONL (hardcoded)
+_EVENTS_CANDIDATES = [
+    DATA_DIR / "Final_events.jsonl",
+    DATA_DIR / "final_events.jsonl",
+]
+FINAL_EVENTS_JSONL_PATH = next((pp for pp in _EVENTS_CANDIDATES if pp.exists()), _EVENTS_CANDIDATES[0])
+
+# Category master JSON (hardcoded)
+CATEGORY_MASTER_JSON_PATH = SCRIPT_DIR / "category_master.json"
+
+
+# ---------------------------
+# JSONL / Category File Loading
+# ---------------------------
+
+def _try_paths(path_str: str, candidates: List[str]) -> str:
+    """Return first existing path among provided candidates."""
+    if path_str and os.path.exists(path_str):
+        return path_str
+    for c in candidates:
+        if c and os.path.exists(c):
+            return c
+    return path_str
+
+
+def load_events_from_jsonl(path_str: str, days_back: int = 30, limit: Optional[int] = None) -> List["Event"]:
+    """Load events from a JSONL file (one JSON object per line).
+
+    Expected keys (best-effort): event_id, title, summary_text or summary,
+    body_text or description, published_at, source, url.
+    """
+    # Try a few common relative locations without requiring CLI usage.
+    path_str = _try_paths(path_str, [
+        "Final_events.jsonl",
+        "final_events.jsonl",
+        os.path.join("data", "Final_events.jsonl"),
+        os.path.join("data", "final_events.jsonl"),
+        os.path.join("Data", "Final_events.jsonl"),
+        os.path.join("Data", "final_events.jsonl"),
+        os.path.join(os.getcwd(), "data", "Final_events.jsonl"),
+        os.path.join(os.getcwd(), "Data", "Final_events.jsonl"),
+    ])
+    if not os.path.exists(path_str):
+        raise FileNotFoundError(f"events JSONL not found: {path_str}")
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=int(days_back))
+    events: List[Event] = []
+
+    def _parse_dt(v: Any) -> Optional[datetime]:
+        if v is None:
+            return None
+        if isinstance(v, datetime):
+            return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        if isinstance(v, (int, float)):
+            try:
+                return datetime.fromtimestamp(float(v), tz=timezone.utc)
+            except Exception:
+                return None
+        if isinstance(v, str):
+            s = v.strip()
+            if not s:
+                return None
+            try:
+                if s.endswith("Z"):
+                    s = s[:-1] + "+00:00"
+                dt = datetime.fromisoformat(s)
+                return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            except Exception:
+                return None
+        return None
+
+    with open(path_str, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+
+            published_raw = obj.get("published_at") or obj.get("published") or obj.get("date") or obj.get("time")
+            dt = _parse_dt(published_raw)
+            if dt and dt < cutoff:
+                continue
+
+            event_id = obj.get("event_id") or obj.get("id") or obj.get("guid") or ""
+            if not event_id:
+                # stable fallback if missing
+                event_id = hashlib.sha1((obj.get("url") or line).encode("utf-8", errors="ignore")).hexdigest()[:24]
+
+            title = obj.get("title") or ""
+            summary = obj.get("summary_text") or obj.get("summary") or obj.get("rss_summary_text") or ""
+            body = obj.get("body_text") or obj.get("description") or obj.get("content") or ""
+            source = obj.get("source") or obj.get("source_name") or ""
+            url = obj.get("url") or obj.get("link") or ""
+
+            events.append(Event(
+                event_id=str(event_id),
+                title=title,
+                summary=summary,
+                description=body,
+                tags=[],
+                published_at=dt.isoformat() if dt else (published_raw or ""),
+                source=source,
+                url=url,
+            ))
+            if limit and len(events) >= limit:
+                break
+
+    # Sort newest first when dates are present
+    def _sort_key(e: Event):
+        try:
+            s = (e.published_at or "").replace("Z", "+00:00")
+            return datetime.fromisoformat(s) if s else datetime.min.replace(tzinfo=timezone.utc)
+        except Exception:
+            return datetime.min.replace(tzinfo=timezone.utc)
+
+    events.sort(key=_sort_key, reverse=True)
+    return events
+
+
+def load_categories_map(path_str: str) -> Dict[str, str]:
+    """Load categories map {category_text_id: category_name}."""
+    path_str = _try_paths(path_str, [
+        "category_master.json",
+        os.path.join("data", "category_master.json"),
+        os.path.join("Data", "category_master.json"),
+        os.path.join(os.getcwd(), "data", "category_master.json"),
+        os.path.join(os.getcwd(), "Data", "category_master.json"),
+        os.path.join(os.getcwd(), "category_master.json"),
+    ])
+    if not os.path.exists(path_str):
+        return {}
+
+    with open(path_str, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if isinstance(data, dict):
+        return {str(k): str(v) for k, v in data.items()}
+
+    out: Dict[str, str] = {}
+    if isinstance(data, list):
+        for r in data:
+            if not isinstance(r, dict):
+                continue
+            tid = r.get("category_text_id") or r.get("text_id") or r.get("id")
+            name = r.get("category_name") or r.get("name") or r.get("label") or tid
+            if tid:
+                out[str(tid)] = str(name)
+    return out
+
 # ---------------------------
 # Reachability / Realism Gate (Client Feedback)
 # ---------------------------
@@ -259,6 +431,10 @@ DEFAULT_MAX_EVENTS_PER_BATCH = 20
 DEFAULT_MAX_OUTPUT_TOKENS = 2200
 DEFAULT_MIN_CONFIDENCE = 0.60
 
+
+# Time horizon (weeks) used across ALL agent prompts; overridden by CLI flag --time-horizon-weeks
+TIME_HORIZON_WEEKS = 12
+TIME_HORIZON_STR = "1–12 weeks"
 MAX_OPENAI_RETRIES = 3
 OPENAI_RETRY_BACKOFF = 3.0
 
@@ -979,7 +1155,7 @@ def call_finder(
             }
         )
 
-    system_prompt = """You are a business development analyst generating *client-gate compliant* opportunities.
+    system_prompt = f"""You are a business development analyst generating *client-gate compliant* opportunities.
 
 NON-NEGOTIABLE RULES:
 1) You are ONLY given events that already passed Gatekeeper.
@@ -995,8 +1171,8 @@ De-duplication:
 Sub-scores (0-3 each):
 - fit_score: commercial fit (generic BD fit is ok, but be conservative)
 - evidence_score: how explicit the evidence is (3=explicit named partnership/integration/RFP)
-- actionability_score: can you do a concrete next step within 1–12 weeks?
-  (If action is likely >12 weeks, score this low.)
+- actionability_score: can you do a concrete next step within {TIME_HORIZON_STR}?
+  (If action is likely >{TIME_HORIZON_WEEKS} weeks, score this low.)
 - feasibility_score: realistic access and timeline
 
 Do NOT output confidence directly; output sub_scores and the caller will compute confidence deterministically.
@@ -1072,7 +1248,7 @@ def call_critic(
     ]
     short = [{k: o.get(k) for k in keys} for o in opportunities]
 
-    system_prompt = """You are a compliance critic for business opportunities.
+    system_prompt = f"""You are a compliance critic for business opportunities.
 
 Your job is to enforce the client rules:
 - If evidence is not explicit or the evidence_snippet does not support the claim → DISCARD.
@@ -1090,11 +1266,11 @@ Be strict: prefer DISCARD over weak REFRAME.
 
 REALISM / REACHABILITY HARD RULE (PILOT-CRITICAL):
 - If you cannot plausibly imagine this opportunity receiving a reply from a
-  partnerships / business development inbox within ~12 weeks → DISCARD.
+  partnerships / business development inbox within ~{TIME_HORIZON_WEEKS} weeks → DISCARD.
 
 TIME HORIZON (NON-NEGOTIABLE):
-- The opportunity must be actionable within 1–12 weeks.
-- If the best realistic next step is likely >12 weeks away, or timing is speculative/unclear → DISCARD.
+- The opportunity must be actionable within {TIME_HORIZON_STR}.
+- If the best realistic next step is likely >{TIME_HORIZON_WEEKS} weeks away, or timing is speculative/unclear → DISCARD.
 
 This includes (must discard):
 - Pitching mega-institutions or regulators without an explicit partner intake,
@@ -1170,7 +1346,7 @@ def call_refiner(
             }
         )
 
-    system_prompt = """You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
+    system_prompt = f"""You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
 
 NON-NEGOTIABLE CONSTRAINTS (prevents inference regression):
 1) You may ONLY operate on the ORIGINAL OPPORTUNITIES provided.
@@ -1179,7 +1355,7 @@ NON-NEGOTIABLE CONSTRAINTS (prevents inference regression):
    If a claim is not supported by the provided evidence_snippet, remove it.
 3) evidence_snippet MUST be verbatim and MUST be taken exactly from gate evidence.
 4) recommended_action is ONLY allowed when is_opportunity=true AND must be explicitly justified by the exact words in evidence_snippet.
-5) TIME HORIZON: actionable within 1–12 weeks only.
+5) TIME HORIZON: actionable within {TIME_HORIZON_STR} only.
 6) Prefer DISCARD over weak REFRAME.
 
 Output only JSON per schema."""
@@ -1839,6 +2015,8 @@ def process_events_batch(
 
     # Finalizer step (post-processing): consolidate near-duplicates and apply KEEP/WATCHLIST/DROP policy.
     keep_opps, watch_opps, drop_opps = finalize_opportunities(all_opps)
+    # Finalizer enforcement: DROP items are never saved as opportunities for MVP.
+    final_opps_for_db = keep_opps
     print(
         f"[OpportunityMatcher] Finalizer: KEEP={len(keep_opps)} | WATCHLIST={len(watch_opps)} | DROP={len(drop_opps)}"
     )
@@ -1864,7 +2042,7 @@ def process_events_batch(
         print(f"[OpportunityMatcher] Saved {len(rejection_audit)} rejection audit rows to {rejection_output_file}")
 
     if keep_opps:
-        saved = db.save_opportunities(keep_opps)
+        saved = db.save_opportunities(final_opps_for_db)
         print(f"[OpportunityMatcher] Saved {saved} opportunities")
         return saved
 
@@ -1880,7 +2058,7 @@ def main() -> int:
     script_start_time = time.time()
 
     parser = argparse.ArgumentParser(description="Event-centric opportunity classifier with client-gate enforcement")
-    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Batcher & Finder")
+    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Finder")
     parser.add_argument("--gatekeeper-model", default=DEFAULT_GATEKEEPER_MODEL, help="Model for Gatekeeper")
     parser.add_argument("--critic-model", default=DEFAULT_CRITIC_MODEL, help="Model for Critic")
     parser.add_argument("--refiner-model", default=DEFAULT_REFINER_MODEL, help="Model for Refiner")
@@ -1889,6 +2067,13 @@ def main() -> int:
     parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS, help="Max output tokens")
     parser.add_argument("--min-confidence", type=float, default=DEFAULT_MIN_CONFIDENCE, help="Minimum confidence threshold")
     parser.add_argument(
+        "--time-horizon-weeks",
+        type=int,
+        default=12,
+        choices=[10, 12, 20, 25, 30],
+        help="Time horizon (in weeks) enforced across ALL agent prompts (1–N weeks). Allowed: 10, 12, 20, 25, 30.",
+    )
+    parser.add_argument(
         "--candidate-mode",
         default="expanded",
         choices=["strict", "expanded"],
@@ -1896,6 +2081,12 @@ def main() -> int:
     )
 
     args = parser.parse_args()
+
+    # Time horizon configuration (applies to ALL agents via prompt templating)
+    horizon_weeks = int(args.time_horizon_weeks)
+    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
+    TIME_HORIZON_WEEKS = horizon_weeks
+    TIME_HORIZON_STR = f"1–{horizon_weeks} weeks"
 
     # Candidate mode tuning
     if args.candidate_mode == "expanded":
@@ -1909,15 +2100,17 @@ def main() -> int:
     print(f"[OpportunityMatcher] Script started at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("[OpportunityMatcher] Mode: EVENT-CENTRIC (client-gate compliant)")
     print(
-        f"[OpportunityMatcher] Models: Batcher={args.finder_model}, Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
+        f"[OpportunityMatcher] Models: Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
     )
 
     if load_dotenv:
         load_dotenv()
 
-    if not os.getenv("OPENAI_API_KEY"):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
         print("[OpportunityMatcher] ERROR: OPENAI_API_KEY not set")
         return 1
+    print(f"[OpportunityMatcher] OPENAI_API_KEY tail: ...{api_key[-5:]}")
 
     required_db_vars = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]
     missing_vars = [v for v in required_db_vars if not os.getenv(v)]
@@ -1942,12 +2135,21 @@ def main() -> int:
     db.debug_db_snapshot()
 
     tracker = TokenTracker()
+    # Load events from JSONL (Model2_v12 behavior)
+    try:
+        events = load_events_from_jsonl(str(FINAL_EVENTS_JSONL_PATH), days_back=args.days_back)
+    except Exception as e:
+        print(f"[OpportunityMatcher] ERROR: Failed to load events from JSONL: {e}")
+        return 1
+    print(f"[OpportunityMatcher] Loaded {len(events)} events from {FINAL_EVENTS_JSONL_PATH}")
 
-    events = db.fetch_events(days_back=args.days_back)
-    print(f"[OpportunityMatcher] Loaded {len(events)} events")
-
-    categories = db.get_categories()
-    print(f"[OpportunityMatcher] Loaded {len(categories)} categories")
+    # Load categories from category_master.json; fall back to DB categories if file missing/empty
+    categories = load_categories_map(str(CATEGORY_MASTER_JSON_PATH))
+    if categories:
+        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from {CATEGORY_MASTER_JSON_PATH}")
+    else:
+        categories = db.get_categories()
+        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from DB")
 
     total = process_events_batch(
         db=db,

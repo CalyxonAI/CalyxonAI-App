@@ -303,10 +303,14 @@ def collect_feed_events(
     max_items: int,
     fetch_html: bool,
     timeout: int = 20,
+    body_max_chars: int = 15000,
+    progress_index: int = 0,
+    progress_total: int = 0,
 ) -> List[Dict[str, Any]]:
     events: List[Dict[str, Any]] = []
 
-    logger.info(f"Fetching RSS feed: {source_name} ({feed_url})")
+    progress_str = f"[{progress_index}/{progress_total}] " if progress_total > 0 else ""
+    logger.info(f"{progress_str}Processing RSS feed: {source_name} ({feed_url})")
     try:
         # Fetch feed with timeout to prevent hanging on unresponsive servers
         resp = session.get(feed_url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
@@ -343,7 +347,7 @@ def collect_feed_events(
         body_text_raw = ""
         if fetch_html and link:
             page_title, page_excerpt = fetch_article_title_and_excerpt(session, link)
-            body_text_raw = fetch_article_full_body(session, link, max_chars=15000)
+            body_text_raw = fetch_article_full_body(session, link, max_chars=body_max_chars)
 
         event_id = stable_event_id(
             source_name=source_name,
@@ -422,8 +426,8 @@ def main() -> None:
     ap.add_argument("--output-format", choices=["json", "jsonl"], default="json", help="Output file format")
     ap.add_argument("--max-items-per-feed", type=int, default=100, help="Max items per feed (0 = no limit)")
     ap.add_argument("--dedupe", action="store_true", help="De-duplicate by event_id")
-    ap.add_argument("--fetch-html", action="store_true", default=True, help="Fetch article HTML for excerpt and full body text (up to 15000 chars or whole body)")
-    ap.add_argument("--no-fetch-html", dest="fetch_html", action="store_false", help="Disable HTML fetching (faster)")
+    ap.add_argument("--no-fetch-html", dest="fetch_html", action="store_false", help="Disable HTML fetching entirely (faster, RSS-only)")
+    ap.add_argument("--fetch-1000", action="store_true", help="Fetch article body but limit to 1,000 chars (default: 15,000 chars)")
     ap.add_argument("--feed-timeout", type=int, default=30, help="Feed fetch timeout in seconds (default: 30)")
     args = ap.parse_args()
 
@@ -434,6 +438,9 @@ def main() -> None:
 
     all_events: List[Dict[str, Any]] = []
     with requests.Session() as session:
+        total_sources = len([s for s in sources if bool(s.get("enabled", True))])
+        current_index = 0
+        
         for src in sources:
             name = str(src.get("name") or "")
             url = str(src.get("url") or "")
@@ -444,6 +451,8 @@ def main() -> None:
                 logger.info(f"Skipping disabled feed: {name} ({url})")
                 continue
 
+            current_index += 1
+
             all_events.extend(collect_feed_events(
                 session=session,
                 source_name=name,
@@ -452,6 +461,9 @@ def main() -> None:
                 max_items=args.max_items_per_feed,
                 fetch_html=args.fetch_html,
                 timeout=args.feed_timeout,
+                body_max_chars=1000 if args.fetch_1000 else 15000,
+                progress_index=current_index,
+                progress_total=total_sources,
             ))
 
     if args.dedupe:

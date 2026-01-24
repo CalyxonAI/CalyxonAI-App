@@ -52,6 +52,7 @@ If you add DB columns later, update Opportunity + save_opportunities accordingly
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -116,6 +117,29 @@ def enforce_verbatim_snippet(snippet: Optional[str], max_words: int = 20) -> Opt
     if len(words) > max_words:
         s = " ".join(words[:max_words])
     return s.strip() or None
+
+
+
+def slice_body_for_gatekeeper(desc: Optional[str], head: int = 3500, tail: int = 1500) -> str:
+    """Return first `head` + last `tail` characters of desc for Gatekeeper grounding.
+    Total default size = 5,000 chars (3,500 head + 1,500 tail), preserving top context and bottom intake/contact lines.
+    If desc is shorter than head+tail, return as-is.
+    """
+    s = (desc or "")
+    if len(s) <= head + tail:
+        return s
+    return s[:head] + "\n...\n" + s[-tail:]
+
+
+def slice_body_for_finder(desc: Optional[str], head: int = 4000, tail: int = 4000) -> str:
+    """Return first `head` + last `tail` characters of desc (captures contact/boilerplate at end).
+    If desc is shorter than head+tail, return as-is.
+    """
+    s = (desc or "")
+    if len(s) <= head + tail:
+        return s
+    return s[:head] + "\n...\n" + s[-tail:]
+
 
 # ---------------------------
 # Optional Imports
@@ -235,6 +259,10 @@ DEFAULT_MAX_EVENTS_PER_BATCH = 20
 DEFAULT_MAX_OUTPUT_TOKENS = 2200
 DEFAULT_MIN_CONFIDENCE = 0.60
 
+
+# Time horizon (weeks) used across ALL agent prompts; overridden by CLI flag --time-horizon-weeks
+TIME_HORIZON_WEEKS = 12
+TIME_HORIZON_STR = "1–12 weeks"
 MAX_OPENAI_RETRIES = 3
 OPENAI_RETRY_BACKOFF = 3.0
 
@@ -290,7 +318,7 @@ class Event:
             "event_id": self.event_id,
             "title": self.title or "",
             "summary": self.summary or "",
-            "description": self.description or "",
+            "description": slice_body_for_finder(self.description),
             "tags": self.tags or [],
             "published_at": self.published_at or "",
             "source": self.source or "",
@@ -616,10 +644,9 @@ def openai_opportunity_schema_v2() -> Dict[str, Any]:
                             },
                             "evidence_snippet": {"type": "string"},
                             "recommended_action": {"type": ["string", "null"]},
-                            "opportunity_mode": {"type": ["string", "null"], "enum": ["inbound", "outbound"]},
                             "who_to_contact": {"type": ["string", "null"]},
                             "target_company": {"type": ["string", "null"]},
-                                                        "categories": {"type": "array", "items": {"type": "string"}},
+                            "categories": {"type": "array", "items": {"type": "string"}},
                             "tags": {"type": "array", "items": {"type": "string"}},
                             "source_event_ids": {"type": "array", "items": {"type": "string"}},
                             "sub_scores": {
@@ -705,7 +732,6 @@ def openai_feedback_schema_v2() -> Dict[str, Any]:
                                     },
                                     "evidence_snippet": {"type": "string"},
                                     "recommended_action": {"type": ["string", "null"]},
-                                    "opportunity_mode": {"type": ["string", "null"], "enum": ["inbound", "outbound"]},
                                     "who_to_contact": {"type": ["string", "null"]},
                                     "target_company": {"type": ["string", "null"]},
                                     "categories": {"type": "array", "items": {"type": "string"}},
@@ -809,11 +835,29 @@ Task: create intelligent batches (<=40 events each), returning event_ids and a b
 
         parsed = json.loads(raw)
         event_map = {ev.event_id: ev for ev in events}
+        # IMPORTANT: Never drop events due to an incomplete or malformed model response.
+        # The LLM may omit some event_ids or repeat them across batches; we must enforce:
+        # - every event appears in exactly one batch
         batches: List[List[Event]] = []
+        assigned: set[str] = set()
+
         for b in parsed.get("batches", []):
-            batch_events = [event_map[eid] for eid in b.get("event_ids", []) if eid in event_map]
+            batch_ids = b.get("event_ids", []) or []
+            batch_events: List[Event] = []
+            for eid in batch_ids:
+                if eid in event_map and eid not in assigned:
+                    batch_events.append(event_map[eid])
+                    assigned.add(eid)
             if batch_events:
                 batches.append(batch_events)
+
+        # Add any missing/unassigned events as simple chunks (preserves recall).
+        missing_ids = [eid for eid in event_map.keys() if eid not in assigned]
+        if missing_ids:
+            for i in range(0, len(missing_ids), max_batch_size):
+                chunk_ids = missing_ids[i : i + max_batch_size]
+                batches.append([event_map[eid] for eid in chunk_ids])
+
         return batches or [events]
 
     except Exception as e:
@@ -843,7 +887,7 @@ def call_gatekeeper(
             "event_id": ev.event_id,
             "title": ev.title or "",
             "summary": ev.summary or "",
-            "description": (ev.description or "")[:2500],
+            "description": slice_body_for_gatekeeper(ev.description),
             "source": ev.source or "",
             "url": ev.url or "",
         }
@@ -939,7 +983,7 @@ def call_finder(
             }
         )
 
-    system_prompt = """You are a business development analyst generating *client-gate compliant* opportunities.
+    system_prompt = f"""You are a business development analyst generating *client-gate compliant* opportunities.
 
 NON-NEGOTIABLE RULES:
 1) You are ONLY given events that already passed Gatekeeper.
@@ -955,13 +999,9 @@ De-duplication:
 Sub-scores (0-3 each):
 - fit_score: commercial fit (generic BD fit is ok, but be conservative)
 - evidence_score: how explicit the evidence is (3=explicit named partnership/integration/RFP)
-- actionability_score: can you do a concrete next step within 1–4 weeks? (client definition)
+- actionability_score: can you do a concrete next step within {TIME_HORIZON_STR}?
+  (If action is likely >{TIME_HORIZON_WEEKS} weeks, score this low.)
 - feasibility_score: realistic access and timeline
-
-Opportunity mode (required as a field when is_opportunity=true):
-- inbound: there is an explicit external action surface (applications open / RFP / vendor search / partner intake) visible in evidence.
-- outbound: no explicit intake, but there is a concrete initiative/integration/launch in evidence that supports a specific, realistic outreach step within 1–4 weeks.
-  - Outbound recommended_action MUST be specific and anchored to the initiative (avoid generic “explore partnership”).
 
 Do NOT output confidence directly; output sub_scores and the caller will compute confidence deterministically.
 """
@@ -978,7 +1018,6 @@ For each distinct business opportunity you can justify, output an object with:
 - reason (1-3 sentences)
 - evidence_snippet (verbatim)
 - recommended_action (only if TRUE)
-- opportunity_mode ("inbound" or "outbound" when is_opportunity=true)
 - target_company, who_to_contact (if you can infer), categories/tags
 - source_event_ids (must be exact event_id values above)
 - sub_scores (0-3 each)
@@ -1030,7 +1069,6 @@ def call_critic(
         "recommended_action",
         "target_company",
         "who_to_contact",
-        "opportunity_mode",
         "categories",
         "tags",
         "source_event_ids",
@@ -1038,29 +1076,13 @@ def call_critic(
     ]
     short = [{k: o.get(k) for k in keys} for o in opportunities]
 
-    system_prompt = """You are a compliance critic for business opportunities.
+    system_prompt = f"""You are a compliance critic for business opportunities.
 
-Your job is to enforce the client rules while preserving genuinely actionable items.
-
-Time horizon (product definition):
-- A valid opportunity must support a concrete BD action within 1–4 weeks.
-- If the best next step is >4 weeks away OR timing is unclear → DISCARD.
-
-Grounding rules (non-negotiable):
-- evidence_snippet is the ONLY evidence you can rely on.
-- recommended_action MUST be anchored to specific words/phrases in evidence_snippet.
-  (It does NOT need to quote the word “partner”, but it must clearly tie to the initiative described.)
-
-Hard exclusions (auto-discard):
-- price moves, market recaps, opinion/editorial, macro narrative
-
-Opportunity modes:
-- inbound: explicit external action surface exists in evidence (apply / RFP / vendor search / partner intake).
-- outbound: no explicit intake, but evidence shows a concrete initiative/integration/launch that supports a specific outreach step within 1–4 weeks.
-
-Reachability / realism rule:
-- If you cannot plausibly imagine this opportunity receiving a reply from a partnerships/BD inbox within ~4 weeks → DISCARD.
-- For mega counterparties/regulators: outbound pitches WITHOUT explicit intake (program/RFP/procurement/named integration) must be DISCARDED.
+Your job is to enforce the client rules:
+- If evidence is not explicit or the evidence_snippet does not support the claim → DISCARD.
+- If recommended_action is not grounded in evidence_snippet or is generic → REFRAME or DISCARD.
+- If the item looks like hard exclusion content (price moves / macro / opinion / market recap) → DISCARD.
+- If is_opportunity=true but the minimal evidence type is not genuinely present → DISCARD.
 
 For each opportunity:
 - status: keep | reframe | discard
@@ -1068,7 +1090,31 @@ For each opportunity:
 - corrected_sub_scores: if sub-scores are inflated/deflated
 - reframed_opportunity: if status==reframe, provide a fully corrected version that follows schema.
 
-Be strict, but do not discard valid outbound pitch opportunities when the evidence supports a concrete initiative and the action is specific.
+Be strict: prefer DISCARD over weak REFRAME.
+
+REALISM / REACHABILITY HARD RULE (PILOT-CRITICAL):
+- If you cannot plausibly imagine this opportunity receiving a reply from a
+  partnerships / business development inbox within ~{TIME_HORIZON_WEEKS} weeks → DISCARD.
+
+TIME HORIZON (NON-NEGOTIABLE):
+- The opportunity must be actionable within {TIME_HORIZON_STR}.
+- If the best realistic next step is likely >{TIME_HORIZON_WEEKS} weeks away, or timing is speculative/unclear → DISCARD.
+
+This includes (must discard):
+- Pitching mega-institutions or regulators without an explicit partner intake,
+  program application, RFP/procurement, or named integration already announced.
+- "Strategic" or "thought leadership" angles with no external action surface.
+- PR announcements that do not expose a concrete integration, vendor, or partner motion.
+- SECONDARY INFERENCE opportunities: items inferred from a deal, expansion, funding,
+  or partnership between other parties that do NOT themselves expose a new external
+  action surface for the target company (e.g., “Company A expands after AMD deal”).
+
+FINAL GROUNDING REQUIREMENT (NON-NEGOTIABLE):
+- The recommended_action MUST be explicitly justified by a specific phrase or sentence
+  in the evidence_snippet. If you cannot point to the exact words in the snippet that
+  justify the outreach → DISCARD.
+
+This rule OVERRIDES phrasing quality, novelty, confidence, and sub-scores.
 """
 
     user_prompt = f"""OPPORTUNITIES:
@@ -1128,21 +1174,17 @@ def call_refiner(
             }
         )
 
-    system_prompt = """You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
+    system_prompt = f"""You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
 
-Rules (NON-NEGOTIABLE):
-- Use only the ORIGINAL OPPORTUNITIES plus critic reframes. DO NOT introduce new opportunities.
-- Use only the gated events provided for evidence.
-- evidence_snippet must be verbatim and must match the provided gate evidence (do not invent).
-- recommended_action only if is_opportunity=true and must be grounded in evidence_snippet.
-- Time horizon: the next BD step must be feasible within 1–4 weeks.
-- Prefer DISCARD over speculative reframes.
-- Avoid duplicates.
-
-Use critic feedback to:
-- discard non-compliant items
-- apply critic-provided reframes
-- lightly edit phrasing for clarity without adding new claims
+NON-NEGOTIABLE CONSTRAINTS (prevents inference regression):
+1) You may ONLY operate on the ORIGINAL OPPORTUNITIES provided.
+   - You can DISCARD or REFRAME them, but DO NOT introduce new opportunities.
+2) You must NOT add new companies, new partnerships, new products, or new claims.
+   If a claim is not supported by the provided evidence_snippet, remove it.
+3) evidence_snippet MUST be verbatim and MUST be taken exactly from gate evidence.
+4) recommended_action is ONLY allowed when is_opportunity=true AND must be explicitly justified by the exact words in evidence_snippet.
+5) TIME HORIZON: actionable within {TIME_HORIZON_STR} only.
+6) Prefer DISCARD over weak REFRAME.
 
 Output only JSON per schema."""
 
@@ -1190,12 +1232,33 @@ def normalize_key(s: str) -> str:
     return s
 
 
+EVIDENCE_TYPE_LINE_RE = re.compile(r"^Evidence type:\s*(.+)$", re.MULTILINE)
+EVIDENCE_SNIPPET_LINE_RE = re.compile(r"^Evidence snippet:\s*(.+)$", re.MULTILINE)
+
+
+def extract_evidence_type_from_reason(reason_block: str) -> str:
+    """Extract evidence type from the structured reason block (best-effort)."""
+    m = EVIDENCE_TYPE_LINE_RE.search(reason_block or "")
+    if not m:
+        return ""
+    return normalize_key(m.group(1))
+
+
+def extract_evidence_snippet_from_reason(reason_block: str) -> str:
+    """Extract evidence snippet from the structured reason block (best-effort)."""
+    m = EVIDENCE_SNIPPET_LINE_RE.search(reason_block or "")
+    if not m:
+        return ""
+    return (m.group(1) or "").strip()
+
+
 def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
     """Deduplicate opportunities.
 
-    Client feedback: duplicates erode pilot credibility. We dedupe more aggressively:
+    Client feedback: duplicates erode pilot credibility. We dedupe more aggressively and later (post-structuring):
     1) Exact/near-exact duplicates by overlapping event_ids (any overlap) → keep highest confidence.
-    2) Secondary key by (target_company + normalized title) → keep highest confidence.
+    2) Fallback key by (target_company + normalized title) → keep highest confidence.
+    3) Strong key by (target_company + primary category + evidence_type + normalized action) → keep highest confidence.
     """
     if not opps:
         return []
@@ -1216,13 +1279,260 @@ def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
             seen_event_sets.append(o_set)
 
     # 2) target_company + normalized title fallback
-    best: Dict[str, Opportunity] = {}
+    best_title: Dict[str, Opportunity] = {}
     for o in kept:
         key = f"{normalize_key(o.target_company or '')}||{normalize_key(o.title)}"
-        if key not in best or o.confidence > best[key].confidence:
-            best[key] = o
+        if key not in best_title or o.confidence > best_title[key].confidence:
+            best_title[key] = o
 
-    return list(best.values())
+    # 3) target_company + category + evidence_type + action (late-stage structured dedup)
+    best_structured: Dict[str, Opportunity] = {}
+    for o in best_title.values():
+        primary_cat = normalize_key((o.categories or [""])[0])
+        ev_type = extract_evidence_type_from_reason(o.reason)
+        action = normalize_key(o.suggested_outreach_angle or "")
+        if len(action) > 120:
+            action = action[:120]
+        key = f"{normalize_key(o.target_company or '')}||{primary_cat}||{ev_type}||{action}"
+        if key not in best_structured or o.confidence > best_structured[key].confidence:
+            best_structured[key] = o
+
+    return list(best_structured.values())
+
+
+# ---------------------------
+# Finalizer (post-processing) — keep 5-agent logic intact
+# ---------------------------
+
+def _tokenize_simple(text: str) -> List[str]:
+    t = normalize_key(text or "")
+    t = re.sub(r"[^a-z0-9 ]+", " ", t)
+    stop = {"the", "a", "an", "and", "or", "to", "of", "for", "in", "on", "with", "by", "from", "as", "at", "into", "via"}
+    return [x for x in t.split() if x and x not in stop]
+
+
+def _jaccard(a: List[str], b: List[str]) -> float:
+    sa, sb = set(a), set(b)
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / max(1, len(sa | sb))
+
+
+def _merge_pipe_fields(a: str, b: str) -> str:
+    """Union two pipe-separated strings preserving order (best-effort)."""
+    seen: set = set()
+    out: List[str] = []
+    for part in (a or "").split("|"):
+        p = part.strip()
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    for part in (b or "").split("|"):
+        p = part.strip()
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    return "|".join(out)
+
+
+def _merge_sources(a: List[str], b: List[str]) -> List[str]:
+    seen: set = set()
+    out: List[str] = []
+    for s in (a or []):
+        ss = (s or "").strip()
+        if ss and ss not in seen:
+            seen.add(ss)
+            out.append(ss)
+    for s in (b or []):
+        ss = (s or "").strip()
+        if ss and ss not in seen:
+            seen.add(ss)
+            out.append(ss)
+    return out
+
+
+def _consolidate_similar_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
+    """Consolidate near-duplicates after the main dedupe step.
+
+    Goal: merge cases like 'Newrez' where two distinct URLs/events describe the same opportunity.
+    We only merge within the same (target_company + primary_category) bucket and require
+    meaningful similarity between the recommended actions or titles.
+    """
+    if not opps:
+        return []
+
+    buckets: Dict[str, List[Opportunity]] = {}
+    for o in opps:
+        primary_cat = normalize_key((o.categories or [""])[0])
+        key = f"{normalize_key(o.target_company or '')}||{primary_cat}"
+        buckets.setdefault(key, []).append(o)
+
+    consolidated: List[Opportunity] = []
+    for _, items in buckets.items():
+        # Sort high confidence first; we keep the strongest record as the base.
+        items = sorted(items, key=lambda x: x.confidence, reverse=True)
+        used = [False] * len(items)
+        for i, base in enumerate(items):
+            if used[i]:
+                continue
+            used[i] = True
+            base_action_toks = _tokenize_simple(base.suggested_outreach_angle)
+            base_title_toks = _tokenize_simple(base.title)
+            base_ev_type = extract_evidence_type_from_reason(base.reason)
+            base_ev_snip = extract_evidence_snippet_from_reason(base.reason)
+
+            merged = base
+            for j in range(i + 1, len(items)):
+                if used[j]:
+                    continue
+                cand = items[j]
+
+                # Only merge if evidence types match OR the action similarity is high.
+                cand_ev_type = extract_evidence_type_from_reason(cand.reason)
+                action_sim = _jaccard(base_action_toks, _tokenize_simple(cand.suggested_outreach_angle))
+                title_sim = _jaccard(base_title_toks, _tokenize_simple(cand.title))
+
+                should_merge = False
+                if base_ev_type and cand_ev_type and base_ev_type == cand_ev_type and (action_sim >= 0.45 or title_sim >= 0.55):
+                    should_merge = True
+                elif action_sim >= 0.60:
+                    should_merge = True
+                elif title_sim >= 0.75:
+                    should_merge = True
+
+                if not should_merge:
+                    continue
+
+                # Merge cand into merged (keep merged's title/action; union sources/event ids/titles)
+                merged = Opportunity(
+                    opportunity_id=merged.opportunity_id,
+                    title=merged.title,
+                    summary=merged.summary,
+                    reason=_merge_reason_blocks(merged.reason, cand.reason),
+                    who_to_contact=merged.who_to_contact or cand.who_to_contact,
+                    suggested_outreach_angle=merged.suggested_outreach_angle or cand.suggested_outreach_angle,
+                    categories=list(dict.fromkeys((merged.categories or []) + (cand.categories or []))),
+                    time_found=merged.time_found,
+                    confidence=max(merged.confidence, cand.confidence),
+                    tags=list(dict.fromkeys((merged.tags or []) + (cand.tags or []))),
+                    target_company=merged.target_company or cand.target_company,
+                    sources=_merge_sources(merged.sources, cand.sources),
+                    event_ids=_merge_pipe_fields(merged.event_ids, cand.event_ids),
+                    event_titles=_merge_pipe_fields(merged.event_titles, cand.event_titles),
+                )
+                used[j] = True
+
+            consolidated.append(merged)
+
+    # Preserve a stable order for downstream: confidence desc
+    consolidated = sorted(consolidated, key=lambda x: x.confidence, reverse=True)
+    return consolidated
+
+
+def _merge_reason_blocks(a: str, b: str, max_extra_chars: int = 600) -> str:
+    """Merge two structured reason blocks without bloating.
+
+    We keep the 'a' block intact and append a small 'Additional evidence' section if b contains
+    a different evidence snippet or source detail.
+    """
+    a = (a or "").strip()
+    b = (b or "").strip()
+    if not a:
+        return b
+    if not b:
+        return a
+
+    a_snip = extract_evidence_snippet_from_reason(a)
+    b_snip = extract_evidence_snippet_from_reason(b)
+    if b_snip and b_snip != a_snip and b_snip not in a:
+        extra = f"\nAdditional evidence snippet: {enforce_verbatim_snippet(b_snip, max_words=22) or b_snip}"
+        if len(extra) > max_extra_chars:
+            extra = extra[:max_extra_chars]
+        return a + extra
+    return a
+
+
+def finalize_opportunities(opps: List[Opportunity]) -> Tuple[List[Opportunity], List[Opportunity], List[Opportunity]]:
+    """Post-processing Finalizer.
+
+    - Consolidate near-duplicates (e.g., Newrez showing twice across different sources).
+    - Apply a deterministic KEEP/WATCHLIST/DROP policy without modifying any agent logic.
+
+    Returns: (keep, watchlist, dropped)
+    """
+    opps = _consolidate_similar_opportunities(opps)
+
+    keep: List[Opportunity] = []
+    watch: List[Opportunity] = []
+    drop: List[Opportunity] = []
+
+    for o in opps:
+        primary_cat = (o.categories or [""])[0]
+        cat_norm = normalize_key(primary_cat)
+        ev_type = extract_evidence_type_from_reason(o.reason)
+        ev_snip = extract_evidence_snippet_from_reason(o.reason)
+
+        # Drop policy-heavy items that lack a concrete, near-term BD hook.
+        if ("regulat" in cat_norm or "policy" in cat_norm or "compliance" in cat_norm or ev_type == "regulatory_or_compliance_update"):
+            mega = is_mega_counterparty(o.target_company or "") or is_mega_counterparty(o.title)
+            if mega and not has_open_motion(ev_type, ev_snip, title=o.title, target_company=o.target_company or ""):
+                drop.append(o)
+                continue
+
+        # Funding-only items without clear external action are watchlist at best.
+        if ("fund" in cat_norm or "investment" in cat_norm) and not has_open_motion(ev_type, ev_snip, title=o.title, target_company=o.target_company or ""):
+            watch.append(o)
+            continue
+
+        # Vertical-dependent items: keep as watchlist (can be promoted based on ICP).
+        if any(k in cat_norm for k in ["ticket", "entertain", "gaming", "nft"]):
+            watch.append(o)
+            continue
+
+        keep.append(o)
+
+    return keep, watch, drop
+
+
+def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> None:
+    """Write an opportunities CSV for operator review.
+
+    This is a lightweight reporting artifact; it does not affect DB writes.
+    """
+    fieldnames = [
+        "status",
+        "confidence",
+        "title",
+        "target_company",
+        "primary_category",
+        "suggested_outreach_angle",
+        "evidence_type",
+        "evidence_snippet",
+        "sources",
+        "event_ids",
+        "event_titles",
+    ]
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        for o in sorted(opps, key=lambda x: x.confidence, reverse=True):
+            primary_cat = (o.categories or [""])[0]
+            ev_type = extract_evidence_type_from_reason(o.reason)
+            ev_snip = extract_evidence_snippet_from_reason(o.reason)
+            w.writerow({
+                "status": status,
+                "confidence": f"{o.confidence:.3f}",
+                "title": o.title,
+                "target_company": o.target_company or "",
+                "primary_category": primary_cat,
+                "suggested_outreach_angle": o.suggested_outreach_angle or "",
+                "evidence_type": ev_type,
+                "evidence_snippet": ev_snip,
+                "sources": " | ".join(o.sources or []),
+                "event_ids": o.event_ids or "",
+                "event_titles": o.event_titles or "",
+            })
 
 
 def build_reason_block(reason: str, evidence_type: str, evidence_snippet: str) -> str:
@@ -1254,13 +1564,23 @@ def process_events_batch(
 ) -> int:
     all_opps: List[Opportunity] = []
     all_gate_results: List[Dict[str, Any]] = []  # Track all gatekeeper outputs
+    rejection_audit: List[Dict[str, Any]] = []   # Track downstream rejects (coverage/recall diagnostics)
 
     total_events = len(events)
     print(f"[OpportunityMatcher] Processing {total_events} events...")
 
-    print("[OpportunityMatcher] [Batcher] Grouping related events...")
-    intelligent_batches = batch_related_events(client, finder_model, events, max_events_per_batch, tracker)
-    print(f"[OpportunityMatcher] [Batcher] Created {len(intelligent_batches)} batches\n")
+    # IMPORTANT: Do NOT use the LLM batcher for production runs.
+    # It can return a strict subset of events (effectively dropping items).
+    # We intentionally keep all events by using deterministic chunking.
+    print("[OpportunityMatcher] [Chunker] Creating fixed-size batches (no event dropping)...")
+    intelligent_batches = [
+        events[i : i + max_events_per_batch]
+        for i in range(0, len(events), max_events_per_batch)
+    ]
+    total_in_batches = sum(len(b) for b in intelligent_batches)
+    print(
+        f"[OpportunityMatcher] [Chunker] Created {len(intelligent_batches)} batches | total_in_batches={total_in_batches} (expected={len(events)})\n"
+    )
 
     for batch_num, batch_events in enumerate(intelligent_batches, 1):
         print(f"[OpportunityMatcher] Batch {batch_num}/{len(intelligent_batches)} ({len(batch_events)} events)...")
@@ -1292,11 +1612,27 @@ def process_events_batch(
             gr = gate_map.get(ev.event_id)
             if not gr:
                 excluded += 1
+                rejection_audit.append({
+                    "stage": "gatekeeper",
+                    "event_id": ev.event_id,
+                    "event_title": ev.title or "",
+                    "decision": "excluded",
+                    "reason": "missing_gate_result",
+                })
                 continue
             if gr.passes():
                 gated.append((ev, gr))
             else:
                 excluded += 1
+                rejection_audit.append({
+                    "stage": "gatekeeper",
+                    "event_id": ev.event_id,
+                    "event_title": ev.title or "",
+                    "decision": "excluded",
+                    "reason": gr.hard_exclusion_reason if gr.hard_exclusion else ("no_qualifying_evidence" if gr.evidence_type == "none" else "no_verbatim_evidence"),
+                    "hard_exclusion": gr.hard_exclusion,
+                    "evidence_type": gr.evidence_type,
+                })
 
         print(f"  [Gatekeeper] Passed: {len(gated)} | Excluded: {excluded}")
         if not gated:
@@ -1320,12 +1656,31 @@ def process_events_batch(
             if not o.get("is_opportunity", False):
                 filtered_reasons["not_opportunity"] += 1
                 print(f"    DEBUG: Filtered '{o.get('title', 'Untitled')[:50]}' - is_opportunity=False")
+                rejection_audit.append({
+                    "stage": "finder",
+                    "decision": "filtered",
+                    "reason": "is_opportunity_false",
+                    "title": o.get("title", ""),
+                    "target_company": o.get("target_company"),
+                    "source_event_ids": o.get("source_event_ids", []),
+                })
                 continue
             sub = o.get("sub_scores", {}) or {}
             conf = confidence_from_subscores(sub)
             if conf < min_confidence:
                 filtered_reasons["low_confidence"] += 1
                 print(f"    DEBUG: Filtered '{o.get('title', 'Untitled')[:50]}' - confidence={conf:.3f} (sub_scores: {sub})")
+                rejection_audit.append({
+                    "stage": "finder",
+                    "decision": "filtered",
+                    "reason": "below_min_confidence",
+                    "min_confidence": float(min_confidence),
+                    "confidence": float(conf),
+                    "sub_scores": sub,
+                    "title": o.get("title", ""),
+                    "target_company": o.get("target_company"),
+                    "source_event_ids": o.get("source_event_ids", []),
+                })
                 continue
             o["confidence"] = conf
             filtered.append(o)
@@ -1352,6 +1707,14 @@ def process_events_batch(
                 continue
             status = fb.get("status")
             if status == "discard":
+                rejection_audit.append({
+                    "stage": "critic",
+                    "decision": "discard",
+                    "title": filtered[idx].get("title", ""),
+                    "target_company": filtered[idx].get("target_company"),
+                    "source_event_ids": filtered[idx].get("source_event_ids", []),
+                    "feedback": fb.get("feedback", ""),
+                })
                 continue
             if status == "keep":
                 # optionally adjust subscores
@@ -1478,6 +1841,20 @@ def process_events_batch(
     all_opps = dedupe_opportunities(all_opps)
     print(f"[OpportunityMatcher] Total opportunities (post-dedupe): {len(all_opps)}")
 
+    # Finalizer step (post-processing): consolidate near-duplicates and apply KEEP/WATCHLIST/DROP policy.
+    keep_opps, watch_opps, drop_opps = finalize_opportunities(all_opps)
+    # Finalizer enforcement: DROP items are never saved as opportunities for MVP.
+    final_opps_for_db = keep_opps
+    print(
+        f"[OpportunityMatcher] Finalizer: KEEP={len(keep_opps)} | WATCHLIST={len(watch_opps)} | DROP={len(drop_opps)}"
+    )
+
+    # Write operator-friendly CSVs (does not affect DB writes).
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    write_opportunities_csv(f"opportunities_KEEP_{ts}.csv", keep_opps, "KEEP")
+    write_opportunities_csv(f"opportunities_WATCHLIST_{ts}.csv", watch_opps, "WATCHLIST")
+    write_opportunities_csv(f"opportunities_DROP_{ts}.csv", drop_opps, "DROP")
+
     # Save Gatekeeper results to JSON for auditing
     if all_gate_results:
         gatekeeper_output_file = "gatekeeper_results.json"
@@ -1485,8 +1862,15 @@ def process_events_batch(
             json.dump(all_gate_results, f, indent=2, default=_json_safe)
         print(f"[OpportunityMatcher] Saved {len(all_gate_results)} gatekeeper results to {gatekeeper_output_file}")
 
-    if all_opps:
-        saved = db.save_opportunities(all_opps)
+    # Save rejection audit for recall/coverage diagnostics (does not affect DB writes)
+    if rejection_audit:
+        rejection_output_file = "rejection_audit.json"
+        with open(rejection_output_file, "w") as f:
+            json.dump(rejection_audit, f, indent=2, default=_json_safe)
+        print(f"[OpportunityMatcher] Saved {len(rejection_audit)} rejection audit rows to {rejection_output_file}")
+
+    if keep_opps:
+        saved = db.save_opportunities(final_opps_for_db)
         print(f"[OpportunityMatcher] Saved {saved} opportunities")
         return saved
 
@@ -1502,7 +1886,7 @@ def main() -> int:
     script_start_time = time.time()
 
     parser = argparse.ArgumentParser(description="Event-centric opportunity classifier with client-gate enforcement")
-    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Batcher & Finder")
+    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Finder")
     parser.add_argument("--gatekeeper-model", default=DEFAULT_GATEKEEPER_MODEL, help="Model for Gatekeeper")
     parser.add_argument("--critic-model", default=DEFAULT_CRITIC_MODEL, help="Model for Critic")
     parser.add_argument("--refiner-model", default=DEFAULT_REFINER_MODEL, help="Model for Refiner")
@@ -1511,6 +1895,13 @@ def main() -> int:
     parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS, help="Max output tokens")
     parser.add_argument("--min-confidence", type=float, default=DEFAULT_MIN_CONFIDENCE, help="Minimum confidence threshold")
     parser.add_argument(
+        "--time-horizon-weeks",
+        type=int,
+        default=12,
+        choices=[10, 12, 20, 25, 30],
+        help="Time horizon (in weeks) enforced across ALL agent prompts (1–N weeks). Allowed: 10, 12, 20, 25, 30.",
+    )
+    parser.add_argument(
         "--candidate-mode",
         default="expanded",
         choices=["strict", "expanded"],
@@ -1518,6 +1909,12 @@ def main() -> int:
     )
 
     args = parser.parse_args()
+
+    # Time horizon configuration (applies to ALL agents via prompt templating)
+    horizon_weeks = int(args.time_horizon_weeks)
+    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
+    TIME_HORIZON_WEEKS = horizon_weeks
+    TIME_HORIZON_STR = f"1–{horizon_weeks} weeks"
 
     # Candidate mode tuning
     if args.candidate_mode == "expanded":
@@ -1531,15 +1928,17 @@ def main() -> int:
     print(f"[OpportunityMatcher] Script started at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("[OpportunityMatcher] Mode: EVENT-CENTRIC (client-gate compliant)")
     print(
-        f"[OpportunityMatcher] Models: Batcher={args.finder_model}, Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
+        f"[OpportunityMatcher] Models: Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
     )
 
     if load_dotenv:
         load_dotenv()
 
-    if not os.getenv("OPENAI_API_KEY"):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
         print("[OpportunityMatcher] ERROR: OPENAI_API_KEY not set")
         return 1
+    print(f"[OpportunityMatcher] OPENAI_API_KEY tail: ...{api_key[-5:]}")
 
     required_db_vars = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]
     missing_vars = [v for v in required_db_vars if not os.getenv(v)]

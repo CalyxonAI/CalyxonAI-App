@@ -335,5 +335,233 @@
     "enabled": false,
     "notes": "No stable official RSS endpoint found; disabling to avoid repeated 404s.",
     "source_type": "investor_blog"
+  },
+  {
+    "name": "Balancer Forum - Governance",
+    "url": "https://forum.balancer.fi/c/governance/7.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Balancer Forum - Service Provider",
+    "url": "https://forum.balancer.fi/c/service-provider/15.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Balancer Forum - Vebal",
+    "url": "https://forum.balancer.fi/c/vebal/13.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "EigenLayer Forum - Protocol Research",
+    "url": "https://forum.eigenlayer.xyz/c/protocol-research/7.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Polygon Forum - Announcements",
+    "url": "https://forum.polygon.technology/c/announcements/6.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Polygon Forum - Community Treasury",
+    "url": "https://forum.polygon.technology/c/community-treasury/94.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Polygon Forum - Polygon Improvement Proposals",
+    "url": "https://forum.polygon.technology/c/polygon-improvement-proposals/80.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "GitHub Releases - 0xPolygon/bor",
+    "url": "https://github.com/0xPolygon/bor/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - 0xPolygon/heimdall",
+    "url": "https://github.com/0xPolygon/heimdall/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - ChainSafe/lodestar",
+    "url": "https://github.com/ChainSafe/lodestar/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - Consensys/teku",
+    "url": "https://github.com/Consensys/teku/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - NethermindEth/nethermind",
+    "url": "https://github.com/NethermindEth/nethermind/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - OffchainLabs/nitro",
+    "url": "https://github.com/OffchainLabs/nitro/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - aave/aave-v3-core",
+    "url": "https://github.com/aave/aave-v3-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - aave/aave-v3-periphery",
+    "url": "https://github.com/aave/aave-v3-periphery/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - balancer/balancer-v2-monorepo",
+    "url": "https://github.com/balancer/balancer-v2-monorepo/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - compound-finance/compound-protocol",
+    "url": "https://github.com/compound-finance/compound-protocol/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - curvefi/curve-dao-contracts",
+    "url": "https://github.com/curvefi/curve-dao-contracts/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - erigontech/erigon",
+    "url": "https://github.com/erigontech/erigon/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - ethereum-optimism/optimism",
+    "url": "https://github.com/ethereum-optimism/optimism/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - ethereum/go-ethereum",
+    "url": "https://github.com/ethereum/go-ethereum/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - flashbots/mev-boost",
+    "url": "https://github.com/flashbots/mev-boost/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - matter-labs/zksync-era",
+    "url": "https://github.com/matter-labs/zksync-era/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - paradigmxyz/reth",
+    "url": "https://github.com/paradigmxyz/reth/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - prysmaticlabs/prysm",
+    "url": "https://github.com/prysmaticlabs/prysm/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - sigp/lighthouse",
+    "url": "https://github.com/sigp/lighthouse/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases - starkware-libs/cairo",
+    "url": "https://github.com/starkware-libs/cairo/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Curve Governance - Announcements",
+    "url": "https://gov.curve.finance/c/announcements/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Curve Governance - Gauge Proposals",
+    "url": "https://gov.curve.finance/c/gauge-proposals/11.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Curve Governance - Grants",
+    "url": "https://gov.curve.finance/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Curve Governance - Proposals",
+    "url": "https://gov.curve.finance/c/proposals/8.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Frax Governance - General Discussion",
+    "url": "https://gov.frax.finance/c/general-discussion/6.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Frax Governance - Governance Proposals",
+    "url": "https://gov.frax.finance/c/governance-proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Yearn Governance - Projects",
+    "url": "https://gov.yearn.fi/c/projects/19.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Yearn Governance - Proposals",
+    "url": "https://gov.yearn.fi/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Compound Forum - Governance",
+    "url": "https://www.comp.xyz/c/governance/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Compound Forum - Grants",
+    "url": "https://www.comp.xyz/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Compound Forum - Markets",
+    "url": "https://www.comp.xyz/c/markets/9.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
   }
 ]
