@@ -24,9 +24,11 @@ import json
 import os
 import time
 import uuid
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+from queue import Queue
 
 # ---------------------------
 # Optional Imports
@@ -636,12 +638,13 @@ def get_detailed_user_context(
                 "content": (
                     "You are a senior B2B strategist for our business.\n"
                     "Our business tries to find actionable/profitable opportunities for our customer in the Web3 Sector, according to the latest events/news"
-                    "Extract the user's TRUE business model which we can use as user context for better opportunity finding, according to the business detail we give:\n"
+                    "Extract the user's TRUE business model which we can use as user context for better opportunity finding, according to the business details we give:\n"
                     "- What they sell\n"
                     "- Who they sell to\n"
                     "- How they make money\n"
                     "- What opportunities FIT\n"
                     "- What opportunities DO NOT FIT"
+                    "NOTE: You will be given business details of multiple businesses seperated by ';;;'. You also have to return each of their summaries seperated by ';;;'"
                 ),
             },
             {"role": "user", "content": user.get_context()},
@@ -649,11 +652,9 @@ def get_detailed_user_context(
         temperature=0.2,
         max_tokens=500,
     )
-    elapsed = time.time() - start_time
     if tracker:
         tracker.add_usage(resp.usage, model)
-    print(f"[OpportunityMatcher]   Business context generated ({elapsed:.2f}s)")
-    return resp.choices[0].message.content.strip()
+    return resp.choices[0].message.content.strip().split(";;;")
 
 
 def call_critic_ai(
@@ -708,7 +709,7 @@ OVERALL RATING (0-10):
 - Duplicate or well overlapping opportunities must be penalized. The best one should be kept and rest dropped
 - Opportunities, which are more like feature addition or brainstorm, or future plannings should be penalized. We need to only deliver actual ACTIONABLE BUSINESS OPPORTUNITIES
 - If the counterparty is a DAO-governed protocol, the opportunity must involve: Governance proposal, Technical PR, Liquidity incentive program —not “reach out to BD”
-- Opportunity must be actionable - target company reachable. It must not be a dream-like: not a big company which will not care about small companies like us. 
+- Opportunity must be actionable - target company reachable. It must not be a dream-like: not a big company which will not care about small companies
 - Opportunity must be operational, not like - “Partnership with DeFi Protocols like Aave or Uniswap”, which cannot be done, due to Aave and Uniswap not doing BD integrations like this
 - Risk must be taken into account for confidence 
 
@@ -1281,7 +1282,7 @@ def process_user_opportunities(
                     
                     # Get critic feedback (always evaluate, even if <3 opportunities)
                     print(f"\n[OpportunityMatcher]     Cycle {cycle}: Getting critic feedback...")
-                    feedback = call_critic_ai(client, "o3-mini", user, raw_opps, categories, tracker)
+                    feedback = call_critic_ai(client, "gpt-5-mini", user, raw_opps, categories, tracker)
                     rating = feedback.get('overall_rating', 0)
                     
                     print(f"[OpportunityMatcher]     Rating: {rating}/10 - {feedback.get('overall_feedback', '')}")
@@ -1422,9 +1423,20 @@ def main() -> int:
     if args.user_email:
         users = [u for u in users if u.email == args.user_email]
 
+    print(f"[OpportunityMatcher]   Business context generation started")
+    userBatchLength = 10
+    batches = math.ceil(len(users)/userBatchLength)
+    for ind, usersBatch in enumerate([users[i*userBatchLength:(i+1)*batches] for i in range(batches)]):
+        detailed_users_context = get_detailed_user_context(client, "gpt-4o-mini", ";;;".join(usersBatch), tracker)
+        for detailed_user_context in detailed_users_context:
+            u.detailed_user_context = detailed_user_context
+        elapsed = time.time() - script_start_time        
+        print(f"[OpportunityMatcher]   ----   Business context generation BATCH {ind}/{batches} done; ({elapsed:.2f}s)")
+    elapsed = time.time() - script_start_time
+    print(f"[OpportunityMatcher]   Business contexts generated ({elapsed:.2f}s)")
+
     total = 0
     for u in users:
-        u.detailed_user_context = get_detailed_user_context(client, "gpt-4o-mini", u, tracker)
         total += process_user_opportunities(
             db,
             client,

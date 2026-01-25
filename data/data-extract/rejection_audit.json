@@ -73,19 +73,12 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "0f84e33b64c4e29b8b8177cc",
-    "event_title": "BNB Chain Launches BNB Trenching Szn With $650K in Rewards Across Top Trading Platforms",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "43d7901f89de8c5dc4f4dbd0",
     "event_title": "Hong Kong Professionals Association Urges Regulators To Ease Crypto Reporting Rules",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -110,8 +103,8 @@
     "event_id": "a0ddfca6163a00ffa01e7f2b",
     "event_title": "Hong Kong industry body opposes stricter crypto licensing rules for asset managers",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -134,38 +127,11 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "52754d1cd388751c94529498",
-    "event_title": "Ethereum Poised For $4,000 Breakout? Expert Pinpoints On-Chain Triggers For Potential Rally",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "4a65d9518dcf03e8a49ca7b5",
-    "event_title": "NYSE Unveils Blockchain Platform For 24/7 Stock Trading \u2013 What You Need To Know",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "00544f70925762a7f1e74d7b",
-    "event_title": "ArbiSight - Real-time CLI Telemetry & Alerting for Stylus Final Report",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "ca8b99c9b9e301b81de5412e",
     "event_title": "DeFi protocol Pendle revamps governance token, citing low adoption",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -173,9 +139,57 @@
     "event_id": "43478e58d465f64e63ebaaa9",
     "event_title": "MegaETH to open mainnet for \u2018global stress test\u2019 before public launch",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Ethereum on-chain activity and ETF demand signal market insight, not a direct BD opportunity",
+    "target_company": null,
+    "source_event_ids": [
+      "52754d1cd388751c94529498"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "below_min_confidence",
+    "min_confidence": 0.6,
+    "confidence": 0.4166666666666667,
+    "sub_scores": {
+      "fit_score": 2,
+      "evidence_score": 1,
+      "actionability_score": 1,
+      "feasibility_score": 1
+    },
+    "title": "Position infrastructure or tooling solutions for NYSE\u2019s upcoming tokenized securities platform",
+    "target_company": "New York Stock Exchange (NYSE)",
+    "source_event_ids": [
+      "4a65d9518dcf03e8a49ca7b5"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore ecosystem campaign or integration with BNB Chain around multi-platform trading initiatives",
+    "target_company": "BNB Chain",
+    "source_event_ids": [
+      "0f84e33b64c4e29b8b8177cc"
+    ],
+    "feedback": "Evidence snippet only lists existing partners; no explicit language showing BNB Chain is soliciting further collaborations or providing an intake path. Recommended action is speculative."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Offer integrations or collaboration with ArbiSight for Arbitrum Stylus observability tooling",
+    "target_company": "ArbiSight",
+    "source_event_ids": [
+      "00544f70925762a7f1e74d7b"
+    ],
+    "feedback": "Snippet merely states what ArbiSight is; it lacks any wording about program openness or integration requests. Outreach suggestion is not directly justified by the quoted text."
   },
   {
     "stage": "gatekeeper",
@@ -251,11 +265,20 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "40d960a5596424efafd0b567",
+    "event_title": "Coinbase CEO Brian Armstrong to work on market structure bill in Davos",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "abbc662fc307ee3a136947d0",
     "event_title": "Magic Eden co-founder sees \u2018speculation supercycle\u2019 ahead",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -331,24 +354,14 @@
     "evidence_type": "none"
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Coinbase Regulatory Positioning on Stablecoin Interest",
-    "target_company": "Coinbase",
-    "source_event_ids": [
-      "40d960a5596424efafd0b567"
-    ]
-  },
-  {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Pump.fun on Market-Driven Funding Model for Token Launch Projects",
+    "title": "Engage Pump.fun\u2019s New Market-Driven Fund for Early-Stage Crypto Projects",
     "target_company": "Pump.fun",
     "source_event_ids": [
       "0daa863e1c6cceccaf022dd5"
     ],
-    "feedback": "Snippet only notes a new fund model but provides no explicit call for applications or timeline; outreach action is speculative and not directly grounded in the quoted text."
+    "feedback": "Evidence snippet does not explicitly state any open application or partner intake. Recommended outreach is speculative."
   },
   {
     "stage": "gatekeeper",
@@ -382,7 +395,7 @@
     "event_id": "535245852f04c66b432023c5",
     "event_title": "Charles Hoskinson criticizes Ripple CEO Brad Garlinghouse for backing flawed CLARITY Act",
     "decision": "excluded",
-    "reason": "opinion/editorial",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -415,10 +428,19 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "5e0b8e75fa97a73523c64320",
+    "event_title": "Grid Wars: Bitcoin Hashrate Drops As AI Demands More Electricity",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "63f85a84ab6c30ea83844fa7",
     "event_title": "Trove backlash grows after team retains $9.4M, new token drops 95% post-launch",
     "decision": "excluded",
-    "reason": "opinion/editorial",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -427,7 +449,16 @@
     "event_id": "3e59bbbafddf9559d76230be",
     "event_title": "Understanding Proprietary AMMs",
     "decision": "excluded",
-    "reason": "opinion/editorial",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8a16b56c0a38bc7b7d97701e",
+    "event_title": "Uni's DUNA: pros and cons",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -445,18 +476,14 @@
     "event_id": "896fe5a4413039e964641e91",
     "event_title": "Here\u2019s what happened in crypto today",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "23d2e1e39cdfc950150cea71",
     "event_title": "ChatGPT Is Getting Ads\u2014Here's What to Expect",
     "decision": "excluded",
-    "reason": "opinion/editorial",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
@@ -477,34 +504,24 @@
     "evidence_type": "none"
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support Bitcoin miners repurposing facilities for AI and data center workloads",
-    "target_company": null,
-    "source_event_ids": [
-      "5e0b8e75fa97a73523c64320"
-    ],
-    "feedback": "Only reports that some miners have already closed deals; no explicit open procurement or call for partners \u2192 secondary inference."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Explore collaboration with RippleX on zero-knowledge proof infrastructure for XRPL",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "RippleX ZK-proofs research for XRPL",
     "target_company": "RippleX",
     "source_event_ids": [
       "5b4b6c379eef3dd38969f1dd"
-    ],
-    "feedback": "RippleX prototyping ZK is informative but lacks any stated request for external partners; outreach not grounded in snippet."
+    ]
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Leverage Solana\u2013Fireblocks institutional treasury integration for institutional-focused solutions",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Solana\u2013Fireblocks institutional treasury partnership",
     "target_company": "Solana",
     "source_event_ids": [
       "57c78114fd33fb3f425b91a6"
-    ],
-    "feedback": "Solana\u2013Fireblocks partnership is a closed announcement; no new action surface exposed for outsiders."
+    ]
   },
   {
     "stage": "gatekeeper",
@@ -529,7 +546,7 @@
     "event_id": "02169b9c7d837ff94d89240c",
     "event_title": "Vitalik Buterin Says Ethereum\u2019s Complexity Threatens Its 100-Year Future",
     "decision": "excluded",
-    "reason": "opinion/editorial, macro narrative",
+    "reason": "opinion/editorial",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -547,7 +564,7 @@
     "event_id": "eb927c97fe8a77e0d3edeb71",
     "event_title": "Bitcoin could be your only liferaft as Bank of England experts brace for alien disclosure chaos",
     "decision": "excluded",
-    "reason": "opinion/editorial, macro narrative",
+    "reason": "opinion/editorial",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -565,7 +582,7 @@
     "event_id": "432b53f17ac7249965dd1c36",
     "event_title": "One year after Gary Gensler\u2019s exit, SEC\u2019s crypto playbook looks very different",
     "decision": "excluded",
-    "reason": "opinion/editorial, macro narrative",
+    "reason": "opinion/editorial",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -583,7 +600,7 @@
     "event_id": "bc3600f57b35bc76f018d5ab",
     "event_title": "NFTs are not dead: Wealthy crypto collectors are still driving the market, says Animoca Brands' Yat Siu",
     "decision": "excluded",
-    "reason": "opinion/editorial, macro narrative",
+    "reason": "none",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -619,7 +636,7 @@
     "event_id": "742545204a7e683350bba4f5",
     "event_title": "BC.GAME review: Full-suite crypto casino with slots, roulette, sports, originals, and built-in token staking",
     "decision": "excluded",
-    "reason": "opinion/editorial, macro narrative",
+    "reason": "none",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -627,8 +644,8 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Injective INJ token deflation governance phase",
-    "target_company": "Injective",
+    "title": "Injective INJ token supply reduction governance phase",
+    "target_company": null,
     "source_event_ids": [
       "d2173381fc0c503a225054a9"
     ]
@@ -636,35 +653,12 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Bermuda\u2013Coinbase\u2013Circle on infrastructure and ecosystem tooling for fully onchain economy",
-    "target_company": "Coinbase; Circle; Government of Bermuda",
-    "source_event_ids": [
-      "a12e48edb98f5dff685bfae7",
-      "c08c6c630826b12e21091467",
-      "66b4307fe031b886cea33887",
-      "3fd7e1ce2ac957a631ed3e5c"
-    ],
-    "feedback": "Snippet only states that Bermuda has already partnered with Coinbase & Circle; no words indicate they are seeking further tooling partners. Recommended action not grounded in snippet."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Explore remittance and LatAm fintech partnership with Revolut in Peru expansion",
+    "title": "Support Revolut\u2019s LatAm remittance and Peru banking license expansion with regional fintech solutions",
     "target_company": "Revolut",
     "source_event_ids": [
       "4f6f3b75dc206276c8b87a8b"
     ],
-    "feedback": "Evidence snippet is incomplete and never mentions Peru, a banking license, or a need for partners; outreach suggestion is unsupported."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Position educational and ecosystem support offerings with Tether\u2013Bitqik Bitcoin and stablecoin education initiative",
-    "target_company": "Tether; Bitqik",
-    "source_event_ids": [
-      "b4ffe1a54b849516b89c726f"
-    ],
-    "feedback": "Snippet only notes an existing Tether\u2013Bitqik partnership; no indication they are inviting external educational collaborators, so action not justified."
+    "feedback": "Snippet is truncated and does not mention Peru license or remittance details; recommended action not grounded in quoted evidence."
   },
   {
     "stage": "gatekeeper",
@@ -805,8 +799,18 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Crypto AML and compliance tooling interest from South Korean customs enforcement",
-    "target_company": null,
+    "title": "NYSE tokenized securities platform initiative",
+    "target_company": "New York Stock Exchange",
+    "source_event_ids": [
+      "6b1349aba69a5b8961a11e17"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "South Korea customs crypto laundering enforcement",
+    "target_company": "Korea Customs Service",
     "source_event_ids": [
       "6a3ad29e73112dbe2e661712"
     ]
@@ -814,42 +818,32 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Explore infrastructure and tooling partnership for NYSE tokenized securities platform",
-    "target_company": "New York Stock Exchange",
-    "source_event_ids": [
-      "6b1349aba69a5b8961a11e17"
-    ],
-    "feedback": "Mega-institution (NYSE) with no RFP or partnership intake in the snippet; outreach is speculative and violates grounding rule."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support Manitoba Bitcoin-mining heat reuse pilot with optimization and expansion tooling",
+    "title": "Bitcoin mining heat reuse for Canadian greenhouse operations",
     "target_company": null,
     "source_event_ids": [
       "8e5cb2225d2e5329bb0a0563"
     ],
-    "feedback": "Snippet only notes a pilot; no indication they are seeking vendors or partners. Recommended action is not grounded."
+    "feedback": "Evidence does not state that the Manitoba pilot is looking for vendors or external partners; outreach suggestion is speculative."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Position tooling or services around potential Aave v3 deployment on MegaETH",
+    "title": "Aave v3 potential deployment on MegaETH network",
     "target_company": "Aave",
     "source_event_ids": [
       "8029a76b1cf8c336132afc2a"
     ],
-    "feedback": "Evidence merely reports an internal technical evaluation; no explicit request for external help. Secondary inference, so must discard."
+    "feedback": "Snippet only notes an evaluation; no explicit request for integration help or partner engagement and governance timeline is uncertain."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with DipCoin to enhance or distribute its new on-chain strategy vaults",
+    "title": "DipCoin Vaults launch on Sui for on-chain strategy trading",
     "target_company": "DipCoin",
     "source_event_ids": [
       "214a08ef904fe8449177506d"
     ],
-    "feedback": "Product launch with no stated need for partners or tooling; action not justified by snippet."
+    "feedback": "Launch announcement lacks any explicit invitation for liquidity or integration partners, so recommended action is ungrounded."
   },
   {
     "stage": "gatekeeper",
@@ -874,7 +868,7 @@
     "event_id": "f8e5a6ffdc9397bc3fde4a6f",
     "event_title": "Ethereum Founder Vitalik Buterin Calls for 'Different and Better DAOs'",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "opinion/editorial",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -952,15 +946,6 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "d9180756a84e9fceb7094deb",
-    "event_title": "Louisiana public pension fund holds $3M in Bitcoin-linked Strategy shares",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "b3e058c3a89d0e4f3554a8f0",
     "event_title": "Bitcoin hashrate drops 15% from October high as miner capitulation drags into almost 60 days",
     "decision": "excluded",
@@ -989,8 +974,8 @@
       "actionability_score": 1,
       "feasibility_score": 1
     },
-    "title": "Position cross-border CBDC interoperability solutions for BRICS discussions",
-    "target_company": "Reserve Bank of India (RBI)",
+    "title": "Offer cross-border CBDC interoperability and infrastructure expertise to RBI/BRICS stakeholders",
+    "target_company": "Reserve Bank of India; BRICS CBDC working groups",
     "source_event_ids": [
       "be25c1178bd73459a789dd90"
     ]
@@ -998,25 +983,35 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Explore compliance-focused agentic AI partnership with IBM and e&",
-    "target_company": "IBM",
+    "title": "Explore compliance-focused AI partnership with IBM and e&",
+    "target_company": "IBM; e&",
     "source_event_ids": [
       "88792390c6ce3620fc02f477"
     ],
-    "feedback": "No explicit invitation or mechanism for external partners in the evidence; merely a product launch announcement."
+    "feedback": "Evidence only states IBM and e& launched an AI compliance solution; no indication they are soliciting external integrations. Outreach plan not justified by snippet."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support NYSE\u2019s 24/7 blockchain trading and tokenized securities platform buildout",
-    "target_company": "NYSE",
+    "title": "Position infrastructure or liquidity services for NYSE/ICE tokenized 24/7 trading platform",
+    "target_company": "NYSE; ICE",
     "source_event_ids": [
+      "7d13eb9e344ee27af28bcb6f",
       "2c99eb4ee108def01c14c342",
       "c0b65e2b6d845ff1c8a23f08",
-      "7d13eb9e344ee27af28bcb6f",
       "ad89ed8cb084be5bc0d5d377"
     ],
-    "feedback": "Evidence does not state any procurement, RFP, or partner program\u2014only describes NYSE/ICE internal development plans."
+    "feedback": "Snippet reports NYSE/ICE building a tokenized platform, but no sign of external vendor need or intake; mega-institution outreach unlikely to get traction in <12 weeks."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Louisiana public pension ecosystem on digital asset investment and risk tooling",
+    "target_company": "Louisiana State Employees' Retirement System (LASERS)",
+    "source_event_ids": [
+      "d9180756a84e9fceb7094deb"
+    ],
+    "feedback": "LASERS\u2019 Bitcoin allocation is a secondary inference; nothing indicates they seek vendors. Violates \u2018secondary inference\u2019 hard rule."
   },
   {
     "stage": "gatekeeper",
@@ -1152,7 +1147,7 @@
     "event_id": "0893e14834657072b969dc20",
     "event_title": "Coinbase accused of \u201crug pull\u201d as the White House weighs killing the CLARITY Act over yield",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -1168,40 +1163,32 @@
   {
     "stage": "finder",
     "decision": "filtered",
-    "reason": "below_min_confidence",
-    "min_confidence": 0.6,
-    "confidence": 0.5,
-    "sub_scores": {
-      "fit_score": 2,
-      "evidence_score": 2,
-      "actionability_score": 1,
-      "feasibility_score": 1
-    },
-    "title": "Position cross-border CBDC or digital payment infrastructure solutions to RBI/BRICS stakeholders",
-    "target_company": "Reserve Bank of India (RBI)",
+    "reason": "is_opportunity_false",
+    "title": "BRICS digital currency link proposal by India\u2019s central bank",
+    "target_company": null,
     "source_event_ids": [
       "fe33c8231635f946f5af6597"
     ]
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Explore sponsorship and fan-engagement partnership with Toobit around LALIGA Elite Championship",
-    "target_company": "Toobit",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Strive unlocks bitcoin funding channel via preferred stock reaching par value",
+    "target_company": null,
     "source_event_ids": [
-      "77d665a11835bf7822a17bab"
-    ],
-    "feedback": "Snippet only states Toobit launched a campaign with LALIGA; no explicit indication they seek additional partners or services. Recommended action not grounded in the quoted words."
+      "9accbf7eda698b2dca74ca94"
+    ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Offer bitcoin treasury, custody, or structured funding solutions to Strive",
-    "target_company": "Strive",
+    "title": "Explore marketing/activation partnership with Toobit around LALIGA Elite Championship campaign",
+    "target_company": "Toobit",
     "source_event_ids": [
-      "9accbf7eda698b2dca74ca94"
+      "77d665a11835bf7822a17bab"
     ],
-    "feedback": "Evidence merely notes Strive can now use a bitcoin funding channel; no explicit mention of needing custody or treasury vendors. Outreach is speculative and ungrounded."
+    "feedback": "Snippet only states the campaign exists; no explicit phrase shows Toobit is seeking additional vendors or partners. Recommended action is speculative thus fails final-grounding rule."
   },
   {
     "stage": "gatekeeper",
@@ -1286,6 +1273,15 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "a0f06ee86d8f8c99d6816140",
+    "event_title": "Spot bitcoin ETFs see $1.4 billion inflows in best week since October",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "52412a72d6f3ddd088b73fe4",
     "event_title": "Growing GHO and Horizon",
     "decision": "excluded",
@@ -1331,11 +1327,20 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "b06a9fbc9137b95edd26f0a9",
+    "event_title": "Binance Restores Real-Time Bank Transfers for Australian Users",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "8ea39af8b7fdd3ba31c94271",
     "event_title": "Is Crypto Fraud Becoming Industrialized? Cyvers Reviews On-Chain Threats From 2025",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -1357,24 +1362,13 @@
     "evidence_type": "none"
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Institutional interest in spot Bitcoin ETFs as a macro BD signal",
-    "target_company": null,
-    "source_event_ids": [
-      "a0f06ee86d8f8c99d6816140"
-    ]
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Engage Binance Australia on banking, payments, and risk infrastructure for restored AUD transfers",
-    "target_company": "Binance Australia",
-    "source_event_ids": [
-      "b06a9fbc9137b95edd26f0a9"
-    ],
-    "feedback": "Re-opening AUD transfers does not itself state or imply an active search for new vendors. Evidence snippet lacks any wording about needs, partners, RFPs, or tooling gaps. Recommended action is therefore ungrounded."
+    "stage": "gatekeeper",
+    "event_id": "226c3813e60928ada529137f",
+    "event_title": "Trove Markets announces sudden pivot to Solana, hours before token is set to go live",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -1521,14 +1515,14 @@
     ]
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Base leading L2 fee revenue as ecosystem signal",
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Base emerging as leading high-activity Ethereum L2",
     "target_company": "Base",
     "source_event_ids": [
       "e72343b96d07497972dadcfb"
-    ]
+    ],
+    "feedback": "High fee volume is a market-recap metric; no explicit vendor intake, program, or announced integration inviting outreach\u2014secondary inference only."
   },
   {
     "stage": "gatekeeper",
@@ -1570,15 +1564,6 @@
     "stage": "gatekeeper",
     "event_id": "f4b39cf67d7d056eb80f826d",
     "event_title": "White House threatens to withdraw support for crypto bill after Coinbase move, calling it a rug pull on the industry",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "2f72077483c2827eb017395b",
-    "event_title": "Crypto mining firm Canaan gets Nasdaq notice after shares stay below $1 for 30 days",
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
@@ -1643,17 +1628,8 @@
     "event_id": "7b1ff021f0b46b0b7c287612",
     "event_title": "Galaxy CEO predicts imminent crypto bill passage with compromise on stablecoins",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "7236c40fb7118c135e85b8cb",
-    "event_title": "OpenAI rolls out ChatGPT Go globally at $8 per month, plans ad testing on Go and free tiers",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -1678,7 +1654,7 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Aave January 2026 internal treasury funding update",
+    "title": "Aave January 2026 treasury funding update",
     "target_company": "Aave",
     "source_event_ids": [
       "e8a93f29457d3261b9eb36b8"
@@ -1692,7 +1668,17 @@
     "source_event_ids": [
       "3de5dd9064ec30fda9e2b330"
     ],
-    "feedback": "Funding/IPO news only; no explicit vendor or procurement need in snippet. Outreach rationale is speculative."
+    "feedback": "Raising capital does not equal an open vendor need; snippet lacks any statement about buying or partnering."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support Canaan amid Nasdaq compliance pressure and potential restructuring needs",
+    "target_company": "Canaan",
+    "source_event_ids": [
+      "2f72077483c2827eb017395b"
+    ],
+    "feedback": "Nasdaq notice alone is not a vendor signal; outreach rationale is entirely inferred."
   },
   {
     "stage": "critic",
@@ -1702,17 +1688,27 @@
     "source_event_ids": [
       "e4793dd072d86858b58d51bc"
     ],
-    "feedback": "Statement on avoiding walled gardens does not equal an invitation or program for partners. No actionable surface within 12 weeks."
+    "feedback": "DTCC comment on avoiding walled gardens is philosophical, not an explicit request for partners/RFP."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with Robinhood on prediction market and sports contract tooling",
+    "title": "Partner with Robinhood on new prediction market and sports-contract features",
     "target_company": "Robinhood",
     "source_event_ids": [
       "f47a72585b61754eb1d1ac6c"
     ],
-    "feedback": "Product feature launch without mention of external partners, RFP, or integration path. Speculative inference."
+    "feedback": "Product launch fact does not include any invitation or stated need for external vendors."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Leverage OpenAI\u2019s ChatGPT Go global rollout and ad testing for ecosystem partnerships",
+    "target_company": "OpenAI",
+    "source_event_ids": [
+      "7236c40fb7118c135e85b8cb"
+    ],
+    "feedback": "Snippet only notes product rollout; no evidence for ad testing or partner intake, so outreach not grounded."
   },
   {
     "stage": "gatekeeper",
@@ -1788,51 +1784,6 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "39c58c5da0deca8a538d9256",
-    "event_title": "Belarusian President signs order establishing framework for crypto banking",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "8e1fcb8ec4d30c56b646abe6",
-    "event_title": "[ARFC] Umbrella Risk Oracles",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "e33bd0626653bf46783b1838",
-    "event_title": "[ARFC] Umbrella Risk Oracles",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "7eab43e9c8014878d3c0a12b",
-    "event_title": "[ARFC] Deficit Realization Risk Oracle: Forcing Timely Bad-Debt Recognition via Dust-Collateral Cleanup",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "54128595784d7f60fdb3f38c",
-    "event_title": "[ARFC] Deficit Realization Risk Oracle: Forcing Timely Bad-Debt Recognition via Dust-Collateral Cleanup",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "be576150f578053a11531fbb",
     "event_title": "Morning Minute: Tom Lee Backs Mr. Beast with $200M",
     "decision": "excluded",
@@ -1854,7 +1805,7 @@
     "event_id": "f9cfbdf29bfdbcadedc0a71a",
     "event_title": "Manhattan DA Pushes Criminal Penalties for Unlicensed Crypto Operators",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "opinion/editorial",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -1872,7 +1823,7 @@
     "event_id": "118ea8ea2509da461b39de88",
     "event_title": "Book Publishers Seek Entry Into Google AI Copyright Fight",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "opinion/editorial",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -1882,6 +1833,38 @@
     "event_title": "Policy Forces Reshape Bitcoin Trading as Four-Year Cycle Weakens",
     "decision": "excluded",
     "reason": "missing_gate_result"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Belarusian regulators and local banks on new crypto banking framework",
+    "target_company": "Government of Belarus / Belarusian commercial banks",
+    "source_event_ids": [
+      "39c58c5da0deca8a538d9256"
+    ],
+    "feedback": "No explicit RFP, sandbox, or partner intake in the snippet; outreach to a national regulator fails evidence-grounding and 12-week realism."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position risk analytics or oracle services for Aave\u2019s Umbrella Risk Oracles framework",
+    "target_company": "Aave",
+    "source_event_ids": [
+      "8e1fcb8ec4d30c56b646abe6",
+      "e33bd0626653bf46783b1838"
+    ],
+    "feedback": "Snippet only describes a feature; it never asks for external partners or contributions, so recommended action isn\u2019t grounded."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Offer deficit-detection and liquidation-support tooling for Aave\u2019s Deficit Realization Risk Oracle",
+    "target_company": "Aave",
+    "source_event_ids": [
+      "7eab43e9c8014878d3c0a12b",
+      "54128595784d7f60fdb3f38c"
+    ],
+    "feedback": "Same issue: no explicit partner call in evidence; outreach rests on inference rather than stated need."
   },
   {
     "stage": "gatekeeper",
@@ -1969,7 +1952,9 @@
     "event_id": "151e13ab8a76969277054936",
     "event_title": "Massive Coinbase News! Bitcoin Rips to $96,750! Football.Fun TGE Interview with Founder!",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -2039,21 +2024,11 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Axia Network announcement for Uniswap governance support",
+    "title": "Axia Network continuation of Uniswap governance work",
     "target_company": "Axia Network",
     "source_event_ids": [
       "f6f2198e51bdde627b39865b"
     ]
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Explore pilot use of ZK eligibility engine for governance or incentive programs",
-    "target_company": "Aave community / ZK eligibility engine author",
-    "source_event_ids": [
-      "9cbeb50c52ae2b58e31b7923"
-    ],
-    "feedback": "Snippet only says the author is \"exploring\" use cases; it does not explicitly invite partners or pilots, so the recommended outreach is not grounded in the quoted evidence."
   },
   {
     "stage": "gatekeeper",
@@ -2078,7 +2053,7 @@
     "event_id": "3c9e0d9b2dc6468521b6c5d4",
     "event_title": "Asian Startup Funding Fell In 2025 But Rose In Q4",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2089,6 +2064,15 @@
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7f8a78f98399b236c3b6fbc4",
+    "event_title": "Entropy Advisors Monthly Update: December 2025",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -2132,7 +2116,7 @@
     "event_id": "0b8d9f9ed7c8b6e1fcf5c470",
     "event_title": "LatAm Startup Funding Rebounds In 2025 As Mexico Sees Surge In Investment And VCs Remain Bullish On Region",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2146,24 +2130,6 @@
     "evidence_type": "none"
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "below_min_confidence",
-    "min_confidence": 0.6,
-    "confidence": 0.5833333333333334,
-    "sub_scores": {
-      "fit_score": 2,
-      "evidence_score": 2,
-      "actionability_score": 1,
-      "feasibility_score": 2
-    },
-    "title": "Pursue defense and simulation partnerships with Onebrief post-Series D and acquisition",
-    "target_company": "Onebrief",
-    "source_event_ids": [
-      "d3b1880e96c14be92ecf4cdf"
-    ]
-  },
-  {
     "stage": "critic",
     "decision": "discard",
     "title": "Engage Namaste Arbitrum / PYOR for India-focused Web3 education and ecosystem programs",
@@ -2171,49 +2137,49 @@
     "source_event_ids": [
       "958dc266d6f89313166626b6"
     ],
-    "feedback": "Evidence snippet does not include any call for external collaborators; recommended action is speculative."
+    "feedback": "Snippet only states that Namaste Arbitrum 2.0 focuses on education; no open program or partner call is quoted."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Explore treasury and RWA/risk tooling collaboration with Entropy Advisors and Arbitrum OAT",
-    "target_company": "Entropy Advisors",
-    "source_event_ids": [
-      "7f8a78f98399b236c3b6fbc4"
-    ],
-    "feedback": "No explicit vendor need or RFP in evidence; actionability is inferred from treasury activity."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Partner with Axia Network on Optimism governance research and tooling",
+    "title": "Partner with Axia Network for Optimism and multi-DAO governance initiatives",
     "target_company": "Axia Network",
     "source_event_ids": [
       "a966978a09dd9b1ec4531f3e",
       "32e70a05d5bdcf65faaeafd6"
     ],
-    "feedback": "Snippet mentions Axia's formation but offers no invitation for outside tooling or research partners."
+    "feedback": "Announcement of Axia Network continuation lacks any explicit invitation or integration need."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Offer AI customer-service integrations or channel partnerships to Flip after Series A",
-    "target_company": "Flip",
-    "source_event_ids": [
-      "f0675194632c79f9501828db"
-    ],
-    "feedback": "Series A funding news is hard-excluded; no partnership intake or program stated."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support Aave\u2013Pendle integration for new USDe/sUSDe PT tokens with risk and analytics tooling",
-    "target_company": "Aave / Pendle ecosystem",
+    "title": "Offer risk, analytics, or liquidity tooling around Aave\u2019s expanding support for PT USDe/sUSDe tokens",
+    "target_company": "Aave",
     "source_event_ids": [
       "d76991cd9d629f13790ea0e9",
       "f51c7d581e238dc514ea3eff"
     ],
-    "feedback": "Governance proposal lacks explicit request for external risk tooling; action is inferred, not evidenced."
+    "feedback": "Governance proposal to list new tokens does not explicitly request external risk or analytics partners; recommended action not grounded."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Pursue enterprise or government-focused partnerships with defense tech unicorn Onebrief",
+    "target_company": "Onebrief",
+    "source_event_ids": [
+      "d3b1880e96c14be92ecf4cdf"
+    ],
+    "feedback": "Funding news alone is insufficient; no partner/RFP/integration invitation in evidence."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore GTM or integration partnership with Flip for AI voice customer service",
+    "target_company": "Flip",
+    "source_event_ids": [
+      "f0675194632c79f9501828db"
+    ],
+    "feedback": "Series A raise does not constitute an explicit vendor need or open partnership call."
   },
   {
     "stage": "gatekeeper",
@@ -2249,15 +2215,6 @@
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "aa1e4ff6f876f04825f6a6c3",
-    "event_title": "Rewards Share Program & Committee Updates",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -2351,42 +2308,42 @@
     "evidence_type": "none"
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Aave V3 supply cap increase proposal for wrsETH and other assets",
-    "target_company": null,
-    "source_event_ids": [
-      "de47d01c872b7988c98e2dc4",
-      "9a77a5c7a10933f340dd4d4b"
-    ]
-  },
-  {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage The Tie post-acquisition of Stakin for institutional staking and infra services",
+    "title": "Engage The Tie\u2019s new infrastructure division post-Stakin acquisition",
     "target_company": "The Tie",
     "source_event_ids": [
       "788baf8e1f9c81746da39bd4"
     ],
-    "feedback": "Snippet only confirms an acquisition; it does not mention any need for external partners or tooling. Outreach rationale is speculative."
+    "feedback": "Evidence only confirms the acquisition; it does not state that The Tie is soliciting external partners or integrations. Recommended action is therefore ungrounded."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with ContributionDAO on institutional-grade ETH staking and stVault flows",
+    "title": "Partner with ContributionDAO on institutional ETH staking flows in Southeast Asia",
     "target_company": "ContributionDAO",
     "source_event_ids": [
       "fc26de026f45ce53c811348f"
     ],
-    "feedback": "Snippet shows ContributionDAO wants to become a professional operator, not that it is seeking outside vendors. Action not grounded in evidence."
+    "feedback": "Snippet only says ContributionDAO wants to become a Tier-1 operator; it does not invite external tooling or partnerships. Outreach not supported by evidence."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Offer risk, liquidity, or analytics support around Aave V3 cap increases",
+    "target_company": "Chaos Labs",
+    "source_event_ids": [
+      "de47d01c872b7988c98e2dc4",
+      "9a77a5c7a10933f340dd4d4b"
+    ],
+    "feedback": "Truncated snippet shows Chaos Labs proposing cap increases but contains no explicit need for outside risk/analytics vendors. Outreach unsubstantiated."
   },
   {
     "stage": "gatekeeper",
     "event_id": "e1d1639aa4c33673bd299a39",
     "event_title": "The Week\u2019s 10 Biggest Funding Rounds: xAI Leads As 2026 Is Off To A Brisk Start",
     "decision": "excluded",
-    "reason": "Funding-only content without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2395,7 +2352,7 @@
     "event_id": "be4737f96350d7b38cf99ecd",
     "event_title": "ZEC Rebounds 11%! Trump says he won\u2019t pardon Sam Bankman-Fried! Florida revisits it\u2019s Strategic Bitcoin Reserve!",
     "decision": "excluded",
-    "reason": "Price moves and market recaps without clear external action.",
+    "reason": "Price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2404,7 +2361,7 @@
     "event_id": "ab6640d185f089e89503c807",
     "event_title": "v2.32.0-rc.0",
     "decision": "excluded",
-    "reason": "Release candidate announcement without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2413,16 +2370,7 @@
     "event_id": "29e975a1f5130ca22279cd61",
     "event_title": "Budget Board Advisory Proposal for Governance Fund: Season 9",
     "decision": "excluded",
-    "reason": "Budget proposal without clear external action.",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "eace50dc54ab7a3ff791b967",
-    "event_title": "[TEMP CHECK] Onboard kBTC to Aave V3 Core Instance",
-    "decision": "excluded",
-    "reason": "Content without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2438,7 +2386,7 @@
     "event_id": "96825db51b3539e7b2aab8d2",
     "event_title": "v2.32.0-beta.2",
     "decision": "excluded",
-    "reason": "Release candidate announcement without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2447,7 +2395,7 @@
     "event_id": "0ba54f2676c5e5f364835669",
     "event_title": "v2.32.0-beta.1",
     "decision": "excluded",
-    "reason": "Release candidate announcement without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2456,7 +2404,7 @@
     "event_id": "449312863ff1d62f33bdfa0a",
     "event_title": "v2.32.0-beta.0",
     "decision": "excluded",
-    "reason": "Release candidate announcement without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2465,7 +2413,7 @@
     "event_id": "0e46a1f6518afa0cf8e09745",
     "event_title": "v2.31.3-ccip",
     "decision": "excluded",
-    "reason": "Version update without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2474,7 +2422,7 @@
     "event_id": "34e5004c81e55439327fa4b6",
     "event_title": "The ZCash situation explained! Interview with ZEC bull Mert! BTC below $90K! ZEC falls 19%!",
     "decision": "excluded",
-    "reason": "Market recap and opinion without clear external action.",
+    "reason": "Price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2483,7 +2431,7 @@
     "event_id": "a95125072b73cfe699a45326",
     "event_title": "S8 to S9 Council Budget Reprice Request",
     "decision": "excluded",
-    "reason": "Budget repricing request without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2492,31 +2440,9 @@
     "event_id": "f2435811228c4d502cc9be7b",
     "event_title": "POLL: Which conferences will you attend in 2026?",
     "decision": "excluded",
-    "reason": "Poll without clear external action.",
+    "reason": "Funding-only WITHOUT a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Optimism Season 9 Governance Processes and Buyback Proposal",
-    "target_company": null,
-    "source_event_ids": [
-      "241ae378f2f903f1bafdb5a4",
-      "2b08eaef6953fe6a50c3cd44",
-      "190d48ad07fcdfd507ac4835"
-    ]
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Engage with Arbitrum Audit Program to Support Ecosystem Projects",
-    "target_company": "Arbitrum",
-    "source_event_ids": [
-      "7f1a84e001c6f8600c94dbf2"
-    ],
-    "feedback": "Snippet does not show an open vendor intake or budget and is incomplete; recommended action not explicitly grounded."
   },
   {
     "stage": "gatekeeper",
@@ -2538,8 +2464,8 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "cc3a36694cbbf5443fa5b816",
-    "event_title": "First 2026 Dip! BTC at 92K! Morgan Stanley file for BTC, ETH & SOL ETFs! Hyperliquid Airdrop Speculation!",
+    "event_id": "c58a551dbd486c86332ad97c",
+    "event_title": "Chaos Labs Risk Stewards - Increase Supply Caps on Aave V3 - 07.01.26",
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
@@ -2547,20 +2473,20 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "1f5d0077a8454ebc8761a19c",
-    "event_title": "[TEMP CHECK] Aave and Bitcoin: A Treasury Strategy Built for Full Cycles (Year-Two Iteration)",
+    "event_id": "01b4efdefb6f64dd92a239cf",
+    "event_title": "Chaos Labs Risk Stewards - Increase Supply Caps on Aave V3 - 07.01.26",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
-    "event_id": "54d235c444c134d720dd38a2",
-    "event_title": "[TEMP CHECK] Aave and Bitcoin: A Treasury Strategy Built for Full Cycles (Year-Two Iteration)",
+    "event_id": "cc3a36694cbbf5443fa5b816",
+    "event_title": "First 2026 Dip! BTC at 92K! Morgan Stanley file for BTC, ETH & SOL ETFs! Hyperliquid Airdrop Speculation!",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -2645,45 +2571,45 @@
     "evidence_type": "none"
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Chaos Labs proposal to increase Aave V3 supply caps",
-    "target_company": "Aave",
-    "source_event_ids": [
-      "c58a551dbd486c86332ad97c",
-      "01b4efdefb6f64dd92a239cf"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Admission of Long Island Blockchain as Lido stVault Basic Operator",
-    "target_company": "Long Island Blockchain",
-    "source_event_ids": [
-      "92a3eb3d29137877bcdd630a"
-    ]
-  },
-  {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with DAMM to enhance DAMMop OP-denominated liquidity strategies",
+    "title": "Explore Collaboration with DAMM & WakeUp on DAMMop OP Liquidity Strategies",
     "target_company": "DAMM",
     "source_event_ids": [
       "f2d30e6f838538256c67cb9e"
     ],
-    "feedback": "Snippet only explains what DAMMop is; no request for partners or support. Recommended outreach is speculative and ungrounded."
+    "feedback": "No explicit request for partners or services; merely an announcement of fund launch. Evidence does not justify outreach."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Aave on tooling for v4 bluechip collateral market design",
+    "title": "Position Services Around Aave\u2019s v4 Bluechip Collateral Market Design",
     "target_company": "Aave",
     "source_event_ids": [
       "90571a6f074040ca47220442"
     ],
-    "feedback": "Snippet states Aave introduced a design framework but does not invite external vendors or specify an open program/RFP. Outreach suggestion is not directly supported."
+    "feedback": "Framework announcement lacks any external RFP or partner solicitation; fails explicit-evidence requirement."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support Aave\u2019s Exploration of Bitcoin-Native Treasury Strategies",
+    "target_company": "Aave",
+    "source_event_ids": [
+      "1f5d0077a8454ebc8761a19c",
+      "54d235c444c134d720dd38a2"
+    ],
+    "feedback": "Temp-check discussion does not yet seek vendors or partners; outreach would be speculative beyond 12-week horizon."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with Long Island Blockchain on Institutional Staking & stVault Growth",
+    "target_company": "Long Island Blockchain",
+    "source_event_ids": [
+      "92a3eb3d29137877bcdd630a"
+    ],
+    "feedback": "Admission as stVault operator is an internal milestone with no stated need for external services; no evidence of an open opportunity."
   },
   {
     "stage": "gatekeeper",
@@ -2809,7 +2735,17 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Aave Labs December 2025 development update (informational)",
+    "title": "Aave V1 aLINK rescue mission user request",
+    "target_company": "Aave DAO",
+    "source_event_ids": [
+      "b05cf7400067b546785e39e2"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Aave Labs December 2025 development progress update",
     "target_company": "Aave Labs",
     "source_event_ids": [
       "e1615d733c9dc78ac898af71"
@@ -2819,7 +2755,7 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Ethereum Uruguay Hackathon 2025 final report (grant already completed)",
+    "title": "Ethereum Uruguay 2025 Hackathon final report",
     "target_company": "Ethereum Uruguay / Arbitrum DAO",
     "source_event_ids": [
       "89fce852f892f0b83ede4dc2"
@@ -2829,7 +2765,7 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Invisible Garden Stylus Tooling Residency final grant report (informational)",
+    "title": "Invisible Garden Arbitrum Stylus Tooling Residency final grant report",
     "target_company": "Invisible Garden / Arbitrum DAO",
     "source_event_ids": [
       "92a342393be867dacb981987"
@@ -2843,175 +2779,17 @@
     "source_event_ids": [
       "4dd2b70d41bce0c1d71e33fb"
     ],
-    "feedback": "Snippet only states Blockops was admitted as an operator; no explicit ask or intake for partnerships. Secondary inference \u2192 discard."
+    "feedback": "Snippet only states operator admission; no explicit invitation or program for external partners. Recommended action is conjecture."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with Piconbello to support Lido stVault DVT operations and conservative-market staking",
+    "title": "Partner with Piconbello OU to reach conservative staking markets via Lido stVaults",
     "target_company": "Piconbello OU",
     "source_event_ids": [
       "d2fb145767b06d0bb6e1dc5c"
     ],
-    "feedback": "Same issue: admission as stVault operator does not constitute an actionable partnership surface in the snippet. Secondary inference."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Offer technical and governance support to Aave DAO for the V1 aLINK rescue mission",
-    "target_company": "Aave DAO",
-    "source_event_ids": [
-      "b05cf7400067b546785e39e2"
-    ],
-    "feedback": "The snippet only notes that a rescue mission has not been initiated; it does not explicitly solicit external support or a vendor. Lacks concrete procurement or partner need."
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "244451ad705db5b38c4741cc",
-    "event_title": "[TEMP CHECK] Pure-Collateral Only Product",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "6254fdfd6c789a20d9c90013",
-    "event_title": "[TEMP CHECK] Pure-Collateral Only Product",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "c0d19fb7bb8193fcd431d7ea",
-    "event_title": "Here's How to Fix Aave",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "6c0b51067b4b80be5f30772b",
-    "event_title": "V4 revenue model as strong as v3?",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "42cf3c5d4795cb14d3e77679",
-    "event_title": "DIP v1.7 Final Report: From Engagement to Rewards: A Comprehensive Analysis of the Delegate Incentives Program (May - October 2025)",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "c6e56842463b533d9d37ecd3",
-    "event_title": "Uniswap Foundation 990 filing",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "07fe09e41ee3f3dc0e686183",
-    "event_title": "Notrustverify.ch Delegate Platform",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "804a63418c82b3cc0cbba1f6",
-    "event_title": "Arbitrum GAM3 Awards Sponsorship (Grant Report)",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "29a15bf0f38ec18e6d40be58",
-    "event_title": "Devcon 8 is coming to Mumbai, India in November 2026",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "f413851acec6f905d6d5cff0",
-    "event_title": "The best stablecoin borrow rates on Arbitrum -- [Liquity v2]",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "50cfba86a82ea0e07c5b021d",
-    "event_title": "Hegota Upgrade EIP Proposal Timelines",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "40ef4526df65da42ba6e0591",
-    "event_title": "Cardano's November Hack Explained by Co-Founder Charles Hoskinson",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Optimism Season 8 Audit Grants Cycle 45 Results",
-    "target_company": "Optimism Collective",
-    "source_event_ids": [
-      "32fa612d5a07ad74f9716ebc",
-      "f3b536680b4bdd359aba35a1"
-    ]
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Engage Plumia Research Fellow on RPGF and Digital Public Goods Funding",
-    "target_company": "Plumia",
-    "source_event_ids": [
-      "df3866f214b25972772442dd"
-    ],
-    "feedback": "Snippet does not show any solicitation or request; outreach suggestion not grounded."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Offer Security & Governance Risk Services to Lido DAO After Wallet Compromise",
-    "target_company": "Lido DAO",
-    "source_event_ids": [
-      "d26022cc4627b8c61caac202"
-    ],
-    "feedback": "Security incident alone is secondary inference; no explicit vendor need or RFP in snippet."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Position Integration or Tooling Around Lido v3.0.0 Release",
-    "target_company": "Lido DAO",
-    "source_event_ids": [
-      "32f89a010f36b20e8de01d94"
-    ],
-    "feedback": "Release note lacks any explicit invitation for integrations or support; action not grounded."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support Optimism Education & Community Growth Content Initiative",
-    "target_company": "Optimism Collective",
-    "source_event_ids": [
-      "4c6abf160d42054988846fe7",
-      "f4430f4e95ad2071bbdf9070"
-    ],
-    "feedback": "Snippet only references funding mechanics, not a call for collaborators; outreach ungrounded."
+    "feedback": "Same issue: admission as Tier-1 operator does not equal a partnership surface. Outreach step is speculative."
   },
   {
     "stage": "gatekeeper",
@@ -3088,59 +2866,58 @@
     "event_id": "44fd60213cfcf3a03701818f",
     "event_title": "Charles Hoskinson Critiques US Government on Crypto Objectivity",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
     "event_id": "ab7856caf817a0e43b34b3e0",
     "event_title": "Charles Hoskinson Talks Trump's Impact on Crypto",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
     "event_id": "5dc23baebf262646074258d0",
     "event_title": "Coinbase & Robinhood Big Announcements! BTC falls then bounces!",
     "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "a89a9c12bd94cbb19edbe934",
-    "event_title": "Bridging Healthcare - RWA to bring $ 11 Billion volume to Optimism",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Aave PT-sUSDe-15JAN2026 Cap Increase Risk Stewardship",
-    "target_company": null,
-    "source_event_ids": [
-      "f90824fa36393ea6a7123dab"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Arbitrum Gaming Ventures Update and Growth Circles Report",
-    "target_company": null,
-    "source_event_ids": [
-      "df37dfdf429f149ec2b96ea2",
-      "9aa81a00264d17fdcfe13e95"
-    ]
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Aave Orbit Delegate Incentive Program for Governance & Risk Support",
-    "target_company": "Aave DAO",
+    "title": "Engage with Aave Orbit Delegate Compensation Program for 2026",
+    "target_company": "Aave",
     "source_event_ids": [
       "e22388e9762aaf91e90d1836"
     ],
-    "feedback": "Time-horizon breach: Orbit renewal is for H1 2026 (>12 weeks). No immediate call or intake makes it non-actionable now."
+    "feedback": "Renewal is for Q1\u2013Q2 2026 (>12 weeks away) and snippet does not show any current open call for vendors or delegates."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position Governance/Risk Services Around Aave V3 Plasma Cap Increases",
+    "target_company": "Aave",
+    "source_event_ids": [
+      "f90824fa36393ea6a7123dab"
+    ],
+    "feedback": "Supply-cap adjustment proposal does not explicitly seek external vendors; snippet provides no outward action surface."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with OrthoBridge on Healthcare RWA Infrastructure on Optimism/Ethereum/Base",
+    "target_company": "OrthoBridge",
+    "source_event_ids": [
+      "0df6d352cf1fd1c0696cbb8f",
+      "a89a9c12bd94cbb19edbe934"
+    ],
+    "feedback": "Snippet does not mention any open grant or partner request; evidence is insufficient to justify outreach."
   },
   {
     "stage": "gatekeeper",
@@ -3229,33 +3006,32 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support OrthoBridge in Optimism grant process and RWA healthcare buildout",
-    "target_company": "OrthoBridge",
-    "source_event_ids": [
-      "32c69ef0de1ad1c984c61096",
-      "664f7fcb7557c2eedf54a3fe"
-    ],
-    "feedback": "Evidence snippet only says the founder is seeking a grant; it does not show any call for external technical/compliance partners, so the recommended outreach is not grounded."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Engage Aave DAO on GHO liquidity and treasury management support",
+    "title": "Engage Aave DAO on GHO-focused treasury and liquidity strategy",
     "target_company": "Aave DAO",
     "source_event_ids": [
       "922ad03eb60a10126bd48cee"
     ],
-    "feedback": "Snippet merely notes Aave DAO\u2019s intent to acquire GHO; it does not explicitly request external liquidity or tooling support. Outreach proposal is speculative."
+    "feedback": "No open grant/RFP\u2014just a historical funding update. Recommended action is speculative and not grounded in snippet."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Offer analytics and optimization services around Velora\u2013Cowswap\u2013Aave partner fee integration",
-    "target_company": "Aave Labs / Aave DAO",
+    "title": "Offer complementary services to SEED for Arbitrum RAD program operations",
+    "target_company": "SEED (RAD Program Manager for Arbitrum)",
+    "source_event_ids": [
+      "225856bad5cf91d66703e4f4"
+    ],
+    "feedback": "Snippet only states SEED was already hired; no explicit unmet vendor need or RFP for additional services."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Leverage Velora\u2013Cowswap\u2013Aave integration for fee and flow optimization proposals",
+    "target_company": "Aave DAO",
     "source_event_ids": [
       "2529446e6801fd1b6ffcc0ca"
     ],
-    "feedback": "Snippet states a fee integration happened; no wording shows Aave or Velora seeking analytics partners. Recommended action is ungrounded."
+    "feedback": "Fee change is informational. No explicit request or program inviting outside proposals; outreach suggestion not grounded in snippet."
   },
   {
     "stage": "gatekeeper",
@@ -3277,10 +3053,21 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "46ce2a9e763fb65b34b41fd3",
-    "event_title": "Node Operator Admission: Solstice as stVault Professional Operator",
+    "event_id": "d5f0523a24b4ea1540a248c7",
+    "event_title": "Building for Optimism: ongoing educational and cultural public goods",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7edd7424f7afe4c52f2bce2c",
+    "event_title": "Lido CSM Dashboard",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -3296,8 +3083,8 @@
     "event_id": "6da6435f54d276e6a036fa6b",
     "event_title": "Codeknight Delegate Platform",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -3335,48 +3122,42 @@
     "reason": "missing_gate_result"
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Engage Everstake on institutional staking and stVault integrations",
-    "target_company": "Everstake",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Lido stVault Professional Operator Admissions and Oracle Funding",
+    "target_company": null,
     "source_event_ids": [
-      "6ad4ce68194534a07a2c4ad5"
-    ],
-    "feedback": "Snippet only states Everstake\u2019s new operator status; no explicit outreach surface or request for external services."
+      "4497d21c1a4ccb6583e609de",
+      "46ce2a9e763fb65b34b41fd3",
+      "6ad4ce68194534a07a2c4ad5",
+      "3465d9ae0768409bfce45008"
+    ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support Lido CSM Dashboard with integrations or advanced analytics",
-    "target_company": "Lido",
+    "title": "Partner with Arbitrum BLAZE Program to Support Liquidity-Backed Builders",
+    "target_company": "Arbitrum DAO",
     "source_event_ids": [
-      "7edd7424f7afe4c52f2bce2c"
+      "48e33b3dcbbe947a9e59e1c8"
     ],
-    "feedback": "Snippet merely describes existence of a dashboard\u2014no indication that maintainers are seeking integrations or outside help."
+    "feedback": "Snippet only states that BLAZE will deploy liquidity; no explicit request for external tooling or partners, so outreach is speculative."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Position security services for Lido\u2019s dedicated bug bounty reserve",
-    "target_company": "Lido Labs Foundation",
+    "title": "Offer Treasury and Risk Tooling to Arbitrum DAO and Foundation",
+    "target_company": "Arbitrum Foundation",
     "source_event_ids": [
-      "b704f49c4f3c179baf5bc40c"
+      "252f90bb2e81dafb912cf236"
     ],
-    "feedback": "Setting up an internal bug-bounty reserve does not itself request external vendors; evidence does not justify outreach."
+    "feedback": "Evidence merely notes an internal ETH transfer; no explicit vendor need or call for external treasury tools."
   },
   {
     "stage": "gatekeeper",
     "event_id": "6987c10d8fb61c48bb16c7c1",
     "event_title": "Devconnect Argentina Recap",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "c9d096c3adb44d2073c3edf2",
-    "event_title": "Introducing MetaMask Prediction Markets",
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
@@ -3395,15 +3176,6 @@
     "stage": "gatekeeper",
     "event_id": "d8d2385aa92a49a7108e32a9",
     "event_title": "Allocation Update - Q3 2025",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "1bf9bf6e81ba34fd00cda3f3",
-    "event_title": "Introducing MetaMask Transaction Shield",
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
@@ -3430,11 +3202,41 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage with Unified Safe Owner Management Across Superchain mission team",
-    "target_company": "Unified Safe Owner Management Across Superchain project team",
+    "title": "Explore integration and co-marketing around MetaMask Prediction Markets",
+    "target_company": "MetaMask",
+    "source_event_ids": [
+      "c9d096c3adb44d2073c3edf2"
+    ],
+    "feedback": "Evidence snippet does not mention MetaMask or an in-wallet prediction-market launch; claim is ungrounded."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with MetaMask on Transaction Shield security and support enhancements",
+    "target_company": "MetaMask",
+    "source_event_ids": [
+      "1bf9bf6e81ba34fd00cda3f3"
+    ],
+    "feedback": "Snippet provides a generic benefit statement and never references MetaMask Transaction Shield; no explicit grounding."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Apply or collaborate on Optimism Governance Fund mission for cross-chain Safe owner management",
+    "target_company": "Optimism Governance Fund / Mission team",
     "source_event_ids": [
       "c82b2fd63ae15953db54ff72"
     ],
-    "feedback": "Snippet lacks any explicit language that the mission team is seeking external collaborators or partners; outreach justification not grounded in evidence."
+    "feedback": "Evidence snippet ('Governance Fund Mission Application.') is too vague to prove an open, actionable program; insufficient grounding."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Integrate with MetaMask following Monad network support expansion",
+    "target_company": "MetaMask",
+    "source_event_ids": [
+      "bca0ff5b45d137a2a1d10fc8"
+    ],
+    "feedback": "Snippet does not explicitly mention MetaMask or Monad network support; claim is unsubstantiated."
   }
 ]

@@ -4,13 +4,13 @@ async function getAvailiableCategories(
   pool,
   availCategoryTableName,
   availCategoryTableCols,
-  reqID
+  reqID,
 ) {
   try {
     const { rows } = await pool.query(
       `SELECT ${availCategoryTableCols.category_name}, ${availCategoryTableCols.category_id}
       FROM ${availCategoryTableName}
-      WHERE ${availCategoryTableCols.min_subscription_to_unlock} = 'free'`
+      WHERE ${availCategoryTableCols.min_subscription_to_unlock} = 'free'`,
     );
 
     return {
@@ -28,7 +28,7 @@ async function getOpportunities(
   opportunitiesTableCols,
   session,
   sessionSecret,
-  reqID
+  reqID,
 ) {
   try {
     // Authenticate user
@@ -67,10 +67,10 @@ async function getOpportunities(
         ${opportunitiesTableCols.target_company},
         ${opportunitiesTableCols.sources}
       FROM ${opportunitiesTableName}
-      WHERE ${opportunitiesTableCols.for_email} = $1
-      ORDER BY ${opportunitiesTableCols.confidence} DESC, ${opportunitiesTableCols.time_found} DESC
+      ` + // WHERE ${opportunitiesTableCols.for_email} = $1
+        `ORDER BY ${opportunitiesTableCols.confidence} DESC, ${opportunitiesTableCols.time_found} DESC
       LIMIT 100`,
-      [userEmail]
+      [userEmail],
     );
 
     return {

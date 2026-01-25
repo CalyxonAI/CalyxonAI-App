@@ -1911,9 +1911,9 @@ def main() -> int:
     args = parser.parse_args()
 
     # Time horizon configuration (applies to ALL agents via prompt templating)
+    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
     horizon_weeks = int(args.time_horizon_weeks)
     horizon_str = f"1–{TIME_HORIZON_WEEKS} weeks"
-    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
     TIME_HORIZON_WEEKS = horizon_weeks
     TIME_HORIZON_STR = horizon_str
 
