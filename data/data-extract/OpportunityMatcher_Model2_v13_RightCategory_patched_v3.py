@@ -486,7 +486,7 @@ MIN_EVENTS_PER_BATCH = 3
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now().date().isoformat()
 
 
 def _json_safe(obj: Any) -> Any:
@@ -569,6 +569,8 @@ class Opportunity:
     sources: List[str]
     event_ids: str  # pipe-separated
     event_titles: str  # pipe-separated
+    event_url: str  # pipe-separated
+    db_time: int
 
 
 # ---------------------------
@@ -690,7 +692,6 @@ class DatabaseManager:
         query = f"""
             INSERT INTO {self.schema}.opportunities_events_centric (
                 opportunity_id,
-                for_email,
                 title,
                 summary,
                 reason,
@@ -703,9 +704,11 @@ class DatabaseManager:
                 target_company,
                 sources,
                 event_ids,
-                event_titles
+                event_titles,
+                event_url,
+                db_time
             ) VALUES (
-                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
+                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
             )
             ON CONFLICT (opportunity_id) DO NOTHING
         """
@@ -720,7 +723,6 @@ class DatabaseManager:
                             query,
                             (
                                 o.opportunity_id,
-                                "UNASSIGNED",
                                 o.title,
                                 o.summary,
                                 o.reason,
@@ -734,6 +736,8 @@ class DatabaseManager:
                                 o.sources,
                                 o.event_ids,
                                 o.event_titles,
+                                o.event_url,
+                                o.db_time,
                             ),
                         )
                 self.conn.commit()
@@ -1731,6 +1735,8 @@ def _consolidate_similar_opportunities(opps: List[Opportunity]) -> List[Opportun
                     sources=_merge_sources(merged.sources, cand.sources),
                     event_ids=_merge_pipe_fields(merged.event_ids, cand.event_ids),
                     event_titles=_merge_pipe_fields(merged.event_titles, cand.event_titles),
+                    event_url=_merge_pipe_fields(merged.event_url, cand.event_url),
+                    db_time=merged.db_time,
                 )
                 used[j] = True
 
@@ -1821,6 +1827,8 @@ def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> 
         "evidence_type",
         "evidence_snippet",
         "sources",
+        "event_url",
+        "db_time",
         "event_ids",
         "event_titles",
     ]
@@ -1842,6 +1850,8 @@ def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> 
                 "evidence_type": ev_type,
                 "evidence_snippet": ev_snip,
                 "sources": " | ".join(o.sources or []),
+                "event_url": o.event_url or "",
+                "db_time": o.db_time,
                 "event_ids": o.event_ids or "",
                 "event_titles": o.event_titles or "",
             })
@@ -2108,12 +2118,14 @@ def process_events_batch(
 
             sources: List[str] = []
             event_titles: List[str] = []
+            event_urls: List[str] = []
             # Map sources and titles from batch
             for eid in event_ids_list:
                 for ev in batch_events:
                     if ev.event_id == eid:
                         if ev.url:
                             sources.append(f"{ev.source}: {ev.url}" if ev.source else ev.url)
+                            event_urls.append(ev.url)
                         elif ev.source:
                             sources.append(ev.source)
                         if ev.title:
@@ -2145,6 +2157,8 @@ def process_events_batch(
                 sources=sources,
                 event_ids="|".join(event_ids_list),
                 event_titles="|".join(event_titles),
+                event_url="|".join(event_urls),
+                db_time=int(TIME_HORIZON_WEEKS),
             )
             all_opps.append(opport)
 

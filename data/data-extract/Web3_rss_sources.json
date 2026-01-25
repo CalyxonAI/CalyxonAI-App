@@ -563,5 +563,569 @@
     "url": "https://www.comp.xyz/c/markets/9.rss",
     "enabled": true,
     "source_type": "governance_grants"
+  },
+  {
+    "name": "Arbitrum Forum – Latest",
+    "url": "https://forum.arbitrum.foundation/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Arweave Forum – Latest",
+    "url": "https://forum.arweave.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Avalanche Forum – Latest",
+    "url": "https://forum.avax.network/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Balancer Forum – Latest",
+    "url": "https://forum.balancer.fi/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Bancor Governance Forum – Latest",
+    "url": "https://gov.bancor.network/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Compound Forum – Latest",
+    "url": "https://www.comp.xyz/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Cosmos Hub Forum – Latest",
+    "url": "https://forum.cosmos.network/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Curve Forum – Latest",
+    "url": "https://gov.curve.fi/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "ENS Forum – Latest",
+    "url": "https://discuss.ens.domains/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "EigenLayer Forum – Latest",
+    "url": "https://forum.eigenlayer.xyz/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Filecoin Forum – Latest",
+    "url": "https://discuss.filecoin.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Frax Forum – Latest",
+    "url": "https://gov.frax.finance/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "GMX Governance Forum – Latest",
+    "url": "https://gov.gmx.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "IPFS Forums – Latest",
+    "url": "https://discuss.ipfs.tech/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "MakerDAO Forum – Latest",
+    "url": "https://forum.makerdao.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "NEAR Forum – Latest",
+    "url": "https://gov.near.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Osmosis Community Hall – Latest",
+    "url": "https://forum.osmosis.zone/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Polkadot Forum – Latest",
+    "url": "https://forum.polkadot.network/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Polygon Forum – Latest",
+    "url": "https://forum.polygon.technology/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Rocket Pool Governance Forum – Latest",
+    "url": "https://dao.rocketpool.net/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Scroll Governance Forum – Latest",
+    "url": "https://forum.scroll.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Sky (Maker) Governance Forum – Latest",
+    "url": "https://forum.sky.money/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Solana Forum – Latest",
+    "url": "https://forum.solana.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Tezos Agora Forum – Latest",
+    "url": "https://forum.tezosagora.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Yearn Forum – Latest",
+    "url": "https://gov.yearn.finance/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "ZK Nation (zkSync) Forum – Latest",
+    "url": "https://forum.zknation.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "dYdX Forum – Latest",
+    "url": "https://dydx.forum/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Linea Community Forum – Latest",
+    "url": "https://community.linea.build/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Safe Community Forum – Latest",
+    "url": "https://forum.safe.global/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Starknet Community Forum – Latest",
+    "url": "https://community.starknet.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Ethereum Magicians Forum – Latest",
+    "url": "https://ethereum-magicians.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Arbitrum Forum – Grants discussions (archive)",
+    "url": "https://forum.arbitrum.foundation/c/archive/grants-discussions/11.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Optimism Forum – Grants category",
+    "url": "https://gov.optimism.io/c/grants/87.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Gitcoin Blog – RSS",
+    "url": "https://gitcoin.co/blog/feed",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "GitHub Releases: Aptos Core",
+    "url": "https://github.com/aptos-labs/aptos-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: AvalancheGo",
+    "url": "https://github.com/ava-labs/avalanchego/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Axelar Core",
+    "url": "https://github.com/axelarnetwork/axelar-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: BTCD",
+    "url": "https://github.com/btcsuite/btcd/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Bitcoin Core",
+    "url": "https://github.com/bitcoin/bitcoin/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Blockscout",
+    "url": "https://github.com/blockscout/blockscout/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Celestia App",
+    "url": "https://github.com/celestiaorg/celestia-app/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Celestia Node",
+    "url": "https://github.com/celestiaorg/celestia-node/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: CometBFT",
+    "url": "https://github.com/cometbft/cometbft/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: CosmWasm (wasmd)",
+    "url": "https://github.com/CosmWasm/wasmd/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Cosmos Hub (Gaia)",
+    "url": "https://github.com/cosmos/gaia/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Cosmos SDK",
+    "url": "https://github.com/cosmos/cosmos-sdk/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Curve UI",
+    "url": "https://github.com/curvefi/curve-ui/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: ENS Contracts",
+    "url": "https://github.com/ensdomains/ens-contracts/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: EigenLayer Contracts",
+    "url": "https://github.com/Layr-Labs/eigenlayer-contracts/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Ethereum Solidity",
+    "url": "https://github.com/ethereum/solidity/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Filecoin Lotus",
+    "url": "https://github.com/filecoin-project/lotus/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Foundry",
+    "url": "https://github.com/foundry-rs/foundry/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Hardhat",
+    "url": "https://github.com/NomicFoundation/hardhat/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Hermes IBC relayer",
+    "url": "https://github.com/informalsystems/hermes/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Hyperledger Besu",
+    "url": "https://github.com/hyperledger/besu/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: IBC-Go",
+    "url": "https://github.com/cosmos/ibc-go/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: IPFS Kubo",
+    "url": "https://github.com/ipfs/kubo/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Injective Core",
+    "url": "https://github.com/InjectiveLabs/injective-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: LND",
+    "url": "https://github.com/lightningnetwork/lnd/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: LayerZero v2",
+    "url": "https://github.com/LayerZero-Labs/LayerZero-v2/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: MetaMask Extension",
+    "url": "https://github.com/MetaMask/metamask-extension/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: MetaMask Snaps",
+    "url": "https://github.com/MetaMask/snaps/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Moonbeam",
+    "url": "https://github.com/PureStake/moonbeam/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: NEAR Core",
+    "url": "https://github.com/near/nearcore/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Nimbus (Eth2)",
+    "url": "https://github.com/status-im/nimbus-eth2/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Osmosis Chain",
+    "url": "https://github.com/osmosis-labs/osmosis/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Polkadot Node",
+    "url": "https://github.com/paritytech/polkadot/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Polygon Edge",
+    "url": "https://github.com/0xPolygon/polygon-edge/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Polygon zkEVM Node",
+    "url": "https://github.com/0xPolygonHermez/zkevm-node/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: RainbowKit",
+    "url": "https://github.com/rainbow-me/rainbowkit/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Safe Contracts",
+    "url": "https://github.com/safe-global/safe-contracts/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Safe Core SDK",
+    "url": "https://github.com/safe-global/safe-core-sdk/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Safe Transaction Service",
+    "url": "https://github.com/safe-global/safe-transaction-service/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Sei Chain",
+    "url": "https://github.com/sei-protocol/sei-chain/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Solana",
+    "url": "https://github.com/solana-labs/solana/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Starknet Cairo",
+    "url": "https://github.com/starkware-libs/cairo-lang/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Substrate",
+    "url": "https://github.com/paritytech/substrate/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Sui",
+    "url": "https://github.com/MystenLabs/sui/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Sushi BentoBox",
+    "url": "https://github.com/sushiswap/bentobox/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Sushi Trident",
+    "url": "https://github.com/sushiswap/trident/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Tenderly CLI",
+    "url": "https://github.com/Tenderly/tenderly-cli/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: The Graph Node",
+    "url": "https://github.com/graphprotocol/graph-node/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Uniswap Universal Router",
+    "url": "https://github.com/Uniswap/universal-router/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Uniswap v3 Core",
+    "url": "https://github.com/Uniswap/v3-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Uniswap v3 Periphery",
+    "url": "https://github.com/Uniswap/v3-periphery/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Viem",
+    "url": "https://github.com/wevm/viem/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Wagmi",
+    "url": "https://github.com/wevm/wagmi/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: WalletConnect Monorepo",
+    "url": "https://github.com/WalletConnect/walletconnect-monorepo/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: Wormhole",
+    "url": "https://github.com/wormhole-foundation/wormhole/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: blockscout-rs",
+    "url": "https://github.com/blockscout/blockscout-rs/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: ethers.js",
+    "url": "https://github.com/ethers-io/ethers.js/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: starknet.js",
+    "url": "https://github.com/starknet-io/starknet.js/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "GitHub Releases: web3.js",
+    "url": "https://github.com/web3/web3.js/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "ZK Nation – Governance category",
+    "url": "https://forum.zknation.io/c/governance/27.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
   }
 ]
