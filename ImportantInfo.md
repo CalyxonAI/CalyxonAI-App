@@ -30,7 +30,7 @@
   - `cameron@calyxonai.com` /
   - `info@calyxonai.com` /
 
-- **_CloudPanel_**: `admin` / `mRY1xrcLTduv#`
+- **_CloudPanel (https://72.62.17.210:8443/)_**: `admin` / `mRY1xrcLTduv#`
 
 - **_APIs_**:
 

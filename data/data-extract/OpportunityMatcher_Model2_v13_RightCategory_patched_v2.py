@@ -52,6 +52,7 @@ If you add DB columns later, update Opportunity + save_opportunities accordingly
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -61,6 +62,221 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+
+
+import hashlib
+from datetime import timedelta
+from pathlib import Path
+
+# ==========================================================
+# Hardcoded file paths (from Model2_v12)
+# - category_master.json sits in the same folder as this script
+# - Final_events.jsonl sits inside ./data (or ./Data) under this script folder
+# ==========================================================
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+# Prefer ./data, but support ./Data for Windows environments where it already exists.
+DATA_DIR = SCRIPT_DIR / "data"
+if not DATA_DIR.exists():
+    alt = SCRIPT_DIR / "Data"
+    if alt.exists():
+        DATA_DIR = alt
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Final events JSONL (hardcoded)
+_EVENTS_CANDIDATES = [
+    DATA_DIR / "Final_events.jsonl",
+    DATA_DIR / "final_events.jsonl",
+]
+FINAL_EVENTS_JSONL_PATH = next((pp for pp in _EVENTS_CANDIDATES if pp.exists()), _EVENTS_CANDIDATES[0])
+
+# Category master JSON (hardcoded)
+CATEGORY_MASTER_JSON_PATH = SCRIPT_DIR / "category_master.json"
+
+
+# ---------------------------
+# JSONL / Category File Loading
+# ---------------------------
+
+def _try_paths(path_str: str, candidates: List[str]) -> str:
+    """Return first existing path among provided candidates."""
+    if path_str and os.path.exists(path_str):
+        return path_str
+    for c in candidates:
+        if c and os.path.exists(c):
+            return c
+    return path_str
+
+
+def load_events_from_jsonl(path_str: str, days_back: int = 30, limit: Optional[int] = None) -> List["Event"]:
+    """Load events from a JSONL file (one JSON object per line).
+
+    Expected keys (best-effort): event_id, title, summary_text or summary,
+    body_text or description, published_at, source, url.
+    """
+    # Try a few common relative locations without requiring CLI usage.
+    path_str = _try_paths(path_str, [
+        "Final_events.jsonl",
+        "final_events.jsonl",
+        os.path.join("data", "Final_events.jsonl"),
+        os.path.join("data", "final_events.jsonl"),
+        os.path.join("Data", "Final_events.jsonl"),
+        os.path.join("Data", "final_events.jsonl"),
+        os.path.join(os.getcwd(), "data", "Final_events.jsonl"),
+        os.path.join(os.getcwd(), "Data", "Final_events.jsonl"),
+    ])
+    if not os.path.exists(path_str):
+        raise FileNotFoundError(f"events JSONL not found: {path_str}")
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=int(days_back))
+    events: List[Event] = []
+
+    def _parse_dt(v: Any) -> Optional[datetime]:
+        if v is None:
+            return None
+        if isinstance(v, datetime):
+            return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        if isinstance(v, (int, float)):
+            try:
+                return datetime.fromtimestamp(float(v), tz=timezone.utc)
+            except Exception:
+                return None
+        if isinstance(v, str):
+            s = v.strip()
+            if not s:
+                return None
+            try:
+                if s.endswith("Z"):
+                    s = s[:-1] + "+00:00"
+                dt = datetime.fromisoformat(s)
+                return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            except Exception:
+                return None
+        return None
+
+    with open(path_str, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except Exception:
+                continue
+
+            published_raw = obj.get("published_at") or obj.get("published") or obj.get("date") or obj.get("time")
+            dt = _parse_dt(published_raw)
+            if dt and dt < cutoff:
+                continue
+
+            event_id = obj.get("event_id") or obj.get("id") or obj.get("guid") or ""
+            if not event_id:
+                # stable fallback if missing
+                event_id = hashlib.sha1((obj.get("url") or line).encode("utf-8", errors="ignore")).hexdigest()[:24]
+
+            title = obj.get("title") or ""
+            summary = obj.get("summary_text") or obj.get("summary") or obj.get("rss_summary_text") or ""
+            body = obj.get("body_text") or obj.get("description") or obj.get("content") or ""
+            source = obj.get("source") or obj.get("source_name") or ""
+            url = obj.get("url") or obj.get("link") or ""
+
+            events.append(Event(
+                event_id=str(event_id),
+                title=title,
+                summary=summary,
+                description=body,
+                tags=[],
+                published_at=dt.isoformat() if dt else (published_raw or ""),
+                source=source,
+                url=url,
+            ))
+            if limit and len(events) >= limit:
+                break
+
+    # Sort newest first when dates are present
+    def _sort_key(e: Event):
+        try:
+            s = (e.published_at or "").replace("Z", "+00:00")
+            return datetime.fromisoformat(s) if s else datetime.min.replace(tzinfo=timezone.utc)
+        except Exception:
+            return datetime.min.replace(tzinfo=timezone.utc)
+
+    events.sort(key=_sort_key, reverse=True)
+    return events
+
+
+def load_categories_map(path_str: str) -> Dict[str, str]:
+    """Load categories map {category_id_or_text_id: category_name}.
+
+    Supports multiple shapes:
+    1) {"<id>":"<name>", ...}
+    2) [{"category_text_id":"...", "category_name":"..."}, ...]
+    3) {"version":"...", "categories":[{"category_id":..., "category_name":"...", "sector":"..."} , ...]}
+       (this is the current CalyxOnAI category_master.json shape)
+    """
+    path_str = _try_paths(path_str, [
+        "category_master.json",
+        os.path.join("data", "category_master.json"),
+        os.path.join("Data", "category_master.json"),
+        os.path.join(os.getcwd(), "data", "category_master.json"),
+        os.path.join(os.getcwd(), "Data", "category_master.json"),
+        os.path.join(os.getcwd(), "category_master.json"),
+    ])
+    if not os.path.exists(path_str):
+        return {}
+
+    with open(path_str, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    def _norm(x: Any) -> str:
+        return re.sub(r"\s+", " ", str(x or "").strip())
+
+    out: Dict[str, str] = {}
+
+    # Shape (3): top-level dict with "categories": [...]
+    if isinstance(data, dict) and isinstance(data.get("categories"), list):
+        for r in data.get("categories", []) or []:
+            if not isinstance(r, dict):
+                continue
+            cid = r.get("category_id")
+            sector = r.get("sector")
+            name = r.get("category_name") or r.get("name") or r.get("label") or sector or cid
+            name_n = _norm(name)
+            if cid is not None and _norm(cid):
+                out[_norm(cid)] = name_n
+            if sector is not None and _norm(sector):
+                # Also expose sector as an alias ID; helps downstream categorization.
+                out[_norm(sector)] = name_n
+        return out
+
+    # Shape (1): simple dict map
+    if isinstance(data, dict):
+        return {_norm(k): _norm(v) for k, v in data.items() if _norm(k)}
+
+    # Shape (2): list of dict rows
+    if isinstance(data, list):
+        for r in data:
+            if not isinstance(r, dict):
+                continue
+            tid = (
+                r.get("category_text_id")
+                or r.get("text_id")
+                or r.get("category_id")
+                or r.get("id")
+                or r.get("key")
+            )
+            name = (
+                r.get("category_name")
+                or r.get("name")
+                or r.get("label")
+                or r.get("category")
+                or tid
+            )
+            tid_n = _norm(tid)
+            if tid_n:
+                out[tid_n] = _norm(name)
+
+    return out
 
 # ---------------------------
 # Reachability / Realism Gate (Client Feedback)
@@ -116,6 +332,18 @@ def enforce_verbatim_snippet(snippet: Optional[str], max_words: int = 20) -> Opt
     if len(words) > max_words:
         s = " ".join(words[:max_words])
     return s.strip() or None
+
+
+
+def slice_body_for_gatekeeper(desc: Optional[str], head: int = 3500, tail: int = 1500) -> str:
+    """Return first `head` + last `tail` characters of desc for Gatekeeper grounding.
+    Total default size = 5,000 chars (3,500 head + 1,500 tail), preserving top context and bottom intake/contact lines.
+    If desc is shorter than head+tail, return as-is.
+    """
+    s = (desc or "")
+    if len(s) <= head + tail:
+        return s
+    return s[:head] + "\n...\n" + s[-tail:]
 
 
 def slice_body_for_finder(desc: Optional[str], head: int = 4000, tail: int = 4000) -> str:
@@ -246,6 +474,10 @@ DEFAULT_MAX_EVENTS_PER_BATCH = 20
 DEFAULT_MAX_OUTPUT_TOKENS = 2200
 DEFAULT_MIN_CONFIDENCE = 0.60
 
+
+# Time horizon (weeks) used across ALL agent prompts; overridden by CLI flag --time-horizon-weeks
+TIME_HORIZON_WEEKS = 12
+TIME_HORIZON_STR = "1–12 weeks"
 MAX_OPENAI_RETRIES = 3
 OPENAI_RETRY_BACKOFF = 3.0
 
@@ -337,6 +569,7 @@ class Opportunity:
     sources: List[str]
     event_ids: str  # pipe-separated
     event_titles: str  # pipe-separated
+    event_urls: str  # pipe-separated
 
 
 # ---------------------------
@@ -458,7 +691,6 @@ class DatabaseManager:
         query = f"""
             INSERT INTO {self.schema}.opportunities_events_centric (
                 opportunity_id,
-                for_email,
                 title,
                 summary,
                 reason,
@@ -473,7 +705,7 @@ class DatabaseManager:
                 event_ids,
                 event_titles
             ) VALUES (
-                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
+                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
             )
             ON CONFLICT (opportunity_id) DO NOTHING
         """
@@ -488,7 +720,6 @@ class DatabaseManager:
                             query,
                             (
                                 o.opportunity_id,
-                                "UNASSIGNED",
                                 o.title,
                                 o.summary,
                                 o.reason,
@@ -818,11 +1049,29 @@ Task: create intelligent batches (<=40 events each), returning event_ids and a b
 
         parsed = json.loads(raw)
         event_map = {ev.event_id: ev for ev in events}
+        # IMPORTANT: Never drop events due to an incomplete or malformed model response.
+        # The LLM may omit some event_ids or repeat them across batches; we must enforce:
+        # - every event appears in exactly one batch
         batches: List[List[Event]] = []
+        assigned: set[str] = set()
+
         for b in parsed.get("batches", []):
-            batch_events = [event_map[eid] for eid in b.get("event_ids", []) if eid in event_map]
+            batch_ids = b.get("event_ids", []) or []
+            batch_events: List[Event] = []
+            for eid in batch_ids:
+                if eid in event_map and eid not in assigned:
+                    batch_events.append(event_map[eid])
+                    assigned.add(eid)
             if batch_events:
                 batches.append(batch_events)
+
+        # Add any missing/unassigned events as simple chunks (preserves recall).
+        missing_ids = [eid for eid in event_map.keys() if eid not in assigned]
+        if missing_ids:
+            for i in range(0, len(missing_ids), max_batch_size):
+                chunk_ids = missing_ids[i : i + max_batch_size]
+                batches.append([event_map[eid] for eid in chunk_ids])
+
         return batches or [events]
 
     except Exception as e:
@@ -852,7 +1101,7 @@ def call_gatekeeper(
             "event_id": ev.event_id,
             "title": ev.title or "",
             "summary": ev.summary or "",
-            "description": (ev.description or "")[:4000],
+            "description": slice_body_for_gatekeeper(ev.description),
             "source": ev.source or "",
             "url": ev.url or "",
         }
@@ -948,7 +1197,7 @@ def call_finder(
             }
         )
 
-    system_prompt = """You are a business development analyst generating *client-gate compliant* opportunities.
+    system_prompt = f"""You are a business development analyst generating *client-gate compliant* opportunities.
 
 NON-NEGOTIABLE RULES:
 1) You are ONLY given events that already passed Gatekeeper.
@@ -964,7 +1213,8 @@ De-duplication:
 Sub-scores (0-3 each):
 - fit_score: commercial fit (generic BD fit is ok, but be conservative)
 - evidence_score: how explicit the evidence is (3=explicit named partnership/integration/RFP)
-- actionability_score: can you do a concrete next step within 1–12 weeks?
+- actionability_score: can you do a concrete next step within {TIME_HORIZON_STR}?
+  (If action is likely >{TIME_HORIZON_WEEKS} weeks, score this low.)
 - feasibility_score: realistic access and timeline
 
 Do NOT output confidence directly; output sub_scores and the caller will compute confidence deterministically.
@@ -1021,7 +1271,14 @@ def call_critic(
     opportunities: List[Dict[str, Any]],
     tracker: Optional[TokenTracker] = None,
 ) -> Dict[str, Any]:
-    """Compliance-first critic."""
+    """Compliance-first critic.
+
+    Hardening:
+    - Reject empty / whitespace responses before JSON parsing.
+    - Retry once at temperature=0 (same model) to mitigate transient/truncation issues.
+    - Fallback to o3-mini if primary critic fails.
+    - Final fallback returns a safe neutral rating with no item-level feedback.
+    """
 
     # Provide critic only the fields relevant to compliance and grounding
     keys = [
@@ -1040,7 +1297,7 @@ def call_critic(
     ]
     short = [{k: o.get(k) for k in keys} for o in opportunities]
 
-    system_prompt = """You are a compliance critic for business opportunities.
+    system_prompt = f"""You are a compliance critic for business opportunities.
 
 Your job is to enforce the client rules:
 - If evidence is not explicit or the evidence_snippet does not support the claim → DISCARD.
@@ -1058,7 +1315,11 @@ Be strict: prefer DISCARD over weak REFRAME.
 
 REALISM / REACHABILITY HARD RULE (PILOT-CRITICAL):
 - If you cannot plausibly imagine this opportunity receiving a reply from a
-  partnerships / business development inbox within ~2 weeks → DISCARD.
+  partnerships / business development inbox within ~{TIME_HORIZON_WEEKS} weeks → DISCARD.
+
+TIME HORIZON (NON-NEGOTIABLE):
+- The opportunity must be actionable within {TIME_HORIZON_STR}.
+- If the best realistic next step is likely >{TIME_HORIZON_WEEKS} weeks away, or timing is speculative/unclear → DISCARD.
 
 This includes (must discard):
 - Pitching mega-institutions or regulators without an explicit partner intake,
@@ -1082,32 +1343,53 @@ This rule OVERRIDES phrasing quality, novelty, confidence, and sub-scores.
 
 Return your evaluation per schema."""
 
-    try:
-        resp = client.chat.completions.create(
-            model=model,
-            messages=[
+    def _attempt(m: str, attempt_label: str) -> Dict[str, Any]:
+        # NOTE: Some reasoning models (e.g., o3 / o3-mini) do not support temperature control.
+        # For maximum compatibility, only pass temperature when supported.
+        create_kwargs = {
+            "model": m,
+            "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            response_format={"type": "json_schema", "json_schema": openai_feedback_schema_v2()},
-            max_completion_tokens=2400,
-        )
+            "response_format": {"type": "json_schema", "json_schema": openai_feedback_schema_v2()},
+            "max_completion_tokens": 2400,
+        }
+        if m not in {"o3", "o3-mini"}:
+            create_kwargs["temperature"] = 0.0
+
+        resp = client.chat.completions.create(**create_kwargs)
         if tracker:
-            tracker.add_usage(resp.usage, model)
-        raw = resp.choices[0].message.content
+            tracker.add_usage(resp.usage, m)
+
+        raw = (resp.choices[0].message.content or "").strip()
+        if not raw:
+            raise ValueError(f"Empty critic response ({attempt_label})")
         return json.loads(raw)
-    except Exception as e:
-        print(f"WARNING: Critic failed: {e}")
-        if model == "o3":
-            try:
-                return call_critic(client, "o3-mini", opportunities, tracker)
-            except Exception:
-                pass
-        return {"overall_rating": 5, "overall_feedback": "Critic failed", "opportunity_feedback": []}
+
+    # Primary model: try twice (often resolves transient empty/truncated responses)
+    try:
+        return _attempt(model, f"{model}/try1")
+    except Exception as e1:
+        print(f"  [Critic] WARNING: Critic failed: {e1}")
+        try:
+            return _attempt(model, f"{model}/try2")
+        except Exception as e2:
+            print(f"  [Critic] WARNING: Critic failed (retry): {e2}")
+
+    # Fallback: o3-mini (only if not already using it)
+    if model != "o3-mini":
+        try:
+            return _attempt("o3-mini", "o3-mini/try1")
+        except Exception as e3:
+            print(f"  [Critic] WARNING: Critic failed (o3-mini): {e3}")
+
+    return {"overall_rating": 5, "overall_feedback": "Critic failed", "opportunity_feedback": []}
 
 
 # ---------------------------
 # Agent: Refiner
+
 # ---------------------------
 
 def call_refiner(
@@ -1134,19 +1416,17 @@ def call_refiner(
             }
         )
 
-    system_prompt = """You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
+    system_prompt = f"""You are the REFINER agent. Produce a final, client-gate compliant opportunity set.
 
-Rules:
-- Use only gated events provided.
-- Must include evidence_snippet verbatim (use provided gate evidence).
-- recommended_action only if is_opportunity=true and must be grounded in evidence.
-- Prefer fewer, higher-quality outputs.
-- Avoid duplicates.
-
-Use critic feedback to:
-- discard non-compliant items
-- reframe opportunities into compliant, grounded versions
-- optionally introduce better opportunities from the gated events if you can justify them
+NON-NEGOTIABLE CONSTRAINTS (prevents inference regression):
+1) You may ONLY operate on the ORIGINAL OPPORTUNITIES provided.
+   - You can DISCARD or REFRAME them, but DO NOT introduce new opportunities.
+2) You must NOT add new companies, new partnerships, new products, or new claims.
+   If a claim is not supported by the provided evidence_snippet, remove it.
+3) evidence_snippet MUST be verbatim and MUST be taken exactly from gate evidence.
+4) recommended_action is ONLY allowed when is_opportunity=true AND must be explicitly justified by the exact words in evidence_snippet.
+5) TIME HORIZON: actionable within {TIME_HORIZON_STR} only.
+6) Prefer DISCARD over weak REFRAME.
 
 Output only JSON per schema."""
 
@@ -1194,12 +1474,33 @@ def normalize_key(s: str) -> str:
     return s
 
 
+EVIDENCE_TYPE_LINE_RE = re.compile(r"^Evidence type:\s*(.+)$", re.MULTILINE)
+EVIDENCE_SNIPPET_LINE_RE = re.compile(r"^Evidence snippet:\s*(.+)$", re.MULTILINE)
+
+
+def extract_evidence_type_from_reason(reason_block: str) -> str:
+    """Extract evidence type from the structured reason block (best-effort)."""
+    m = EVIDENCE_TYPE_LINE_RE.search(reason_block or "")
+    if not m:
+        return ""
+    return normalize_key(m.group(1))
+
+
+def extract_evidence_snippet_from_reason(reason_block: str) -> str:
+    """Extract evidence snippet from the structured reason block (best-effort)."""
+    m = EVIDENCE_SNIPPET_LINE_RE.search(reason_block or "")
+    if not m:
+        return ""
+    return (m.group(1) or "").strip()
+
+
 def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
     """Deduplicate opportunities.
 
-    Client feedback: duplicates erode pilot credibility. We dedupe more aggressively:
+    Client feedback: duplicates erode pilot credibility. We dedupe more aggressively and later (post-structuring):
     1) Exact/near-exact duplicates by overlapping event_ids (any overlap) → keep highest confidence.
-    2) Secondary key by (target_company + normalized title) → keep highest confidence.
+    2) Fallback key by (target_company + normalized title) → keep highest confidence.
+    3) Strong key by (target_company + primary category + evidence_type + normalized action) → keep highest confidence.
     """
     if not opps:
         return []
@@ -1220,13 +1521,263 @@ def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
             seen_event_sets.append(o_set)
 
     # 2) target_company + normalized title fallback
-    best: Dict[str, Opportunity] = {}
+    best_title: Dict[str, Opportunity] = {}
     for o in kept:
         key = f"{normalize_key(o.target_company or '')}||{normalize_key(o.title)}"
-        if key not in best or o.confidence > best[key].confidence:
-            best[key] = o
+        if key not in best_title or o.confidence > best_title[key].confidence:
+            best_title[key] = o
 
-    return list(best.values())
+    # 3) target_company + category + evidence_type + action (late-stage structured dedup)
+    best_structured: Dict[str, Opportunity] = {}
+    for o in best_title.values():
+        primary_cat = normalize_key((o.categories or [""])[0])
+        ev_type = extract_evidence_type_from_reason(o.reason)
+        action = normalize_key(o.suggested_outreach_angle or "")
+        if len(action) > 120:
+            action = action[:120]
+        key = f"{normalize_key(o.target_company or '')}||{primary_cat}||{ev_type}||{action}"
+        if key not in best_structured or o.confidence > best_structured[key].confidence:
+            best_structured[key] = o
+
+    return list(best_structured.values())
+
+
+# ---------------------------
+# Finalizer (post-processing) — keep 5-agent logic intact
+# ---------------------------
+
+def _tokenize_simple(text: str) -> List[str]:
+    t = normalize_key(text or "")
+    t = re.sub(r"[^a-z0-9 ]+", " ", t)
+    stop = {"the", "a", "an", "and", "or", "to", "of", "for", "in", "on", "with", "by", "from", "as", "at", "into", "via"}
+    return [x for x in t.split() if x and x not in stop]
+
+
+def _jaccard(a: List[str], b: List[str]) -> float:
+    sa, sb = set(a), set(b)
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / max(1, len(sa | sb))
+
+
+def _merge_pipe_fields(a: str, b: str) -> str:
+    """Union two pipe-separated strings preserving order (best-effort)."""
+    seen: set = set()
+    out: List[str] = []
+    for part in (a or "").split("|"):
+        p = part.strip()
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    for part in (b or "").split("|"):
+        p = part.strip()
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    return "|".join(out)
+
+
+def _merge_sources(a: List[str], b: List[str]) -> List[str]:
+    seen: set = set()
+    out: List[str] = []
+    for s in (a or []):
+        ss = (s or "").strip()
+        if ss and ss not in seen:
+            seen.add(ss)
+            out.append(ss)
+    for s in (b or []):
+        ss = (s or "").strip()
+        if ss and ss not in seen:
+            seen.add(ss)
+            out.append(ss)
+    return out
+
+
+def _consolidate_similar_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
+    """Consolidate near-duplicates after the main dedupe step.
+
+    Goal: merge cases like 'Newrez' where two distinct URLs/events describe the same opportunity.
+    We only merge within the same (target_company + primary_category) bucket and require
+    meaningful similarity between the recommended actions or titles.
+    """
+    if not opps:
+        return []
+
+    buckets: Dict[str, List[Opportunity]] = {}
+    for o in opps:
+        primary_cat = normalize_key((o.categories or [""])[0])
+        key = f"{normalize_key(o.target_company or '')}||{primary_cat}"
+        buckets.setdefault(key, []).append(o)
+
+    consolidated: List[Opportunity] = []
+    for _, items in buckets.items():
+        # Sort high confidence first; we keep the strongest record as the base.
+        items = sorted(items, key=lambda x: x.confidence, reverse=True)
+        used = [False] * len(items)
+        for i, base in enumerate(items):
+            if used[i]:
+                continue
+            used[i] = True
+            base_action_toks = _tokenize_simple(base.suggested_outreach_angle)
+            base_title_toks = _tokenize_simple(base.title)
+            base_ev_type = extract_evidence_type_from_reason(base.reason)
+            base_ev_snip = extract_evidence_snippet_from_reason(base.reason)
+
+            merged = base
+            for j in range(i + 1, len(items)):
+                if used[j]:
+                    continue
+                cand = items[j]
+
+                # Only merge if evidence types match OR the action similarity is high.
+                cand_ev_type = extract_evidence_type_from_reason(cand.reason)
+                action_sim = _jaccard(base_action_toks, _tokenize_simple(cand.suggested_outreach_angle))
+                title_sim = _jaccard(base_title_toks, _tokenize_simple(cand.title))
+
+                should_merge = False
+                if base_ev_type and cand_ev_type and base_ev_type == cand_ev_type and (action_sim >= 0.45 or title_sim >= 0.55):
+                    should_merge = True
+                elif action_sim >= 0.60:
+                    should_merge = True
+                elif title_sim >= 0.75:
+                    should_merge = True
+
+                if not should_merge:
+                    continue
+
+                # Merge cand into merged (keep merged's title/action; union sources/event ids/titles)
+                merged = Opportunity(
+                    opportunity_id=merged.opportunity_id,
+                    title=merged.title,
+                    summary=merged.summary,
+                    reason=_merge_reason_blocks(merged.reason, cand.reason),
+                    who_to_contact=merged.who_to_contact or cand.who_to_contact,
+                    suggested_outreach_angle=merged.suggested_outreach_angle or cand.suggested_outreach_angle,
+                    categories=list(dict.fromkeys((merged.categories or []) + (cand.categories or []))),
+                    time_found=merged.time_found,
+                    confidence=max(merged.confidence, cand.confidence),
+                    tags=list(dict.fromkeys((merged.tags or []) + (cand.tags or []))),
+                    target_company=merged.target_company or cand.target_company,
+                    sources=_merge_sources(merged.sources, cand.sources),
+                    event_ids=_merge_pipe_fields(merged.event_ids, cand.event_ids),
+                    event_titles=_merge_pipe_fields(merged.event_titles, cand.event_titles),
+                    event_urls=_merge_pipe_fields(merged.event_urls, cand.event_urls),
+                )
+                used[j] = True
+
+            consolidated.append(merged)
+
+    # Preserve a stable order for downstream: confidence desc
+    consolidated = sorted(consolidated, key=lambda x: x.confidence, reverse=True)
+    return consolidated
+
+
+def _merge_reason_blocks(a: str, b: str, max_extra_chars: int = 600) -> str:
+    """Merge two structured reason blocks without bloating.
+
+    We keep the 'a' block intact and append a small 'Additional evidence' section if b contains
+    a different evidence snippet or source detail.
+    """
+    a = (a or "").strip()
+    b = (b or "").strip()
+    if not a:
+        return b
+    if not b:
+        return a
+
+    a_snip = extract_evidence_snippet_from_reason(a)
+    b_snip = extract_evidence_snippet_from_reason(b)
+    if b_snip and b_snip != a_snip and b_snip not in a:
+        extra = f"\nAdditional evidence snippet: {enforce_verbatim_snippet(b_snip, max_words=22) or b_snip}"
+        if len(extra) > max_extra_chars:
+            extra = extra[:max_extra_chars]
+        return a + extra
+    return a
+
+
+def finalize_opportunities(opps: List[Opportunity]) -> Tuple[List[Opportunity], List[Opportunity], List[Opportunity]]:
+    """Post-processing Finalizer.
+
+    - Consolidate near-duplicates (e.g., Newrez showing twice across different sources).
+    - Apply a deterministic KEEP/WATCHLIST/DROP policy without modifying any agent logic.
+
+    Returns: (keep, watchlist, dropped)
+    """
+    opps = _consolidate_similar_opportunities(opps)
+
+    keep: List[Opportunity] = []
+    watch: List[Opportunity] = []
+    drop: List[Opportunity] = []
+
+    for o in opps:
+        primary_cat = (o.categories or [""])[0]
+        cat_norm = normalize_key(primary_cat)
+        ev_type = extract_evidence_type_from_reason(o.reason)
+        ev_snip = extract_evidence_snippet_from_reason(o.reason)
+
+        # Drop policy-heavy items that lack a concrete, near-term BD hook.
+        if ("regulat" in cat_norm or "policy" in cat_norm or "compliance" in cat_norm or ev_type == "regulatory_or_compliance_update"):
+            mega = is_mega_counterparty(o.target_company or "") or is_mega_counterparty(o.title)
+            if mega and not has_open_motion(ev_type, ev_snip, title=o.title, target_company=o.target_company or ""):
+                drop.append(o)
+                continue
+
+        # Funding-only items without clear external action are watchlist at best.
+        if ("fund" in cat_norm or "investment" in cat_norm) and not has_open_motion(ev_type, ev_snip, title=o.title, target_company=o.target_company or ""):
+            watch.append(o)
+            continue
+
+        # Vertical-dependent items: keep as watchlist (can be promoted based on ICP).
+        if any(k in cat_norm for k in ["ticket", "entertain", "gaming", "nft"]):
+            watch.append(o)
+            continue
+
+        keep.append(o)
+
+    return keep, watch, drop
+
+
+def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> None:
+    """Write an opportunities CSV for operator review.
+
+    This is a lightweight reporting artifact; it does not affect DB writes.
+    """
+    fieldnames = [
+        "status",
+        "confidence",
+        "title",
+        "target_company",
+        "primary_category",
+        "suggested_outreach_angle",
+        "evidence_type",
+        "evidence_snippet",
+        "sources",
+        "event_url",
+        "event_ids",
+        "event_titles",
+    ]
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        for o in sorted(opps, key=lambda x: x.confidence, reverse=True):
+            primary_cat = (o.categories or [""])[0]
+            ev_type = extract_evidence_type_from_reason(o.reason)
+            ev_snip = extract_evidence_snippet_from_reason(o.reason)
+            w.writerow({
+                "status": status,
+                "confidence": f"{o.confidence:.3f}",
+                "title": o.title,
+                "target_company": o.target_company or "",
+                "primary_category": primary_cat,
+                "suggested_outreach_angle": o.suggested_outreach_angle or "",
+                "evidence_type": ev_type,
+                "evidence_snippet": ev_snip,
+                "sources": " | ".join(o.sources or []),
+                "event_url": o.event_urls or "",
+                "event_ids": o.event_ids or "",
+                "event_titles": o.event_titles or "",
+            })
 
 
 def build_reason_block(reason: str, evidence_type: str, evidence_snippet: str) -> str:
@@ -1258,13 +1809,23 @@ def process_events_batch(
 ) -> int:
     all_opps: List[Opportunity] = []
     all_gate_results: List[Dict[str, Any]] = []  # Track all gatekeeper outputs
+    rejection_audit: List[Dict[str, Any]] = []   # Track downstream rejects (coverage/recall diagnostics)
 
     total_events = len(events)
     print(f"[OpportunityMatcher] Processing {total_events} events...")
 
-    print("[OpportunityMatcher] [Batcher] Grouping related events...")
-    intelligent_batches = batch_related_events(client, finder_model, events, max_events_per_batch, tracker)
-    print(f"[OpportunityMatcher] [Batcher] Created {len(intelligent_batches)} batches\n")
+    # IMPORTANT: Do NOT use the LLM batcher for production runs.
+    # It can return a strict subset of events (effectively dropping items).
+    # We intentionally keep all events by using deterministic chunking.
+    print("[OpportunityMatcher] [Chunker] Creating fixed-size batches (no event dropping)...")
+    intelligent_batches = [
+        events[i : i + max_events_per_batch]
+        for i in range(0, len(events), max_events_per_batch)
+    ]
+    total_in_batches = sum(len(b) for b in intelligent_batches)
+    print(
+        f"[OpportunityMatcher] [Chunker] Created {len(intelligent_batches)} batches | total_in_batches={total_in_batches} (expected={len(events)})\n"
+    )
 
     for batch_num, batch_events in enumerate(intelligent_batches, 1):
         print(f"[OpportunityMatcher] Batch {batch_num}/{len(intelligent_batches)} ({len(batch_events)} events)...")
@@ -1296,11 +1857,27 @@ def process_events_batch(
             gr = gate_map.get(ev.event_id)
             if not gr:
                 excluded += 1
+                rejection_audit.append({
+                    "stage": "gatekeeper",
+                    "event_id": ev.event_id,
+                    "event_title": ev.title or "",
+                    "decision": "excluded",
+                    "reason": "missing_gate_result",
+                })
                 continue
             if gr.passes():
                 gated.append((ev, gr))
             else:
                 excluded += 1
+                rejection_audit.append({
+                    "stage": "gatekeeper",
+                    "event_id": ev.event_id,
+                    "event_title": ev.title or "",
+                    "decision": "excluded",
+                    "reason": gr.hard_exclusion_reason if gr.hard_exclusion else ("no_qualifying_evidence" if gr.evidence_type == "none" else "no_verbatim_evidence"),
+                    "hard_exclusion": gr.hard_exclusion,
+                    "evidence_type": gr.evidence_type,
+                })
 
         print(f"  [Gatekeeper] Passed: {len(gated)} | Excluded: {excluded}")
         if not gated:
@@ -1324,12 +1901,31 @@ def process_events_batch(
             if not o.get("is_opportunity", False):
                 filtered_reasons["not_opportunity"] += 1
                 print(f"    DEBUG: Filtered '{o.get('title', 'Untitled')[:50]}' - is_opportunity=False")
+                rejection_audit.append({
+                    "stage": "finder",
+                    "decision": "filtered",
+                    "reason": "is_opportunity_false",
+                    "title": o.get("title", ""),
+                    "target_company": o.get("target_company"),
+                    "source_event_ids": o.get("source_event_ids", []),
+                })
                 continue
             sub = o.get("sub_scores", {}) or {}
             conf = confidence_from_subscores(sub)
             if conf < min_confidence:
                 filtered_reasons["low_confidence"] += 1
                 print(f"    DEBUG: Filtered '{o.get('title', 'Untitled')[:50]}' - confidence={conf:.3f} (sub_scores: {sub})")
+                rejection_audit.append({
+                    "stage": "finder",
+                    "decision": "filtered",
+                    "reason": "below_min_confidence",
+                    "min_confidence": float(min_confidence),
+                    "confidence": float(conf),
+                    "sub_scores": sub,
+                    "title": o.get("title", ""),
+                    "target_company": o.get("target_company"),
+                    "source_event_ids": o.get("source_event_ids", []),
+                })
                 continue
             o["confidence"] = conf
             filtered.append(o)
@@ -1356,6 +1952,14 @@ def process_events_batch(
                 continue
             status = fb.get("status")
             if status == "discard":
+                rejection_audit.append({
+                    "stage": "critic",
+                    "decision": "discard",
+                    "title": filtered[idx].get("title", ""),
+                    "target_company": filtered[idx].get("target_company"),
+                    "source_event_ids": filtered[idx].get("source_event_ids", []),
+                    "feedback": fb.get("feedback", ""),
+                })
                 continue
             if status == "keep":
                 # optionally adjust subscores
@@ -1437,12 +2041,14 @@ def process_events_batch(
 
             sources: List[str] = []
             event_titles: List[str] = []
+            event_urls: List[str] = []
             # Map sources and titles from batch
             for eid in event_ids_list:
                 for ev in batch_events:
                     if ev.event_id == eid:
                         if ev.url:
                             sources.append(f"{ev.source}: {ev.url}" if ev.source else ev.url)
+                            event_urls.append(ev.url)
                         elif ev.source:
                             sources.append(ev.source)
                         if ev.title:
@@ -1473,6 +2079,7 @@ def process_events_batch(
                 sources=sources,
                 event_ids="|".join(event_ids_list),
                 event_titles="|".join(event_titles),
+                event_urls="|".join(event_urls),
             )
             all_opps.append(opport)
 
@@ -1482,6 +2089,20 @@ def process_events_batch(
     all_opps = dedupe_opportunities(all_opps)
     print(f"[OpportunityMatcher] Total opportunities (post-dedupe): {len(all_opps)}")
 
+    # Finalizer step (post-processing): consolidate near-duplicates and apply KEEP/WATCHLIST/DROP policy.
+    keep_opps, watch_opps, drop_opps = finalize_opportunities(all_opps)
+    # Finalizer enforcement: DROP items are never saved as opportunities for MVP.
+    final_opps_for_db = keep_opps
+    print(
+        f"[OpportunityMatcher] Finalizer: KEEP={len(keep_opps)} | WATCHLIST={len(watch_opps)} | DROP={len(drop_opps)}"
+    )
+
+    # Write operator-friendly CSVs (does not affect DB writes).
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    write_opportunities_csv(f"opportunities_KEEP_{ts}.csv", keep_opps, "KEEP")
+    write_opportunities_csv(f"opportunities_WATCHLIST_{ts}.csv", watch_opps, "WATCHLIST")
+    write_opportunities_csv(f"opportunities_DROP_{ts}.csv", drop_opps, "DROP")
+
     # Save Gatekeeper results to JSON for auditing
     if all_gate_results:
         gatekeeper_output_file = "gatekeeper_results.json"
@@ -1489,8 +2110,15 @@ def process_events_batch(
             json.dump(all_gate_results, f, indent=2, default=_json_safe)
         print(f"[OpportunityMatcher] Saved {len(all_gate_results)} gatekeeper results to {gatekeeper_output_file}")
 
-    if all_opps:
-        saved = db.save_opportunities(all_opps)
+    # Save rejection audit for recall/coverage diagnostics (does not affect DB writes)
+    if rejection_audit:
+        rejection_output_file = "rejection_audit.json"
+        with open(rejection_output_file, "w") as f:
+            json.dump(rejection_audit, f, indent=2, default=_json_safe)
+        print(f"[OpportunityMatcher] Saved {len(rejection_audit)} rejection audit rows to {rejection_output_file}")
+
+    if keep_opps:
+        saved = db.save_opportunities(final_opps_for_db)
         print(f"[OpportunityMatcher] Saved {saved} opportunities")
         return saved
 
@@ -1506,7 +2134,7 @@ def main() -> int:
     script_start_time = time.time()
 
     parser = argparse.ArgumentParser(description="Event-centric opportunity classifier with client-gate enforcement")
-    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Batcher & Finder")
+    parser.add_argument("--finder-model", default=DEFAULT_MODEL, help="Model for Finder")
     parser.add_argument("--gatekeeper-model", default=DEFAULT_GATEKEEPER_MODEL, help="Model for Gatekeeper")
     parser.add_argument("--critic-model", default=DEFAULT_CRITIC_MODEL, help="Model for Critic")
     parser.add_argument("--refiner-model", default=DEFAULT_REFINER_MODEL, help="Model for Refiner")
@@ -1515,6 +2143,13 @@ def main() -> int:
     parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS, help="Max output tokens")
     parser.add_argument("--min-confidence", type=float, default=DEFAULT_MIN_CONFIDENCE, help="Minimum confidence threshold")
     parser.add_argument(
+        "--time-horizon-weeks",
+        type=int,
+        default=12,
+        choices=[10, 12, 20, 25, 30],
+        help="Time horizon (in weeks) enforced across ALL agent prompts (1–N weeks). Allowed: 10, 12, 20, 25, 30.",
+    )
+    parser.add_argument(
         "--candidate-mode",
         default="expanded",
         choices=["strict", "expanded"],
@@ -1522,6 +2157,17 @@ def main() -> int:
     )
 
     args = parser.parse_args()
+
+    # Time horizon configuration (applies to ALL agents via prompt templating)
+    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
+    horizon_weeks = int(args.time_horizon_weeks)
+<<<<<<< HEAD:data/data-extract/OpportunityMatcher_Model2_v9_HORIZONFLAG.py
+    horizon_str = f"1–{TIME_HORIZON_WEEKS} weeks"
+=======
+    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
+>>>>>>> 32aada57e75f54e09486fc8ed28a51cc901e6ab0:data/data-extract/OpportunityMatcher_Model2_v13_RightCategory_patched_v2.py
+    TIME_HORIZON_WEEKS = horizon_weeks
+    TIME_HORIZON_STR = f"1–{horizon_weeks} weeks"
 
     # Candidate mode tuning
     if args.candidate_mode == "expanded":
@@ -1535,15 +2181,17 @@ def main() -> int:
     print(f"[OpportunityMatcher] Script started at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("[OpportunityMatcher] Mode: EVENT-CENTRIC (client-gate compliant)")
     print(
-        f"[OpportunityMatcher] Models: Batcher={args.finder_model}, Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
+        f"[OpportunityMatcher] Models: Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
     )
 
     if load_dotenv:
         load_dotenv()
 
-    if not os.getenv("OPENAI_API_KEY"):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
         print("[OpportunityMatcher] ERROR: OPENAI_API_KEY not set")
         return 1
+    print(f"[OpportunityMatcher] OPENAI_API_KEY tail: ...{api_key[-5:]}")
 
     required_db_vars = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]
     missing_vars = [v for v in required_db_vars if not os.getenv(v)]
@@ -1568,12 +2216,21 @@ def main() -> int:
     db.debug_db_snapshot()
 
     tracker = TokenTracker()
+    # Load events from JSONL (Model2_v12 behavior)
+    try:
+        events = load_events_from_jsonl(str(FINAL_EVENTS_JSONL_PATH), days_back=args.days_back)
+    except Exception as e:
+        print(f"[OpportunityMatcher] ERROR: Failed to load events from JSONL: {e}")
+        return 1
+    print(f"[OpportunityMatcher] Loaded {len(events)} events from {FINAL_EVENTS_JSONL_PATH}")
 
-    events = db.fetch_events(days_back=args.days_back)
-    print(f"[OpportunityMatcher] Loaded {len(events)} events")
-
-    categories = db.get_categories()
-    print(f"[OpportunityMatcher] Loaded {len(categories)} categories")
+    # Load categories from category_master.json; fall back to DB categories if file missing/empty
+    categories = load_categories_map(str(CATEGORY_MASTER_JSON_PATH))
+    if categories:
+        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from {CATEGORY_MASTER_JSON_PATH}")
+    else:
+        categories = db.get_categories()
+        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from DB")
 
     total = process_events_batch(
         db=db,
