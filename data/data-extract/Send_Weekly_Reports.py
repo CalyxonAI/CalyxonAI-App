@@ -10,7 +10,7 @@ def format_reason_bullets(reason_text: str) -> str:
     return esc(reason_text)
   items = []
   if snippet:
-    items.append(f"<li>Evidence snippet: {esc(snippet)}</li>")
+    items.append(f"<li>Evidence: \"{esc(snippet)}\"</li>")
   if reason:
     items.append(f"<li>Reason: {esc(reason)}</li>")
   return "<ul style='margin:6px 0 0 18px;padding:0;'>" + "".join(items) + "</ul>"
@@ -195,10 +195,13 @@ def format_company_partnership(primary_company: str, related_companies) -> str:
 
 
 def format_opportunity_types(opportunity_types, tags) -> str:
-    ot = [str(x).strip() for x in ensure_list(opportunity_types) if x is not None and str(x).strip()]
-    tg = [str(x).strip() for x in ensure_list(tags) if x is not None and str(x).strip()]
-    parts = ot if ot else tg
-    return ", ".join(parts[:6])
+  ot = [str(x).strip() for x in ensure_list(opportunity_types) if x is not None and str(x).strip()]
+  tg = [str(x).strip() for x in ensure_list(tags) if x is not None and str(x).strip()]
+  parts = ot if ot else tg
+  # First Cap only for each tag
+  def first_cap(s):
+    return s[:1].upper() + s[1:].lower() if s else s
+  return ", ".join(first_cap(x) for x in parts[:6])
 
 
 def confidence_html(conf) -> str:
@@ -293,7 +296,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
 
             <tr>
               <td style="padding:12px 0 0 0;">
-                <a href="{DASHBOARD_URL}" class="dashboardLink" style="text-decoration:none;color:{PURPLE};display:inline-block;transition:color 200ms ease,transform 200ms ease;">
+                <a href="{DASHBOARD_URL}" class="dashboardLink" style="text-decoration:none;color:{ORANGE};display:inline-block;transition:color 200ms ease,transform 200ms ease;">
                   👉 Go to your Dashboard
                 </a>
               </td>
@@ -353,10 +356,20 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
             reason_html = format_reason_bullets(reason)
             opp_types = format_opportunity_types(r.get("opportunity_types"), r.get("tags")) or "—"
             conf_html = confidence_html(r.get("confidence"))
+            published_at = r.get("published_at")
+            date_str = ""
+            if published_at:
+              if isinstance(published_at, str):
+                date_str = published_at[:10]
+              else:
+                try:
+                  date_str = published_at.strftime("%Y-%m-%d")
+                except Exception:
+                  date_str = str(published_at)
 
             parts.append(f"""\
             <tr>
-              <td style="padding:14px 0 18px 0;">0
+              <td style="padding:14px 0 18px 0;">
 
                 <div style="font-size:16px;font-weight:700;line-height:1.35;">
                   {esc(company_line)}
@@ -366,10 +379,12 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
                   {esc(title_txt)}
                 </div>
 
+
                 <div style="margin-top:8px;line-height:1.6;">
                   {conf_html}
                   <span style="color:{MUTED};"> • </span>
-                  <span style="font-weight:700;">{esc(opp_types).upper()}</span>
+                  <span style="font-weight:700;">{esc(opp_types)}</span>
+                  {f'<span style="color:#636872;"> • {date_str}</span>' if date_str else ''}
                 </div>
 
                 <div style="margin-top:12px;font-weight:700;">Summary:</div>
@@ -377,7 +392,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
                   {esc(summary) if summary else "<span style='color:"+MUTED+";'>—</span>"}
                 </div>
 
-                {"<div style='margin-top:10px;color:"+MUTED+";line-height:1.6;'><span style='font-weight:700;color:"+TEXT+";'>Why this matches</span>"+reason_html+"</div>" if reason_html else ""}
+                {"<div style='margin-top:10px;color:"+MUTED+";line-height:1.6;'><span style='font-weight:700;color:"+TEXT+";'>Why this matters</span>"+reason_html+"</div>" if reason_html else ""}
 
                 <div style="margin-top:12px;">
                   <a href="{esc(f"{DASHBOARD_URL}#/opportunity?id={r.get("opportunity_id")}")}"
