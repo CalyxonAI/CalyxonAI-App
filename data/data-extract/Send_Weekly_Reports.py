@@ -7,7 +7,7 @@ Sends daily category-wise opportunity reports to ALL users in public.users.
 Key behaviors:
 - Users opt into categories via users.categories (comma-separated category_text_id values like: "web3,defi,exchange")
 - Categories are resolved via final_categories.category_text_id
-- Opportunities come from final_category_events joined to final_events (Option A)
+- Opportunities come from public.opportunities_unique
 - Only confidence >= REPORT_THRESHOLD are included (default 0.75)
 - Events older than REPORT_MAX_AGE_DAYS are excluded (default 10)
 - Top REPORT_MAX_PER_CATEGORY per category (default 8)
@@ -92,37 +92,36 @@ ORDER BY category_name;
 SQL_TOP_CATEGORY_EVENTS_FOR_CATEGORY_IDS = """
 WITH ranked AS (
     SELECT
-        fce.category_id,
-        fce.event_id,
-        fce.confidence,
-        fce.reason,
-        fce.primary_company,
-        fce.related_companies,
-        fce.opportunity_types,
-        fce.tags,
-        e.title,
-        e.url,
-        e.source,
-        e.published_at,
-        e.summary_text,
+        btrim(ctext_raw) AS category_text_id,
+        ou.opportunity_id AS event_id,
+        ou.confidence,
+        ou.reason,
+        ou.target_company AS primary_company,
+        NULL::text[] AS related_companies,
+        NULL::text[] AS opportunity_types,
+        ou.tags,
+        ou.title,
+        ou.event_url AS url,
+        NULL::text AS source,
+        ou.time_found AS published_at,
+        ou.summary AS summary_text,
         ROW_NUMBER() OVER (
-            PARTITION BY fce.category_id
-            ORDER BY fce.confidence DESC, e.published_at DESC NULLS LAST, fce.event_id ASC
+            PARTITION BY btrim(ctext_raw)
+            ORDER BY ou.confidence DESC, ou.time_found DESC NULLS LAST, ou.opportunity_id ASC
         ) AS rn
-    FROM public.final_category_events fce
-    JOIN public.final_events e
-      ON e.event_id = fce.event_id
-    WHERE fce.confidence >= %(threshold)s
-      AND fce.category_id = ANY(%(category_ids)s)
+    FROM public.opportunities_unique ou
+    CROSS JOIN LATERAL unnest(string_to_array(COALESCE(ou.categories, ''), ',')) AS ctext_raw
+    WHERE ou.confidence >= %(threshold)s
+      AND btrim(ctext_raw) = ANY(%(category_ids)s)
       AND (
-            e.published_at IS NULL
-            OR e.published_at >= (NOW() - (%(max_age_days)s || ' days')::interval)
+            ou.time_found IS NULL
+            OR ou.time_found >= (NOW() - (%(max_age_days)s || ' days')::interval)
           )
 )
 SELECT *
 FROM ranked
 WHERE rn <= %(max_per_category)s
-ORDER BY category_id, rn;
+ORDER BY category_text_id, rn;
 """
 
 
@@ -278,7 +277,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
 """)
 
     for c in categories:
-        cid = int(c["category_id"])
+        cid = str(c["category_text_id"])
         cname = str(c["category_name"])
         opps = rows_by_cat.get(cid, [])
 
@@ -505,7 +504,7 @@ def main() -> None:
                         skipped += 1
                         continue
 
-                    category_ids = [int(c["category_id"]) for c in categories]
+                    category_ids = [str(c["category_text_id"]) for c in categories]
 
                     # Pull opportunities for user's selected category_ids
                     cur.execute(SQL_TOP_CATEGORY_EVENTS_FOR_CATEGORY_IDS, {
@@ -518,8 +517,8 @@ def main() -> None:
 
                     rows_by_cat = {}
                     for r in rows:
-                        cid = int(r["category_id"])
-                        rows_by_cat.setdefault(cid, []).append(r)
+                      cid = str(r["category_text_id"])
+                      rows_by_cat.setdefault(cid, []).append(r)
 
                     first_name = first_name_from_user(u.get("name"))
                     html_body, subject = build_email_html(report_dt, first_name, categories, rows_by_cat)

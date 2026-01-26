@@ -85,8 +85,10 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # Final events JSONL (hardcoded)
 _EVENTS_CANDIDATES = [
-    DATA_DIR / "Final_events.jsonl",
-    DATA_DIR / "final_events.jsonl",
+    SCRIPT_DIR / "Data" / "Final_events.jsonl",
+    SCRIPT_DIR / "Data" / "final_events.jsonl",
+    SCRIPT_DIR / "data" / "Final_events.jsonl",
+    SCRIPT_DIR / "data" / "final_events.jsonl",
 ]
 FINAL_EVENTS_JSONL_PATH = next((pp for pp in _EVENTS_CANDIDATES if pp.exists()), _EVENTS_CANDIDATES[0])
 
@@ -206,7 +208,7 @@ def load_events_from_jsonl(path_str: str, days_back: int = 30, limit: Optional[i
 
 
 def load_categories_map(path_str: str) -> Dict[str, str]:
-    """Load categories map {category_id_or_text_id: category_name}.
+    """Load categories map {category_id_or_text_id: sector}.
 
     Supports multiple shapes:
     1) {"<id>":"<name>", ...}
@@ -239,14 +241,19 @@ def load_categories_map(path_str: str) -> Dict[str, str]:
             if not isinstance(r, dict):
                 continue
             cid = r.get("category_id")
-            sector = r.get("sector")
-            name = r.get("category_name") or r.get("name") or r.get("label") or sector or cid
-            name_n = _norm(name)
+            sector = _norm(r.get("sector"))
+            name = _norm(r.get("category_name") or r.get("name") or r.get("label"))
+            if not sector:
+                # Fallback to name if sector is missing.
+                sector = name
+            if not sector:
+                continue
             if cid is not None and _norm(cid):
-                out[_norm(cid)] = name_n
-            if sector is not None and _norm(sector):
-                # Also expose sector as an alias ID; helps downstream categorization.
-                out[_norm(sector)] = name_n
+                out[_norm(cid)] = sector
+            if name:
+                out[name] = sector
+            # Also expose sector itself as an alias ID.
+            out[sector] = sector
         return out
 
     # Shape (1): simple dict map
@@ -570,7 +577,7 @@ class Opportunity:
     event_ids: str  # pipe-separated
     event_titles: str  # pipe-separated
     event_url: str  # pipe-separated
-    db_time: int
+    bd_weeks: int
 
 
 # ---------------------------
@@ -706,7 +713,7 @@ class DatabaseManager:
                 event_ids,
                 event_titles,
                 event_url,
-                db_time
+                bd_weeks
             ) VALUES (
                 %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
             )
@@ -728,7 +735,7 @@ class DatabaseManager:
                                 o.reason,
                                 o.who_to_contact,
                                 o.suggested_outreach_angle,
-                                o.categories,
+                                ",".join([c for c in (o.categories or []) if str(c).strip()]),
                                 o.time_found,
                                 o.confidence,
                                 o.tags,
@@ -737,7 +744,7 @@ class DatabaseManager:
                                 o.event_ids,
                                 o.event_titles,
                                 o.event_url,
-                                o.db_time,
+                                o.bd_weeks,
                             ),
                         )
                 self.conn.commit()
@@ -1296,7 +1303,7 @@ def call_critic(
         "target_company",
         "who_to_contact",
         "categories",
-        "tags",
+        "confidence",
         "source_event_ids",
         "sub_scores",
     ]
@@ -1305,8 +1312,7 @@ def call_critic(
     system_prompt = f"""You are a compliance critic for business opportunities.
 
 Your job is to enforce the client rules:
-- If evidence is not explicit or the evidence_snippet does not support the claim → DISCARD.
-- If recommended_action is not grounded in evidence_snippet or is generic → REFRAME or DISCARD.
+                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
 - If the item looks like hard exclusion content (price moves / macro / opinion / market recap) → DISCARD.
 - If is_opportunity=true but the minimal evidence type is not genuinely present → DISCARD.
 
@@ -1481,7 +1487,7 @@ def normalize_key(s: str) -> str:
 
 
 def normalize_categories_list(raw_categories: Any, categories_map: Dict[str, str]) -> List[str]:
-    """Normalize a list of category tokens (IDs / sector aliases / names) into canonical category *names*.
+    """Normalize a list of category tokens into canonical category *sectors*.
 
     Why:
     - LLM outputs may mix numeric IDs (e.g., "11") and names (e.g., "Infrastructure & Chain Integrations").
@@ -1506,7 +1512,7 @@ def normalize_categories_list(raw_categories: Any, categories_map: Dict[str, str
 
     # Precompute normalized maps for robust matching
     norm_key_to_name: Dict[str, str] = {normalize_key(k): v for k, v in (categories_map or {}).items() if k}
-    # Canonical category names (normalized) -> canonical cased name
+    # Canonical category sectors (normalized) -> canonical sector
     norm_name_to_name: Dict[str, str] = {}
     for v in (categories_map or {}).values():
         vv = (v or "").strip()
@@ -1736,7 +1742,7 @@ def _consolidate_similar_opportunities(opps: List[Opportunity]) -> List[Opportun
                     event_ids=_merge_pipe_fields(merged.event_ids, cand.event_ids),
                     event_titles=_merge_pipe_fields(merged.event_titles, cand.event_titles),
                     event_url=_merge_pipe_fields(merged.event_url, cand.event_url),
-                    db_time=merged.db_time,
+                    bd_weeks=merged.bd_weeks,
                 )
                 used[j] = True
 
@@ -1828,7 +1834,7 @@ def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> 
         "evidence_snippet",
         "sources",
         "event_url",
-        "db_time",
+        "bd_weeks",
         "event_ids",
         "event_titles",
     ]
@@ -1851,7 +1857,7 @@ def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> 
                 "evidence_snippet": ev_snip,
                 "sources": " | ".join(o.sources or []),
                 "event_url": o.event_url or "",
-                "db_time": o.db_time,
+                "bd_weeks": o.bd_weeks,
                 "event_ids": o.event_ids or "",
                 "event_titles": o.event_titles or "",
             })
@@ -1859,7 +1865,6 @@ def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> 
 
 def build_reason_block(reason: str, evidence_type: str, evidence_snippet: str) -> str:
     return (
-        "CLIENT_GATE_COMPLIANT_OPPORTUNITY\n"
         f"Evidence type: {evidence_type}\n"
         f"Evidence snippet: {evidence_snippet}\n"
         f"Reason: {reason}"
@@ -2110,7 +2115,7 @@ def process_events_batch(
         if not final_items:
             continue
 # Convert to DB Opportunity objects
-        time_found = _now_iso()
+        time_found = datetime.now(timezone.utc).date().isoformat()
         for ro in final_items:
             event_ids_list = ro.get("source_event_ids", [])
             if not event_ids_list:
@@ -2158,7 +2163,7 @@ def process_events_batch(
                 event_ids="|".join(event_ids_list),
                 event_titles="|".join(event_titles),
                 event_url="|".join(event_urls),
-                db_time=int(TIME_HORIZON_WEEKS),
+                bd_weeks=int(TIME_HORIZON_WEEKS),
             )
             all_opps.append(opport)
 
@@ -2218,6 +2223,12 @@ def main() -> int:
     parser.add_argument("--critic-model", default=DEFAULT_CRITIC_MODEL, help="Model for Critic")
     parser.add_argument("--refiner-model", default=DEFAULT_REFINER_MODEL, help="Model for Refiner")
     parser.add_argument("--days-back", type=int, default=30, help="Days of events to analyze")
+    parser.add_argument(
+        "--input",
+        type=str,
+        default="",
+        help="Optional JSONL input path. Default: Final_events.jsonl in the Data folder.",
+    )
     parser.add_argument("--max-events-per-batch", type=int, default=20, help="Max events per batch")
     parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS, help="Max output tokens")
     parser.add_argument("--min-confidence", type=float, default=DEFAULT_MIN_CONFIDENCE, help="Minimum confidence threshold")
@@ -2291,12 +2302,13 @@ def main() -> int:
 
     tracker = TokenTracker()
     # Load events from JSONL (Model2_v12 behavior)
+    events_path = str(FINAL_EVENTS_JSONL_PATH) if not str(args.input).strip() else str(args.input).strip()
     try:
-        events = load_events_from_jsonl(str(FINAL_EVENTS_JSONL_PATH), days_back=args.days_back)
+        events = load_events_from_jsonl(events_path, days_back=args.days_back)
     except Exception as e:
         print(f"[OpportunityMatcher] ERROR: Failed to load events from JSONL: {e}")
         return 1
-    print(f"[OpportunityMatcher] Loaded {len(events)} events from {FINAL_EVENTS_JSONL_PATH}")
+    print(f"[OpportunityMatcher] Loaded {len(events)} events from {events_path}")
 
     # Load categories from category_master.json; fall back to DB categories if file missing/empty
     categories = load_categories_map(str(CATEGORY_MASTER_JSON_PATH))

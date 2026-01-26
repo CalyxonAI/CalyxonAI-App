@@ -1,64 +1,46 @@
 {
-  "version": "1.0",
+  "version": "2026-01-25",
   "categories": [
     {
       "category_id": 4,
-      "category_name": "Web3 Partnerships & Collaborations",
-      "sector": "web3",
+      "category_name": "Integrations & Technical Enablement",
+      "sector": "tech",
       "active": true
     },
     {
       "category_id": 5,
-      "category_name": "DeFi Protocol Integrations",
-      "sector": "defi",
+      "category_name": "Grants, RFPs & Program Applications",
+      "sector": "grant",
       "active": true
     },
     {
       "category_id": 6,
-      "category_name": "Funding & Investment Announcements",
-      "sector": "fund",
+      "category_name": "General Business Opportunities",
+      "sector": "gener",
       "active": true
     },
     {
       "category_id": 7,
-      "category_name": "Product Launches & Feature Releases",
-      "sector": "launch",
+      "category_name": "Vendor, Services & Procurement",
+      "sector": "proc",
       "active": true
     },
     {
       "category_id": 8,
-      "category_name": "Exchange Listings & Trading Expansions",
-      "sector": "exchange",
+      "category_name": "Commercial Adoption & Payments Use Cases",
+      "sector": "comm",
       "active": true
     },
     {
       "category_id": 9,
-      "category_name": "Ecosystem Growth Signals",
-      "sector": "ecosystem",
+      "category_name": "Regulatory & Compliance",
+      "sector": "regul",
       "active": true
     },
     {
       "category_id": 10,
-      "category_name": "Regulatory & Compliance Updates",
-      "sector": "compliance",
-      "active": true
-    },
-    {
-      "category_id": 11,
-      "category_name": "Infrastructure & Chain Integrations",
-      "sector": "infra",
-      "active": true
-    },
-    {
-      "category_id": 12,
-      "category_name": "Market Intelligence & Trend Insights",
-      "sector": "insights",
-      "active": true
-    },
-    {
-      "category_id": 13,
-      "category_name": "Mergers, Acquisitions & Strategic Moves",
-      "sector": "moves",
+      "category_name": "Ecosystem Partnerships & Distribution",
+      "sector": "part",
       "active": true
     }
   ]

@@ -149,7 +149,8 @@ class DatabaseManager:
                 sources,
                 event_ids,
                 event_titles,
-                event_url
+                event_url,
+                bd_weeks
             FROM {self.schema}.opportunities_events_centric
         """
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
@@ -181,7 +182,8 @@ class DatabaseManager:
                 sources,
                 event_ids,
                 event_titles,
-                event_url
+                event_url,
+                bd_weeks
             )
             VALUES %s
             ON CONFLICT (opportunity_id) DO UPDATE SET
@@ -198,7 +200,8 @@ class DatabaseManager:
                 sources = EXCLUDED.sources,
                 event_ids = EXCLUDED.event_ids,
                 event_titles = EXCLUDED.event_titles,
-                event_url = EXCLUDED.event_url
+                event_url = EXCLUDED.event_url,
+                bd_weeks = EXCLUDED.bd_weeks
         """
 
         values = [
@@ -218,6 +221,7 @@ class DatabaseManager:
                 r.get("event_ids"),
                 r.get("event_titles"),
                 r.get("event_url"),
+                r.get("bd_weeks"),
             )
             for r in rows
         ]

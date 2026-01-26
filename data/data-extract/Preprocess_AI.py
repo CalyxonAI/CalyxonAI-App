@@ -24,7 +24,7 @@ Output: ./Data/events_ai_enriched.jsonl
 Key behaviors (kept consistent with current pipeline)
 ----------------------------------------------------
 - RSS Collector collects everything; this stage filters:
-    - Drop events older than N days (default: 7) based on published_at
+    - Drop events outside a date range (default: last 7 days) based on published_at
     - Apply a conservative "noise" filter (default ON; lenient)
 - Clean HTML while preserving paragraph structure for downstream models.
 - Keep a long cleaned body_text for downstream processing (default up to 15000 chars).
@@ -85,10 +85,10 @@ DATA_DIR = SCRIPT_DIR / "Data"
 DEFAULT_INPUT = DATA_DIR / "events.json"
 DEFAULT_CLEAN_OUTPUT = DATA_DIR / "events_clean.jsonl"
 DEFAULT_OUTPUT = DATA_DIR / "events_ai_enriched.jsonl"
-DEFAULT_FILTERED_OUTPUT = DATA_DIR / "events_enriched.jsonl"
+DEFAULT_FILTERED_OUTPUT = DATA_DIR / "events_filtered.jsonl"
 
-# Drop events older than this many days during preprocessing.
-# (Per latest requirement: 7 days)
+# Default window for date-range filtering if no explicit range is provided.
+# (Per latest requirement: last 7 days)
 DEFAULT_MAX_AGE_DAYS = 7
 
 # Keep detailed texts for downstream (up to 15000 chars for cleaned body)
@@ -338,7 +338,28 @@ def is_obvious_noise_item(title_text: str, summary_text: str, link: str) -> Tupl
     return False, None
 
 
-def is_too_old(published_iso: str, now_dt: _dt.datetime, max_age_days: int) -> Tuple[bool, Optional[str]]:
+_DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _parse_date_arg(value: Optional[str]) -> Optional[_dt.date]:
+    if value is None:
+        return None
+    s = str(value).strip()
+    if not s:
+        return None
+    if not _DATE_ONLY_RE.match(s):
+        raise ValueError("Invalid date format. Use YYYY-MM-DD (no time).")
+    dt = dateparser.parse(s)
+    if dt is None:
+        raise ValueError(f"Invalid date: {value}")
+    return dt.date()
+
+
+def is_outside_date_range(
+    published_iso: str,
+    from_dt: Optional[_dt.date],
+    to_dt: Optional[_dt.date],
+) -> Tuple[bool, Optional[str]]:
     try:
         dt = dateparser.parse(published_iso)
         if dt is None:
@@ -346,9 +367,11 @@ def is_too_old(published_iso: str, now_dt: _dt.datetime, max_age_days: int) -> T
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=_dt.timezone.utc)
         dt = dt.astimezone(_dt.timezone.utc)
-        age = now_dt - dt
-        if age > _dt.timedelta(days=max_age_days):
-            return True, f"old:{age.days}d"
+        published_date = dt.date()
+        if from_dt and published_date < from_dt:
+            return True, f"date_before_from:{from_dt.isoformat()}"
+        if to_dt and published_date > to_dt:
+            return True, f"date_after_to:{to_dt.isoformat()}"
     except Exception:
         return False, None
     return False, None
@@ -1292,11 +1315,22 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="CalyxonAI: preprocess + contact extraction + AI summary/enrichment.")
     ap.add_argument("--input", default=str(DEFAULT_INPUT), help=f"Input events (.json or .jsonl). Default: {DEFAULT_INPUT}")
     ap.add_argument("--output", default=str(DEFAULT_OUTPUT), help=f"Final AI-enriched JSONL. Default: {DEFAULT_OUTPUT}")
-    ap.add_argument("--filtered-output", default=str(DEFAULT_FILTERED_OUTPUT), help=f"Filtered events JSONL (post age/noise). Default: {DEFAULT_FILTERED_OUTPUT}")
+    ap.add_argument("--filtered-output", default=str(DEFAULT_FILTERED_OUTPUT), help=f"Filtered events JSONL (post date-range/noise). Default: {DEFAULT_FILTERED_OUTPUT}")
     ap.add_argument("--clean-output", default="", help=f"Optional early cleaned JSONL path (pre-filter). Example: {DEFAULT_CLEAN_OUTPUT}")
 
     # Filtering knobs (defaults chosen for non-CLI usage)
-    ap.add_argument("--max-age-days", type=int, default=DEFAULT_MAX_AGE_DAYS, help=f"Drop events older than this many days. Default: {DEFAULT_MAX_AGE_DAYS}")
+    ap.add_argument(
+        "--from-date",
+        type=str,
+        default="",
+        help="Start date (inclusive) for filtering. Format: YYYY-MM-DD.",
+    )
+    ap.add_argument(
+        "--to-date",
+        type=str,
+        default="",
+        help="End date (inclusive) for filtering. Format: YYYY-MM-DD.",
+    )
     ap.add_argument("--disable-noise-filter", action="store_true", help="Disable conservative market/TA noise filtering.")
     ap.add_argument("--keep-filtered", action="store_true", help="Write filtered-out items too, marked preprocess_filtered_out=true (debug).")
 
@@ -1364,6 +1398,19 @@ def main() -> int:
     now_dt = _dt.datetime.now(tz=_dt.timezone.utc)
     now_iso = now_dt.isoformat()
 
+    try:
+        from_dt = _parse_date_arg(args.from_date)
+        to_dt = _parse_date_arg(args.to_date)
+    except ValueError as e:
+        print(f"[Preprocess_AI] ERROR: {e}")
+        return 2
+
+    default_range_used = False
+    if from_dt is None and to_dt is None:
+        default_range_used = True
+        from_dt = (now_dt - _dt.timedelta(days=DEFAULT_MAX_AGE_DAYS)).date()
+        to_dt = now_dt.date()
+
     fetch_cfg = FetchConfig(
         fetch_article=bool(args.fetch_article),
         fetch_contact_pages=bool(args.fetch_contact_pages),
@@ -1374,20 +1421,22 @@ def main() -> int:
 
     total_read = 0
     total_cleaned = 0
-    total_written = 0
     total_skipped_cached = 0
     total_filtered_old = 0
     total_filtered_noise = 0
-    total_openai_calls = 0
     total_filtered_kept = 0
-    prefilter_summary_printed = False
+    total_openai_calls = 0
+    total_written_ai = 0
+    total_written_filtered_out = 0
 
     clean_f = clean_out_path.open("w", encoding="utf-8") if clean_out_path else None
     filtered_f = filtered_out_path.open("w", encoding="utf-8") if filtered_out_path else None
+    debug_f = out_path.open("a", encoding="utf-8") if bool(args.keep_filtered) else None
     started = time.time()
 
     try:
-        with requests.Session() as session, out_path.open("a", encoding="utf-8") as fout:
+        # STAGE 1: Clean + filter + contact enrichment -> events_filtered.jsonl
+        with requests.Session() as session:
             for item in iter_items_from_file(in_path):
                 total_read += 1
 
@@ -1416,10 +1465,6 @@ def main() -> int:
                         continue
                     seen.add(eid)
 
-                if cached_ids and eid in cached_ids:
-                    total_skipped_cached += 1
-                    continue
-
                 total_cleaned += 1
                 if clean_f is not None:
                     tmp_clean = dict(cleaned)
@@ -1427,25 +1472,24 @@ def main() -> int:
                     tmp_clean.pop("summary_text", None)
                     write_jsonl_line(clean_f, tmp_clean)
 
-                # Age filter
-                too_old, old_reason = is_too_old(
+                # Date range filter
+                out_of_range, range_reason = is_outside_date_range(
                     published_iso=str(cleaned.get("published_at") or ""),
-                    now_dt=now_dt,
-                    max_age_days=int(args.max_age_days),
+                    from_dt=from_dt,
+                    to_dt=to_dt,
                 )
-                if too_old:
+                if out_of_range:
                     total_filtered_old += 1
-                    if not bool(args.keep_filtered):
-                        continue
-                    cleaned["preprocess_filtered_out"] = True
-                    cleaned["preprocess_filter_reason"] = old_reason or "old"
-                    cleaned["contact"] = {"skipped": True}
-                    cleaned["ai_enrichment"] = {"skipped": True, "skipped_reason": "filtered_out:old"}
-                    cleaned["rss_summary_text"] = str(cleaned.get("summary_text") or "").strip()
-                    cleaned.pop("summary_text", None)
-                    cleaned["AI_summary_text"] = "No AI Response"
-                    write_jsonl_line(fout, cleaned)
-                    total_written += 1
+                    if debug_f is not None:
+                        cleaned["preprocess_filtered_out"] = True
+                        cleaned["preprocess_filter_reason"] = range_reason or "date_out_of_range"
+                        cleaned["contact"] = {"skipped": True}
+                        cleaned["ai_enrichment"] = {"skipped": True, "skipped_reason": "filtered_out:date_range"}
+                        cleaned["rss_summary_text"] = str(cleaned.get("summary_text") or "").strip()
+                        cleaned.pop("summary_text", None)
+                        cleaned["AI_summary_text"] = "No AI Response"
+                        write_jsonl_line(debug_f, cleaned)
+                        total_written_filtered_out += 1
                     continue
 
                 # Noise filter (lenient)
@@ -1457,17 +1501,16 @@ def main() -> int:
                     )
                     if drop:
                         total_filtered_noise += 1
-                        if not bool(args.keep_filtered):
-                            continue
-                        cleaned["preprocess_filtered_out"] = True
-                        cleaned["preprocess_filter_reason"] = why or "noise"
-                        cleaned["contact"] = {"skipped": True}
-                        cleaned["ai_enrichment"] = {"skipped": True, "skipped_reason": "filtered_out:noise"}
-                        cleaned["rss_summary_text"] = str(cleaned.get("summary_text") or "").strip()
-                        cleaned.pop("summary_text", None)
-                        cleaned["AI_summary_text"] = "No AI Response"
-                        write_jsonl_line(fout, cleaned)
-                        total_written += 1
+                        if debug_f is not None:
+                            cleaned["preprocess_filtered_out"] = True
+                            cleaned["preprocess_filter_reason"] = why or "noise"
+                            cleaned["contact"] = {"skipped": True}
+                            cleaned["ai_enrichment"] = {"skipped": True, "skipped_reason": "filtered_out:noise"}
+                            cleaned["rss_summary_text"] = str(cleaned.get("summary_text") or "").strip()
+                            cleaned.pop("summary_text", None)
+                            cleaned["AI_summary_text"] = "No AI Response"
+                            write_jsonl_line(debug_f, cleaned)
+                            total_written_filtered_out += 1
                         continue
 
                 # Contact enrichment
@@ -1479,95 +1522,108 @@ def main() -> int:
                 enriched["rss_summary_text"] = rss_summary
                 enriched.pop("summary_text", None)
 
-                # LAYER 1: Write filtered (post-age/noise) + contact-enriched event before AI
+                # STAGE 1 output: filtered, contact-enriched events only
                 if filtered_f is not None:
                     write_jsonl_line(filtered_f, enriched)
                     total_filtered_kept += 1
 
-                # Prefilter summary before starting AI
-                if not prefilter_summary_printed:
-                    print("\n" + "=" * 72)
-                    print("[Preprocess_AI] PREFILTER SUMMARY")
-                    print("=" * 72)
-                    print(f"Accepted (kept):           {total_filtered_kept}")
-                    print(f"Rejected due to age:       {total_filtered_old}")
-                    print(f"Rejected due to noise:     {total_filtered_noise}")
-                    print("=" * 72)
-                    prefilter_summary_printed = True
-                # AI summary + enrichment (single call)
-                ai_text = build_event_text_for_ai(enriched, int(args.ai_max_event_chars))
-                combined = {
-                        "summary": "",
-                        "event_type": "other",
-                        "entities": [],
-                        "tokens": [],
-                        "chains": [],
-                        "key_points": [],
-                        "why_it_matters": [],
-                        "recommended_action": "",
-                        "contact_leads": [],
-                        "confidence": 0.0,
-                    }
-                meta = {"skipped": False, "skipped_reason": None}
-
-                if args.dry_run:
-                    meta = {"skipped": True, "skipped_reason": "dry-run (no OpenAI call)"}
-                else:
-                    assert client is not None
-                    try:
-                        combined = call_openai_summary_and_enrichment(
-                            client=client,
-                            model=str(args.model),
-                            event_text=ai_text,
-                            summary_max_chars=int(args.ai_summary_max_chars),
-                            max_output_tokens=int(args.ai_max_output_tokens),
-                            max_retries=int(args.max_retries),
-                            sleep_s=float(args.sleep_ai),
-                            tracker=tracker,
-                        )
-                        total_openai_calls += 1
-                    except Exception as e:
-                        # Do not fail the pipeline; mark and continue.
-                        meta = {"skipped": True, "skipped_reason": "openai_error:" + str(e)}
-
-                # AI_summary_text is ALWAYS present. If no AI response, set explicit placeholder.
-                enriched["AI_summary_text"] = finalize_ai_summary(
-                    str((combined or {}).get("summary", "") or ""),
-                    combined or {},
-                    int(args.ai_summary_max_chars),
-                )
-
-# Store enrichment (excluding summary)
-                enrichment_payload = {k: v for k, v in combined.items() if k != "summary"}
-                enriched["ai_enrichment"] = {
-                    **enrichment_payload,
-                    **meta,
-                    "created_at": _now_iso(),
-                    "model": str(args.model) if not args.dry_run else "dry-run",
-                    "version": "preprocess_ai-enrich-v1",
-                    "max_event_chars": int(args.ai_max_event_chars),
-                    "max_output_tokens": int(args.ai_max_output_tokens),
-                }
-
-
-                # Housekeeping
-                if not (enriched.get("ingested_at") or "").__str__().strip():
-                    enriched["ingested_at"] = _now_iso()
-
-                write_jsonl_line(fout, enriched)
-                total_written += 1
-
-                if total_written > 0 and total_written % 50 == 0:
-                    elapsed = time.time() - started
-                    rate = total_written / elapsed if elapsed > 0 else 0.0
-                    print(
-                        f"[Preprocess_AI] written={total_written} openai_calls={total_openai_calls} "
-                        f"cached_skipped={total_skipped_cached} rate={rate:.2f} ev/s"
-                    )
-
     finally:
         if clean_f is not None:
             clean_f.close()
+        if filtered_f is not None:
+            filtered_f.close()
+        if debug_f is not None:
+            debug_f.close()
+
+    print("\n" + "=" * 72)
+    print("[Preprocess_AI] PREFILTER SUMMARY")
+    print("=" * 72)
+    print(f"Accepted (kept):           {total_filtered_kept}")
+    print(f"Rejected due to date range:{total_filtered_old}")
+    print(f"Rejected due to noise:     {total_filtered_noise}")
+    print("=" * 72)
+
+    # STAGE 2: AI enrichment from events_filtered.jsonl -> events_ai_enriched.jsonl
+    ai_input_path = filtered_out_path
+    if ai_input_path is None or not ai_input_path.exists():
+        print("[Preprocess_AI] ERROR: filtered input not found for AI stage.")
+        return 2
+
+    with out_path.open("a", encoding="utf-8") as fout:
+        for enriched in iter_items_from_file(ai_input_path):
+            eid = str(enriched.get("event_id") or "")
+            if cached_ids and eid in cached_ids:
+                total_skipped_cached += 1
+                continue
+
+            ai_text = build_event_text_for_ai(enriched, int(args.ai_max_event_chars))
+            combined = {
+                "summary": "",
+                "event_type": "other",
+                "entities": [],
+                "tokens": [],
+                "chains": [],
+                "key_points": [],
+                "why_it_matters": [],
+                "recommended_action": "",
+                "contact_leads": [],
+                "confidence": 0.0,
+            }
+            meta = {"skipped": False, "skipped_reason": None}
+
+            if args.dry_run:
+                meta = {"skipped": True, "skipped_reason": "dry-run (no OpenAI call)"}
+            else:
+                assert client is not None
+                try:
+                    combined = call_openai_summary_and_enrichment(
+                        client=client,
+                        model=str(args.model),
+                        event_text=ai_text,
+                        summary_max_chars=int(args.ai_summary_max_chars),
+                        max_output_tokens=int(args.ai_max_output_tokens),
+                        max_retries=int(args.max_retries),
+                        sleep_s=float(args.sleep_ai),
+                        tracker=tracker,
+                    )
+                    total_openai_calls += 1
+                except Exception as e:
+                    # Do not fail the pipeline; mark and continue.
+                    meta = {"skipped": True, "skipped_reason": "openai_error:" + str(e)}
+
+            # AI_summary_text is ALWAYS present. If no AI response, set explicit placeholder.
+            enriched["AI_summary_text"] = finalize_ai_summary(
+                str((combined or {}).get("summary", "") or ""),
+                combined or {},
+                int(args.ai_summary_max_chars),
+            )
+
+            # Store enrichment (excluding summary)
+            enrichment_payload = {k: v for k, v in combined.items() if k != "summary"}
+            enriched["ai_enrichment"] = {
+                **enrichment_payload,
+                **meta,
+                "created_at": _now_iso(),
+                "model": str(args.model) if not args.dry_run else "dry-run",
+                "version": "preprocess_ai-enrich-v1",
+                "max_event_chars": int(args.ai_max_event_chars),
+                "max_output_tokens": int(args.ai_max_output_tokens),
+            }
+
+            # Housekeeping
+            if not (enriched.get("ingested_at") or "").__str__().strip():
+                enriched["ingested_at"] = _now_iso()
+
+            write_jsonl_line(fout, enriched)
+            total_written_ai += 1
+
+            if total_written_ai > 0 and total_written_ai % 50 == 0:
+                elapsed = time.time() - started
+                rate = total_written_ai / elapsed if elapsed > 0 else 0.0
+                print(
+                    f"[Preprocess_AI] written={total_written_ai} openai_calls={total_openai_calls} "
+                    f"cached_skipped={total_skipped_cached} rate={rate:.2f} ev/s"
+                )
 
     print(f"[Preprocess_AI] Input:  {in_path}")
     if clean_out_path:
@@ -1579,9 +1635,21 @@ def main() -> int:
     print(f"[Preprocess_AI] Records cleaned:     {total_cleaned}")
     if filtered_out_path:
         print(f"[Preprocess_AI] Records kept (filtered): {total_filtered_kept}")
-    print(f"[Preprocess_AI] Records written:     {total_written}")
+    if total_written_filtered_out:
+        print(f"[Preprocess_AI] Filtered-out written: {total_written_filtered_out}")
+    print(f"[Preprocess_AI] Records written:     {total_written_ai}")
     print(f"[Preprocess_AI] Skipped (cached):    {total_skipped_cached}")
-    print(f"[Preprocess_AI] Filtered (old):      {total_filtered_old} (>{int(args.max_age_days)} days)")
+    if default_range_used:
+        print(
+            f"[Preprocess_AI] Date range:           default last {DEFAULT_MAX_AGE_DAYS} days "
+            f"({from_dt.isoformat()} to {to_dt.isoformat()})"
+        )
+    else:
+        print(
+            f"[Preprocess_AI] Date range:           "
+            f"{from_dt.isoformat() if from_dt else 'ANY'} to {to_dt.isoformat() if to_dt else 'ANY'}"
+        )
+    print(f"[Preprocess_AI] Filtered (date range): {total_filtered_old}")
     if not bool(args.disable_noise_filter):
         print(f"[Preprocess_AI] Filtered (noise):    {total_filtered_noise} (market/TA/prediction)")
     else:
