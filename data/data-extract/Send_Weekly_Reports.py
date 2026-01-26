@@ -1,3 +1,19 @@
+import re
+def format_reason_bullets(reason_text: str) -> str:
+  if not reason_text:
+    return ""
+  snippet_match = re.search(r"Evidence snippet:\s*(.+?)(?:\s+Reason:|$)", reason_text, re.IGNORECASE | re.DOTALL)
+  reason_match = re.search(r"Reason:\s*(.+)$", reason_text, re.IGNORECASE | re.DOTALL)
+  snippet = (snippet_match.group(1).strip() if snippet_match else "")
+  reason = (reason_match.group(1).strip() if reason_match else "")
+  if not snippet and not reason:
+    return esc(reason_text)
+  items = []
+  if snippet:
+    items.append(f"<li>Evidence snippet: {esc(snippet)}</li>")
+  if reason:
+    items.append(f"<li>Reason: {esc(reason)}</li>")
+  return "<ul style='margin:6px 0 0 18px;padding:0;'>" + "".join(items) + "</ul>"
 #!/usr/bin/env python3
 """
 Send_Daily_Reports.py
@@ -55,14 +71,14 @@ SMTP_HOST = os.getenv("SMTP_HOST", "smtp.hostinger.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
 SMTP_USER = os.getenv("SMTP_USER", "support@calyxonai.com")
 SMTP_PASS = os.getenv("SMTP_PASS", "XEy%9pGhL7YQ7")
-MAIL_FROM = os.getenv("MAIL_FROM", "calyxon ai reports <support@calyxonai.com>")
+MAIL_FROM = os.getenv("MAIL_FROM", "[CalyxonAI] Weekly Opportunities Report <support@calyxonai.com>")
 
 # Optional allowlist for testing (comma-separated emails). If empty -> send to all users.
 ALLOW_EMAILS = {e.strip().lower() for e in os.getenv("ALLOW_EMAILS", "").split(",") if e.strip()}
 
 REPORT_DATE = os.getenv("REPORT_DATE")  # optional YYYY-MM-DD
 
-REPORT_THRESHOLD = float(os.getenv("REPORT_THRESHOLD", "0.75"))
+REPORT_THRESHOLD = float(os.getenv("REPORT_THRESHOLD", "0.65"))
 REPORT_MAX_AGE_DAYS = int(os.getenv("REPORT_MAX_AGE_DAYS", "10"))
 REPORT_MAX_PER_CATEGORY = int(os.getenv("REPORT_MAX_PER_CATEGORY", "8"))
 
@@ -90,38 +106,30 @@ ORDER BY category_name;
 """
 
 SQL_TOP_CATEGORY_EVENTS_FOR_CATEGORY_IDS = """
-WITH ranked AS (
-    SELECT
-        btrim(ctext_raw) AS category_text_id,
-        ou.opportunity_id AS event_id,
-        ou.confidence,
-        ou.reason,
-        ou.target_company AS primary_company,
-        NULL::text[] AS related_companies,
-        NULL::text[] AS opportunity_types,
-        ou.tags,
-        ou.title,
-        ou.event_url AS url,
-        NULL::text AS source,
-        ou.time_found AS published_at,
-        ou.summary AS summary_text,
-        ROW_NUMBER() OVER (
-            PARTITION BY btrim(ctext_raw)
-            ORDER BY ou.confidence DESC, ou.time_found DESC NULLS LAST, ou.opportunity_id ASC
-        ) AS rn
-    FROM public.opportunities_unique ou
-    CROSS JOIN LATERAL unnest(string_to_array(COALESCE(ou.categories, ''), ',')) AS ctext_raw
-    WHERE ou.confidence >= %(threshold)s
-      AND btrim(ctext_raw) = ANY(%(category_ids)s)
-      AND (
-            ou.time_found IS NULL
-            OR ou.time_found >= (NOW() - (%(max_age_days)s || ' days')::interval)
-          )
-)
-SELECT *
-FROM ranked
-WHERE rn <= %(max_per_category)s
-ORDER BY category_text_id, rn;
+SELECT DISTINCT ON (ou.opportunity_id)
+  btrim(ctext_raw) AS category_text_id,
+  ou.opportunity_id AS opportunity_id,
+    ou.confidence,
+    ou.reason,
+    ou.target_company AS primary_company,
+    NULL::text[] AS related_companies,
+    NULL::text[] AS opportunity_types,
+    ou.tags,
+    ou.title,
+    ou.event_url AS url,
+    NULL::text AS source,
+    ou.time_found AS published_at,
+    ou.summary AS summary_text
+FROM public.opportunities_unique ou
+CROSS JOIN LATERAL unnest(string_to_array(COALESCE(ou.categories, ''), ',')) AS ctext_raw
+WHERE ou.confidence >= %(threshold)s
+  AND btrim(ctext_raw) = ANY(%(category_ids)s)
+  AND (
+        ou.time_found IS NULL
+        OR ou.time_found >= (NOW() - (%(max_age_days)s || ' days')::interval)
+      )
+ORDER BY ou.opportunity_id, ou.confidence DESC, ou.time_found DESC NULLS LAST
+LIMIT 10;
 """
 
 
@@ -199,8 +207,8 @@ def confidence_html(conf) -> str:
       'Confidence: 90%'
 
     Color rules:
-      >= 90%  -> #A2FFDC
-      75–89%  -> #FFB454
+      >= 85%  -> #A2FFDC
+      65–85%  -> #FFB454
     """
     try:
         v = float(conf)
@@ -208,7 +216,7 @@ def confidence_html(conf) -> str:
         return "<span>Confidence: —</span>"
 
     pct_val = round(v * 100)
-    color = "#A2FFDC" if pct_val >= 90 else "#FFB454"
+    color = "#44BD85" if pct_val >= 85 else "#DF983B"
     return f"<span style='font-weight:700;color:{color};'>Confidence: {pct_val}%</span>"
 
 
@@ -245,7 +253,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
 
             <tr>
               <td style="padding:0 0 10px 0;">
-                <div style="font-size:22px;font-weight:700;line-height:1.2;">
+                <div style="font-size:26px;font-weight:700;line-height:1.2;">
                   {esc("Calyxon AI - Your Web3 Opportunity Report")}
                 </div>
                 <div style="margin-top:8px;font-size:14px;color:{MUTED};">
@@ -255,7 +263,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
             </tr>
 
             <tr>
-              <td style="padding:18px 0 0 0;font-size:14px;line-height:1.6;">
+              <td style="padding:18px 0 0 0;font-size:16px;line-height:1.6;">
                 <div>Dear {esc(first_name)},</div>
                 <div style="margin-top:10px;">
                   Here is your latest Calyxon AI opportunity report based on your selected information categories.
@@ -269,9 +277,31 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
               </td>
             </tr>
 
+            <style>
+              .dashboardLink {{
+                  text-decoration: none;
+                  color: {PURPLE};
+                  display: inline-block;
+                  transition: color 200ms ease, transform 200ms ease;
+              }}
+              .dashboardLink:hover {{
+                  color: {CYAN};
+                  text-decoration: underline;
+                  transform: scale(1.05);
+              }}
+            </style>
+
+            <tr>
+              <td style="padding:12px 0 0 0;">
+                <a href="{DASHBOARD_URL}" class="dashboardLink" style="text-decoration:none;color:{PURPLE};display:inline-block;transition:color 200ms ease,transform 200ms ease;">
+                  👉 Go to your Dashboard
+                </a>
+              </td>
+            </tr>
+
             <tr>
               <td style="padding:18px 0 0 0;">
-                <div style="height:2px;background:{CYAN};width:100%;"></div>
+                <div style="height:2px;background:{TEXT};width:100%;"></div>
               </td>
             </tr>
 """)
@@ -281,26 +311,26 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
         cname = str(c["category_name"])
         opps = rows_by_cat.get(cid, [])
 
+        if not opps:
+            # parts.append(f"""\
+            #             <tr>
+            #               <td style="padding:6px 0 14px 0;color:{MUTED};font-size:13px;line-height:1.6;">
+            #                 No opportunities met the confidence threshold today.
+            #               </td>
+            #             </tr>
+            # """)
+            continue
+
         # Category header (single column)
         parts.append(f"""\
             <tr>
               <td style="padding:18px 0 8px 0;">
-                <span style="color:{PURPLE};font-weight:700;font-size:16px;text-decoration:underline;">
+                <span style="color:{PURPLE};font-weight:700;font-size:20px;text-decoration:underline;">
                   {esc(cname)} ({len(opps)} {"opportunity" if len(opps)==1 else "opportunities"})
                 </span>
               </td>
             </tr>
 """)
-
-        if not opps:
-            parts.append(f"""\
-            <tr>
-              <td style="padding:6px 0 14px 0;color:{MUTED};font-size:13px;line-height:1.6;">
-                No opportunities met the confidence threshold today.
-              </td>
-            </tr>
-""")
-            continue
 
         for idx, r in enumerate(opps, start=1):
             if idx > 1:
@@ -320,12 +350,13 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
             title_txt = r.get("title") or ""
             summary = truncate(r.get("summary_text") or "", 650)
             reason = truncate(r.get("reason") or "", 160)
+            reason_html = format_reason_bullets(reason)
             opp_types = format_opportunity_types(r.get("opportunity_types"), r.get("tags")) or "—"
             conf_html = confidence_html(r.get("confidence"))
 
             parts.append(f"""\
             <tr>
-              <td style="padding:14px 0 18px 0;">
+              <td style="padding:14px 0 18px 0;">0
 
                 <div style="font-size:16px;font-weight:700;line-height:1.35;">
                   {esc(company_line)}
@@ -335,24 +366,21 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
                   {esc(title_txt)}
                 </div>
 
+                <div style="margin-top:8px;line-height:1.6;">
+                  {conf_html}
+                  <span style="color:{MUTED};"> • </span>
+                  <span style="font-weight:700;">{esc(opp_types).upper()}</span>
+                </div>
+
                 <div style="margin-top:12px;font-weight:700;">Summary:</div>
                 <div style="margin-top:4px;line-height:1.6;">
                   {esc(summary) if summary else "<span style='color:"+MUTED+";'>—</span>"}
                 </div>
 
-                <div style="margin-top:12px;line-height:1.6;">
-                  <span style="font-weight:700;">Opportunity Type (tags):</span>
-                  <span style="font-weight:700;"> {esc(opp_types)}</span>
-                </div>
-
-                <div style="margin-top:8px;line-height:1.6;">
-                {conf_html}
-                </div>
-
-                {"<div style='margin-top:10px;color:"+MUTED+";line-height:1.6;'><span style='font-weight:700;color:"+TEXT+";'>Why this matches</span><br/>"+esc(reason)+"</div>" if reason else ""}
+                {"<div style='margin-top:10px;color:"+MUTED+";line-height:1.6;'><span style='font-weight:700;color:"+TEXT+";'>Why this matches</span>"+reason_html+"</div>" if reason_html else ""}
 
                 <div style="margin-top:12px;">
-                  <a href="{esc(DASHBOARD_URL)}"
+                  <a href="{esc(f"{DASHBOARD_URL}#/opportunity?id={r.get("opportunity_id")}")}"
                      style="color:{ORANGE};font-weight:700;text-decoration:none;font-size:14px;">
                      👉 View full opportunity &amp; outreach guidance
                   </a>
@@ -460,9 +488,7 @@ def main() -> None:
     if REPORT_DATE:
         report_dt = datetime.strptime(REPORT_DATE, "%Y-%m-%d").date()
     else:
-        report_dt = date.today()
-
-    log(f"Report date = {report_dt}")
+        report_dt = date.today() 
     log(f"Threshold={REPORT_THRESHOLD} MaxAgeDays={REPORT_MAX_AGE_DAYS} MaxPerCategory={REPORT_MAX_PER_CATEGORY}")
     if ALLOW_EMAILS:
         log(f"ALLOW_EMAILS enabled: {sorted(ALLOW_EMAILS)}")
@@ -506,14 +532,16 @@ def main() -> None:
 
                     category_ids = [str(c["category_text_id"]) for c in categories]
 
-                    # Pull opportunities for user's selected category_ids
+                    # Pull top 10 opportunities overall for user's selected category_ids
                     cur.execute(SQL_TOP_CATEGORY_EVENTS_FOR_CATEGORY_IDS, {
                         "threshold": REPORT_THRESHOLD,
                         "max_age_days": REPORT_MAX_AGE_DAYS,
-                        "max_per_category": REPORT_MAX_PER_CATEGORY,
                         "category_ids": category_ids,
                     })
                     rows = cur.fetchall()
+                    
+                    # Sort by confidence descending
+                    rows = sorted(rows, key=lambda r: (r.get("confidence") or 0), reverse=True)
 
                     rows_by_cat = {}
                     for r in rows:
