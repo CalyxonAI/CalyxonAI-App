@@ -2159,8 +2159,13 @@ def main() -> int:
     args = parser.parse_args()
 
     # Time horizon configuration (applies to ALL agents via prompt templating)
-    horizon_weeks = int(args.time_horizon_weeks)
     global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
+    horizon_weeks = int(args.time_horizon_weeks)
+<<<<<<< HEAD:data/data-extract/OpportunityMatcher_Model2_v9_HORIZONFLAG.py
+    horizon_str = f"1–{TIME_HORIZON_WEEKS} weeks"
+=======
+    global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
+>>>>>>> 32aada57e75f54e09486fc8ed28a51cc901e6ab0:data/data-extract/OpportunityMatcher_Model2_v13_RightCategory_patched_v2.py
     TIME_HORIZON_WEEKS = horizon_weeks
     TIME_HORIZON_STR = f"1–{horizon_weeks} weeks"
 

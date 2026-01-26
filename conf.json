@@ -43,7 +43,7 @@
         }
       },
       "opportunities": {
-        "name": "opportunities",
+        "name": "opportunities_unique",
         "columns": {
           "opportunity_id": "opportunity_id",
           "for_email": "for_email",

@@ -274,8 +274,8 @@ async function editUser(
   try {
     let user = await common.runQuery(
       pgPool,
-      `UPDATE ${usersTableName} SET ${usersTableCols.name} = $1, ${usersTableCols.email} = $2, ${usersTableCols.company_name} = $3, ${usersTableCols.website_url} = $4, ${usersTableCols.categories} = $5 WHERE ${usersTableCols.auth0_id} = $6 RETURNING *`,
-      [name, email, company, website, categories, isAuthenticated.auth0_id],
+      `UPDATE ${usersTableName} SET ${usersTableCols.name} = $1, ${usersTableCols.company_name} = $2, ${usersTableCols.website_url} = $3, ${usersTableCols.categories} = $4 WHERE ${usersTableCols.auth0_id} = $5 RETURNING *`,
+      [name, company, website, categories, isAuthenticated.auth0_id],
     );
   } catch (err) {
     return common.handleError("database", err);
