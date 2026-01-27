@@ -130,8 +130,8 @@
     "event_id": "7b6990167b2a242c89d5d7bc",
     "event_title": "Coinbase CEO says Big banks now view crypto as an \u2018existential\u2019 threat to their business",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -147,21 +147,21 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "CFTC Digital Commodity Intermediaries Act oversight expansion",
-    "target_company": null,
-    "source_event_ids": [
-      "86e49296fded21558cc0439a"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
     "title": "SEC dismissal of Gemini Earn lawsuit after investor recovery",
     "target_company": null,
     "source_event_ids": [
       "59c893cb8f32c9f3278245f0"
     ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position regulatory and market-structure advisory services around CFTC\u2019s Digital Commodity Intermediaries Act",
+    "target_company": "Commodity Futures Trading Commission (CFTC)",
+    "source_event_ids": [
+      "86e49296fded21558cc0439a"
+    ],
+    "feedback": "Speculative legislation; no active RFP or program from CFTC. Violates regulator-target and >30-week realism rules."
   },
   {
     "stage": "gatekeeper",
@@ -303,9 +303,7 @@
     "event_id": "e62d95328e26b0ae7f80b149",
     "event_title": "Gemini to close NFT marketplace Nifty Gateway as it sharpens focus on super app vision",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
@@ -427,9 +425,7 @@
     "event_id": "77963b6d87632b292d435031",
     "event_title": "Another XRP ETF Streak Ended This Week as Ripple\u2019s Price Slumps Below $2",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
@@ -472,9 +468,7 @@
     "event_id": "cea74f69316361d445670c2a",
     "event_title": "Bitcoin is trapped on a \u201cliquidation treadmill\u201d where risky positions are being systematically hunted",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
@@ -504,24 +498,24 @@
     "evidence_type": "none"
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Engage Grayscale on tooling/services for new spot BNB ETF product build-out",
-    "target_company": "Grayscale Investments",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Grayscale files for spot BNB ETF with SEC",
+    "target_company": "Grayscale",
     "source_event_ids": [
       "dc4afa6b7eb15d33aaf2f3b5"
-    ],
-    "feedback": "ETF filing with the SEC is not an actionable partner intake; approval timing is speculative and likely >30 weeks. No snippet language shows Grayscale soliciting vendors or partners."
+    ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with R3 on Solana-based tokenization and institutional DeFi yield initiatives",
+    "title": "R3\u2013Solana strategic partnership around tokenization and onchain capital markets",
     "target_company": "R3",
     "source_event_ids": [
       "44a8ba8237235a37cc24eac2"
     ],
-    "feedback": "Snippet only states R3 has \"repositioned\"; no explicit call for partners, programs, or integration needs. Secondary inference, so fails grounding rule."
+    "feedback": "Fails Final Grounding Requirement: snippet lacks explicit language that R3 or Solana is inviting or enabling external partners, so outreach cannot be justified."
   },
   {
     "stage": "gatekeeper",
@@ -554,6 +548,15 @@
     "stage": "gatekeeper",
     "event_id": "943894171ebd2328a5cda750",
     "event_title": "Robert Kiyosaki Ignores BTC and ETH Prices \u2013 Here\u2019s Why You Should Too",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "35317244c83d7bdc4ebeb853",
+    "event_title": "Pi Network (PI) News Today: January 24",
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
@@ -618,7 +621,9 @@
     "event_id": "c7927b232aec49db9b5d73d7",
     "event_title": "Senate Ag Committee\u2019s sweeping crypto market structure bill faces ethics amendment ahead of next week\u2019s hearing",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -648,24 +653,45 @@
     "evidence_type": "none"
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Offer treasury and crypto risk advisory services to GameStop amid potential Bitcoin sale",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Potential GameStop Bitcoin Treasury Strategy Shift",
     "target_company": "GameStop",
     "source_event_ids": [
       "4aec6d467a46972afde7f12a"
-    ],
-    "feedback": "No explicit language indicating GameStop is seeking vendors or advisory help\u2014only speculative commentary about a potential sale. Fails grounding rule."
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "US Senate Crypto Market Structure Ethics Amendments",
+    "target_company": null,
+    "source_event_ids": [
+      "41c7dd835a993636888dd994"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "World Liberty Financial National Trust Bank Charter Review",
+    "target_company": "World Liberty Financial",
+    "source_event_ids": [
+      "b9ff2901edfd92df3abd32c9"
+    ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support World Liberty Financial\u2019s bank charter and stablecoin expansion with compliance and infrastructure services",
-    "target_company": "World Liberty Financial",
+    "title": "Engage Ethereum Foundation Post-Quantum Team and Prize Programs",
+    "target_company": "Ethereum Foundation",
     "source_event_ids": [
-      "b9ff2901edfd92df3abd32c9"
+      "2eb03d024938cf31f1be773a",
+      "0915a776d67a8062263a6730"
     ],
-    "feedback": "Snippet does not contain any direct reference to World Liberty Financial or a concrete vendor need; cannot justify outreach."
+    "feedback": "Snippet lacks explicit wording about an open prize/RFP; recommended action not grounded in provided evidence."
   },
   {
     "stage": "gatekeeper",
@@ -753,8 +779,8 @@
     "event_id": "2287d061a8a16e057a5bca38",
     "event_title": "Stablecoins moved $35 trillion last year but only 1% of it was for 'real world' payments",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -786,6 +812,15 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "09a7c1ffeb1e1d4d6454bacb",
+    "event_title": "FalconX, Monarq, and OpenEden Partner to Launch PRISM",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "95946a95e81a3eea03812793",
     "event_title": "sui_v1.65.0_1769206533_ci",
     "decision": "excluded",
@@ -797,8 +832,8 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "World Liberty Financial trust bank charter process",
-    "target_company": null,
+    "title": "World Liberty Financial trust bank charter process at OCC",
+    "target_company": "Office of the Comptroller of the Currency (OCC)",
     "source_event_ids": [
       "1390b3d7cb95d605b2d94e3c"
     ]
@@ -806,34 +841,24 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support Binance\u2019s revived tokenized equities offering with compliant tokenization and market-structure tooling",
+    "title": "Engage Binance on infrastructure and compliance support for revived tokenized equities",
     "target_company": "Binance",
     "source_event_ids": [
       "7bee929c759c398a4b6cd921",
       "5287f6c34cabc4df298591ff"
     ],
-    "feedback": "Evidence snippet has no explicit mention of a partnership, vendor search, RFP, or intake program. Evidence type therefore not genuinely present \u2192 must discard."
+    "feedback": "Evidence only says Binance is \"preparing to revive stock trading\"; it never states they are soliciting partners or vendors. Outreach rationale is speculative \u2192 fails grounding rule."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Arbitrum/SEEDGov on future LATAM institutional activations and grants",
-    "target_company": "Arbitrum Foundation / SEEDGov",
+    "title": "Partner with SEEDGov / Arbitrum ecosystem on future LATAM institutional activations",
+    "target_company": "SEEDGov / Arbitrum ecosystem",
     "source_event_ids": [
       "941962478b9ff30ee3dd7034",
       "b9b05facbd5d8ba6634b810f"
     ],
-    "feedback": "Snippet references a past grant; no open program or follow-on call is quoted, so evidence_type is unsupported. Secondary inference only \u2192 discard."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Partner with OpenEden, FalconX, and Monarq around PRISM tokenized yield portfolio infrastructure and distribution",
-    "target_company": "OpenEden",
-    "source_event_ids": [
-      "09a7c1ffeb1e1d4d6454bacb"
-    ],
-    "feedback": "Launch is scheduled for February 2026 (>30 weeks). Fails mandatory time-horizon rule."
+    "feedback": "Snippet refers to a past grant-funded pilot; there is no mention of a new or open program. Future activations are speculative and outside 30-week certainty \u2192 fails grounding rule."
   },
   {
     "stage": "gatekeeper",
@@ -882,6 +907,24 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "c7cbdd396df9e94b0e859ce1",
+    "event_title": "Kill Gauges for Pools Containing EURT",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f78166a2585731ab0bea136c",
+    "event_title": "Kill Gauges for Pools Containing EURT",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "8f7586d30bdb7d6bdae841cf",
     "event_title": "Bitcoin, Ethereum, and the Multi-Year Reset Nobody Saw Coming",
     "decision": "excluded",
@@ -894,7 +937,7 @@
     "event_id": "8c30fa148c9d63d5518ac024",
     "event_title": "The Week\u2019s 10 Biggest Funding Rounds: A Big Week For AI And Drone Delivery",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -975,33 +1018,21 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "17f49a94571d6bdf7628c9c3",
-    "event_title": "US dollar slides toward steepest weekly drop in seven months on policy uncertainty",
+    "event_id": "d3d2943facdcdc91daa08743",
+    "event_title": "US crypto policy pause fuels fresh debate over DeFi and governance: Finance Redefined",
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Curve EURT pool gauge shutdown \u2013 risk management change, no clear vendor need",
-    "target_company": "Curve DAO",
-    "source_event_ids": [
-      "c7cbdd396df9e94b0e859ce1",
-      "f78166a2585731ab0bea136c"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "US CLARITY Act pause and DeFi governance debate \u2013 policy context only",
-    "target_company": null,
-    "source_event_ids": [
-      "d3d2943facdcdc91daa08743"
-    ]
+    "stage": "gatekeeper",
+    "event_id": "17f49a94571d6bdf7628c9c3",
+    "event_title": "US dollar slides toward steepest weekly drop in seven months on policy uncertainty",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -1062,8 +1093,8 @@
     "event_id": "a62205e9d234687a8f5f5378",
     "event_title": "Vitalik Buterin Calls for Mass Adoption of Decentralized Privacy Tools",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -1159,32 +1190,22 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support crypto firms preparing for FCA consumer duty and authorization gateway",
-    "target_company": "U.K. cryptoasset firms planning to undertake regulated activities",
+    "title": "Engage FCA on crypto Consumer Duty consultation and upcoming authorization gateway",
+    "target_company": "U.K. Financial Conduct Authority",
     "source_event_ids": [
       "698f7def9af8508674f1cf03"
     ],
-    "feedback": "Gateway opens in 2026 (>30 weeks). No active RFP/program open; evidence doesn\u2019t justify outreach."
+    "feedback": "Authorization gateway does not open until 2026 (>30 weeks) and the snippet does not show a currently open consultation window or other concrete intake. Outreach to a regulator without an active program violates timing and realism rules."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with Binance on tokenized equities and TradFi\u2013crypto infrastructure",
+    "title": "Position solutions with Binance as it expands tokenized equities and TradFi partnerships",
     "target_company": "Binance",
     "source_event_ids": [
       "13bfb51ae9307c3ea5db6600"
     ],
-    "feedback": "Generic statement about Binance strategy\u2014no concrete partner motion or intake. Evidence insufficient."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support Grayscale\u2019s proposed BNB ETF with crypto infrastructure and services",
-    "target_company": "Grayscale Investments",
-    "source_event_ids": [
-      "b744e971267d9cc30eb40e57"
-    ],
-    "feedback": "ETF filing is a secondary inference; no explicit vendor or partner call, launch timing uncertain (>30 weeks probable)."
+    "feedback": "Snippet provides only a generic marketing statement about bridging TradFi and crypto; no explicit partner program, RFP, or new integration is referenced. This is a secondary inference with no concrete action surface."
   },
   {
     "stage": "gatekeeper",
@@ -1240,15 +1261,6 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "ece8d551abe95264d39e76d9",
-    "event_title": "UBS Planning Bitcoin, Ethereum Trading for Some Wealthy Clients: Bloomberg",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "6b9cd54b57fa9b1dab9df205",
     "event_title": "SAND, AXS, MANA Lead the Charge \u2013 But This Small-Cap Surge Isn\u2019t Real Strength",
     "decision": "excluded",
@@ -1267,38 +1279,65 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "fcc6bfa8e0b99697dfb55bde",
+    "event_title": "ERC-8888: Trustless Cross-Chain Execution for ERC-4337 Accounts",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "aa8cd3d212c561c39ad6276b",
     "event_title": "ZKsync LATAM - Community Activation Program - Season 1 Report",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d0d89503a772685325bda47b",
+    "event_title": "[Direct to AIP] Addition of Isolated Bluechip Collateral E-Modes on Aave v3",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b57709050c48e9f2ade0a103",
+    "event_title": "[Direct to AIP] Addition of Isolated Bluechip Collateral E-Modes on Aave v3",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e4b4133b5cf06c27b1a3f52f",
+    "event_title": "[ARFC] Introduction of Segregated Bluechip Collateral E-Modes on Aave v3",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6730264fe23837e84ab0c75b",
+    "event_title": "[ARFC] Introduction of Segregated Bluechip Collateral E-Modes on Aave v3",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "ab366c0789aa2e42af707d78",
     "event_title": "'Professional Money Launderer' Ordered to Pay UK $7.6M Over Zhimin Qian Case",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "dYdX v9.6 protocol upgrade governance process",
+    "title": "dYdX Protocol v9.6 governance-controlled market parameters",
     "target_company": "dYdX",
     "source_event_ids": [
       "ec0a753a8591a40fb143fd94"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Gauntlet supply cap adjustment recommendation for Compound",
-    "target_company": "Compound",
-    "source_event_ids": [
-      "3f799ccfb52c93f4a29c84fe"
     ]
   },
   {
@@ -1310,6 +1349,36 @@
     "source_event_ids": [
       "410511fc754569fba4b1e284"
     ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Gauntlet recommendations to lower supply caps on low-utilization assets",
+    "target_company": "Compound",
+    "source_event_ids": [
+      "3f799ccfb52c93f4a29c84fe"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Optimism Grants Council ahead of Season 9 allocation decisions",
+    "target_company": "Optimism Collective / Optimism Grants Council",
+    "source_event_ids": [
+      "3d437363c5439357e0943a2d"
+    ],
+    "feedback": "No explicit Season-9 grant call or RFP in the snippet. Minimal evidence for a grant/program opening is missing, so the opportunity does not meet the evidence threshold."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position services for UBS\u2019s planned Bitcoin and Ethereum trading offering",
+    "target_company": "UBS",
+    "source_event_ids": [
+      "ece8d551abe95264d39e76d9"
+    ],
+    "feedback": "UBS is a mega-institution; outreach without a formal partner intake, RFP, or announced vendor program violates the hard exclusion rule."
   },
   {
     "stage": "gatekeeper",
@@ -1450,7 +1519,7 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Revolut de novo US banking licence plans",
+    "title": "Revolut US de novo banking licence plans",
     "target_company": "Revolut",
     "source_event_ids": [
       "e14b289321ab671c4353cf39"
@@ -1459,23 +1528,33 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Partner with Capital One\u2013Brex combined entity on payments and spend-management enablement",
-    "target_company": "Capital One",
+    "title": "Support Aave v4 tooling adaptation and maintenance",
+    "target_company": "Aave",
     "source_event_ids": [
-      "bee31219ec9a364ddacfbbb0"
+      "122b3c3ac46711fd091736c4"
     ],
-    "feedback": "Acquisition announcement alone; no open partner program, RFP, or integration request \u2192 secondary inference, violates action-surface rule."
+    "feedback": "Evidence snippet does not contain an explicit invitation or call for outside contributors; recommended action therefore lacks the required direct grounding."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Alchemix and Curve on new Alchemix pools and upcoming protocol version",
+    "title": "Partner with Capital One\u2013Brex combined platform on payments and spend-management integrations",
+    "target_company": "Capital One",
+    "source_event_ids": [
+      "bee31219ec9a364ddacfbbb0"
+    ],
+    "feedback": "Speculative post-acquisition partnership idea with a mega-financial institution; no concrete program, RFP, or integration pathway cited in the evidence."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Alchemix and Curve on new Alchemix pools and gauge listing",
     "target_company": "Alchemix",
     "source_event_ids": [
       "0e7dcde6c9a66dbe1502faa4",
       "920194aa380bfa4c2f0de395"
     ],
-    "feedback": "Gauge-addition proposal does not solicit external vendors or open an RFP; evidence snippet lacks explicit call to action, so minimal evidence requirement not met."
+    "feedback": "Gauge-listing proposal does not constitute a request for external vendors or services; no phrase in the snippet justifies outreach."
   },
   {
     "stage": "gatekeeper",
@@ -1515,24 +1594,6 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "a473742e774a130b38dc10bf",
-    "event_title": "sui_v1.65.0_1769185022_ci: [light-client] authenticated events client (#24226)",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "bad310b90a186619f7d96665",
-    "event_title": "sui_v1.65.0_1769180875_rel_notes: [light-client] authenticated events client (#24226)",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "db038743fb4d16f8b8f2a663",
     "event_title": "Binance Files for MiCA License in Greece Ahead of July 1 EU Deadline",
     "decision": "excluded",
@@ -1563,7 +1624,28 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "GMX fee-redistribution governance discussion",
+    "title": "Sui authenticated events light client release",
+    "target_company": "Mysten Labs (Sui)",
+    "source_event_ids": [
+      "a473742e774a130b38dc10bf",
+      "bad310b90a186619f7d96665"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Revolut US banking license pursuit",
+    "target_company": "Revolut",
+    "source_event_ids": [
+      "7034b5efca7613dec90df280"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "GMX fee redistribution governance discussion",
     "target_company": "GMX",
     "source_event_ids": [
       "8c74f15874544d5ec444effc"
@@ -1572,12 +1654,12 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support Binance\u2019s MiCA compliance and EU expansion from Greek hub",
-    "target_company": "Binance / Binary Greece",
+    "title": "Explore partnership as technology or liquidity provider for UBS\u2019s planned crypto trading offering",
+    "target_company": "UBS",
     "source_event_ids": [
-      "e4b329b3a1b29bf937179de6"
+      "df801747ab9dcddb7e986d41"
     ],
-    "feedback": "Snippet only says UBS is \"exploring\"; no open partner intake or concrete vendor motion within 30 weeks is quoted."
+    "feedback": "UBS item is a press rumor about a mega-bank exploring crypto; no RFP, partner intake, or concrete timeline \u226430 weeks, so not actionable."
   },
   {
     "stage": "gatekeeper",
@@ -1608,19 +1690,12 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "2b8d78a9de3ee47e89454e48",
-    "event_title": "Ledger eyes US IPO at $4 billion-plus valuation",
+    "event_id": "a855cbe564fd4b66ec9e4247",
+    "event_title": "Announcing Octez v24.1",
     "decision": "excluded",
     "reason": "no_qualifying_evidence",
     "hard_exclusion": false,
     "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "a855cbe564fd4b66ec9e4247",
-    "event_title": "Announcing Octez v24.1",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
@@ -1635,20 +1710,6 @@
     "stage": "gatekeeper",
     "event_id": "a3bc38898ae85e9660c7049c",
     "event_title": "sui_v1.65.0_1769170221_rel_notes: [tidehunter] disable objects compactor for full nodes (#25055)",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "b2755d1c3b4308999c1612bb",
-    "event_title": "Binance applies for EU crypto license in Greece under MiCA framework",
-    "decision": "excluded",
-    "reason": "missing_gate_result"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "f7d716f1dba3c936ad7e3cd7",
-    "event_title": "Hardware Wallet Manufacturer Ledger Eyes $4B US IPO Listing: Report",
     "decision": "excluded",
     "reason": "no_qualifying_evidence",
     "hard_exclusion": false,
@@ -1712,31 +1773,43 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "dYdX Chain user support operations update",
+    "title": "Ledger US IPO preparation and banking relationships",
+    "target_company": "Ledger",
+    "source_event_ids": [
+      "2b8d78a9de3ee47e89454e48",
+      "f7d716f1dba3c936ad7e3cd7"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Binance MiCA licensing in Greece",
+    "target_company": "Binance",
+    "source_event_ids": [
+      "b2755d1c3b4308999c1612bb"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Kansas state digital asset reserve and custody framework",
+    "target_company": "State of Kansas",
+    "source_event_ids": [
+      "7f2c3f08e900ef472808f850",
+      "cc69b1b73cd87b5745f445a6"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support tooling and automation for dYdX Chain user support operations",
     "target_company": "dYdX",
     "source_event_ids": [
       "41e0506e09ef9cb34fd50781"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Kansas abandoned digital assets reserve proposal",
-    "target_company": "State of Kansas",
-    "source_event_ids": [
-      "7f2c3f08e900ef472808f850"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "Kansas bitcoin reserve bill committee routing",
-    "target_company": "State of Kansas",
-    "source_event_ids": [
-      "cc69b1b73cd87b5745f445a6"
-    ]
+    ],
+    "feedback": "Snippet only states the team expanded its internal support scope; it does not request external tooling or partners, so recommended action is not grounded."
   },
   {
     "stage": "gatekeeper",
@@ -1833,7 +1906,9 @@
     "event_id": "8275c027c301920a462a07ca",
     "event_title": "Bitcoin Profit Cycle Turns Negative for First Time Since 2023: CryptoQuant",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -1876,7 +1951,7 @@
     "decision": "filtered",
     "reason": "is_opportunity_false",
     "title": "Kansas Bitcoin and Digital Assets Reserve Fund bill",
-    "target_company": "State of Kansas",
+    "target_company": null,
     "source_event_ids": [
       "88bf6f0786fa903dfa938c77"
     ]
@@ -1884,22 +1959,22 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Provide infrastructure and services to BitMine\u2019s Ethereum treasury and staking operations",
+    "title": "Explore ETH staking, treasury, or infrastructure services with BitMine",
     "target_company": "BitMine Immersion Technologies",
     "source_event_ids": [
       "5e8f3c02ff36cc443e275ed4"
     ],
-    "feedback": "No explicit wording that BitMine is seeking external vendors; snippet only states a strategic pivot. Fails evidence-grounding and >30-week timing is speculative."
+    "feedback": "Only states BitMine pivoted strategy; no explicit RFP, bounty, or vendor intake quoted in snippet \u2192 secondary inference."
   },
   {
     "stage": "critic",
     "decision": "discard",
     "title": "Partner with Capital One\u2013Brex combined entity on AI and stablecoin spend solutions",
-    "target_company": "Capital One (Brex acquisition)",
+    "target_company": "Brex / Capital One",
     "source_event_ids": [
       "899b5d30a1edc28340bc68aa"
     ],
-    "feedback": "Engages a mega-bank with no stated partner intake, RFP, or integration request; evidence snippet lacks any outreach justification. Violates hard rule."
+    "feedback": "Acquisition recap without any quoted call for partners or integrations. Violates mega-institution rule and lacks actionable intake."
   },
   {
     "stage": "gatekeeper",
@@ -2032,8 +2107,8 @@
     "event_id": "dfe273da00c6174dab1152c3",
     "event_title": "[Gauntlet] Recommendations for Low Utilization Assets - Arbitrum (2026-01-22)",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -2057,12 +2132,12 @@
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Position services or tooling for RHINO\u2019s expanding institutional staking and infrastructure operations",
+    "title": "Offer infrastructure, security, or complementary services to RHINO for Lido stVault operations",
     "target_company": "RHINO (Rhinostake, LLC)",
     "source_event_ids": [
       "3704e7487418c11f5b60228e"
     ],
-    "feedback": "Snippet only says RHINO wants to become a Tier-1 operator; it does not mention any external procurement or partner intake, so recommended action is not grounded."
+    "feedback": "Snippet only states RHINO wants to operate a stVault; no explicit need for external vendors or partners\u2014action is speculative."
   },
   {
     "stage": "gatekeeper",
@@ -2138,15 +2213,6 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "b0f1bb16d425ac782e4fd0e8",
-    "event_title": "Stylus Sprint Demo Days",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "170e3e617521670962ebe202",
     "event_title": "Stylus Sprint Demo Days",
     "decision": "excluded",
@@ -2166,66 +2232,82 @@
     "event_id": "77fb39a3efafa99e7938f1e7",
     "event_title": "ETHDenver ENS Meetup",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ca07629c0e23c9843afa62c1",
+    "event_title": "Superstate Raises $82.5 Million, Cashing in on Wall Street's Tokenization Bonanza",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3e487a481d36bc9a0d3a666d",
+    "event_title": "Chainlink acquires Atlas to power DeFi liquidation auctions across more blockchains",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "578602e10e79de49f1e31226",
+    "event_title": "Bitwise launches new ETF targeting Bitcoin, gold, and mining equities",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4dfc2c15cb8857738e4c9d1f",
+    "event_title": "SpaceX taps Goldman, JPMorgan, BofA and Morgan Stanley to lead trillion-dollar IPO",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "1e381ed77c0bf21bdd8b5b14",
     "event_title": "Crypto rebounds after Trump TACO\u2019s on Tariffs! BitGo $2.1B IPO! Solana\u2019s SKR token soars 250% FDV!",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "finder",
     "decision": "filtered",
-    "reason": "below_min_confidence",
-    "min_confidence": 0.6,
-    "confidence": 0.5833333333333334,
-    "sub_scores": {
-      "fit_score": 2,
-      "evidence_score": 1,
-      "actionability_score": 2,
-      "feasibility_score": 2
-    },
-    "title": "Explore collaboration with Superstate on tokenized asset infrastructure and services",
-    "target_company": "Superstate",
+    "reason": "is_opportunity_false",
+    "title": "Kingsport crypto mining and data center zoning ordinance",
+    "target_company": "City of Kingsport",
     "source_event_ids": [
-      "ca07629c0e23c9843afa62c1"
+      "a0dfc012e6999398a6c37337"
     ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage Kingsport on compliance-friendly crypto mining and data center solutions",
-    "target_company": "City of Kingsport",
+    "title": "Engage Stylus Sprint teams and Arbitrum ecosystem projects post-Demo Day",
+    "target_company": "Stylus Sprint teams (Arbitrum ecosystem)",
     "source_event_ids": [
-      "a0dfc012e6999398a6c37337"
+      "b0f1bb16d425ac782e4fd0e8"
     ],
-    "feedback": "Ordinance passage alone does not expose an explicit vendor intake or RFP. Recommended action (offer monitoring solutions) is not justified by any phrase in the snippet \u2192 fails Final-Grounding rule."
+    "feedback": "Snippet only notes that seven teams showed progress; no explicit invitation for outside help or open program/RFP. Grounding requirement unmet."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Position services around SpaceX\u2019s planned IPO and selected lead banks",
-    "target_company": "Goldman Sachs; JPMorgan Chase; Bank of America; Morgan Stanley",
+    "title": "Partner with PayPal to enhance AI chatbot commerce ecosystem",
+    "target_company": "PayPal",
     "source_event_ids": [
-      "4dfc2c15cb8857738e4c9d1f"
+      "47cb09d4a0da28cd46231e3d"
     ],
-    "feedback": "Selecting IPO underwriters is a secondary event; no explicit vendor need or partner intake is stated. IPO target year (2026) pushes meaningful engagement outside the 30-week window \u2192 discard."
+    "feedback": "A corporate acquisition is not an open partnership surface; recommendation is speculative and based on secondary inference. Violates secondary-inference hard rule."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Offer infrastructure and go-to-market partnerships to Railway\u2019s AI-ready cloud platform",
+    "title": "Offer infrastructure and go-to-market partnerships to Railway after Series B",
     "target_company": "Railway",
     "source_event_ids": [
       "7198149e7c427e66108b2237"
     ],
-    "feedback": "Funding round with generic growth statements is purely inferential; no explicit call for partners, RFP, or integration program in snippet \u2192 fails Final-Grounding rule."
+    "feedback": "Series B funding news does not itself create an actionable partner intake or RFP. Outreach suggestion is speculative; fails grounding rule."
   },
   {
     "stage": "gatekeeper",
@@ -2292,15 +2374,6 @@
   },
   {
     "stage": "gatekeeper",
-    "event_id": "3fd725453ea9b22f2a8817c2",
-    "event_title": "BlackRock moves $357M in BTC and $247M in ETH to Coinbase Prime",
-    "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
     "event_id": "97016d18f66b7f26f2613980",
     "event_title": "139.0.0",
     "decision": "excluded",
@@ -2347,7 +2420,9 @@
     "event_id": "cfe9ba3f3990dd67b2e54cf0",
     "event_title": "@metamask/snaps-sdk@10.4.0: release: `139.0.0` (#3813)",
     "decision": "excluded",
-    "reason": "missing_gate_result"
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
   },
   {
     "stage": "gatekeeper",
@@ -2378,10 +2453,20 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "TikTok US sale to Oracle/Silver Lake/MGX",
-    "target_company": null,
+    "title": "TikTok US business sale to Oracle-led consortium",
+    "target_company": "TikTok US (Oracle-led consortium)",
     "source_event_ids": [
       "d48698a056922332469c960e"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "BlackRock crypto transfers to Coinbase Prime",
+    "target_company": "BlackRock",
+    "source_event_ids": [
+      "3fd725453ea9b22f2a8817c2"
     ]
   },
   {
@@ -2492,68 +2577,58 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Wagmi connectors patch release",
-    "target_company": null,
+    "title": "DSRV application as Lido stVault Basic Operator",
+    "target_company": "DSRV",
     "source_event_ids": [
-      "fbd60f84fd282adbb6bb0601"
+      "d2d5bee6f432ec4c3af56eb9"
     ]
   },
   {
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Strive preferred stock raise for Bitcoin acquisition and debt repayment",
-    "target_company": null,
+    "title": "Strive preferred stock sale for Bitcoin acquisition and debt repayment",
+    "target_company": "Strive",
     "source_event_ids": [
       "9bd3d6d7465331c565ad7dbc"
     ]
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support Agroasys Web3 Layer non-custodial USDC settlement engine on Polkadot",
-    "target_company": "Agroasys Web3 Layer",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "@wagmi/connectors 7.1.5 patch release",
+    "target_company": null,
     "source_event_ids": [
-      "19f38ec3615f25186c15ea88"
-    ],
-    "feedback": "Snippet does not contain any wording that Agroasys is requesting help or partners; recommended action is therefore not grounded."
+      "fbd60f84fd282adbb6bb0601"
+    ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Offer infrastructure or compliance tooling to DSRV for Lido stVault operations",
-    "target_company": "DSRV",
+    "title": "Explore ecosystem partnership with Maxshot AI around Aave-integrated yield strategies",
+    "target_company": "Maxshot AI",
     "source_event_ids": [
-      "d2d5bee6f432ec4c3af56eb9"
+      "91fffad5faf191e66c7b4b05"
     ],
-    "feedback": "Snippet only states DSRV seeks operator status; no explicit need for external tooling or partners is shown, so outreach is ungrounded."
+    "feedback": "No phrase in snippet signals an open call or need\u2014secondary inference only; violates grounding rule."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Integrate or enhance ENS Pulse governance and protocol analytics dashboard",
+    "title": "Offer analytics or infra support for ENS Pulse governance dashboard",
     "target_company": "ENS Pulse / ENS DAO ecosystem",
     "source_event_ids": [
       "58eec2277819532f96460aa2"
     ],
-    "feedback": "Builder merely announces a dashboard; no phrase asking for integrations or feedback appears in snippet, so action not grounded."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Position to support NEAR House of Stake emissions-backed infrastructure program",
-    "target_company": "House of Stake (NEAR ecosystem)",
-    "source_event_ids": [
-      "3057a99589721713c29032e5"
-    ],
-    "feedback": "Snippet discusses an internal governance vote, but does not invite external vendors; recommended outreach is speculative and ungrounded."
+    "feedback": "Snippet merely states dashboard exists; no explicit feature-request or partnership invitation, so outreach isn\u2019t grounded."
   },
   {
     "stage": "gatekeeper",
     "event_id": "b38e8977dd7963876022f31f",
     "event_title": "[Introduction] TEN IdentiFI - Privacy-first wallet clustering for the Superchain",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2562,7 +2637,7 @@
     "event_id": "79808ddddf84de6bad17276a",
     "event_title": "[Introduction] TEN IdentiFI - Privacy-first wallet clustering for the Superchain",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2571,7 +2646,7 @@
     "event_id": "5f42dd16f84d43b53ea6ccb7",
     "event_title": "sae-devnet.0",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2580,7 +2655,7 @@
     "event_id": "563ef9348d267cd0012d255d",
     "event_title": "FrameToGo: 'Spotify for Digital Art' Platform on Tezos",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2589,7 +2664,7 @@
     "event_id": "d213937ffaf7cba7515e0d6a",
     "event_title": "Zipline charts drone delivery expansion with $600M in new funding",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2598,7 +2673,7 @@
     "event_id": "703ad4eb8dfb9eacff63602e",
     "event_title": "op-dispute-mon/v1.5.0",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2607,7 +2682,7 @@
     "event_id": "c30e50a95bc8bf295b21224c",
     "event_title": "op-challenger/v1.9.0",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2616,7 +2691,16 @@
     "event_id": "3874ca560a551a7101b81241",
     "event_title": "v2.32.0-datastreams-beta.2",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6b2edd723b807aac18392911",
+    "event_title": "Building a Health Data Platform on ZkSync",
+    "decision": "excluded",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2625,7 +2709,7 @@
     "event_id": "bd3d5028c065a13a9eb2968e",
     "event_title": "@wagmi/core@3.3.0",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2634,7 +2718,7 @@
     "event_id": "a93d5d197bcb33ea2ef44d2b",
     "event_title": "@wagmi/connectors@7.1.4",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2643,7 +2727,7 @@
     "event_id": "46184a5b5f932a4a2ecbde39",
     "event_title": "wagmi@3.4.0",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2652,7 +2736,7 @@
     "event_id": "2e5fcb871688aa1ea73e4ec5",
     "event_title": "@wagmi/vue@0.4.13",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2661,34 +2745,35 @@
     "event_id": "08129f5ec3b5d2eeb456d45b",
     "event_title": "Hardhat v3.1.5",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "f5e905ea9e3cc7092c4dd892",
     "event_title": "Best practices for sharing community IPFS infrastructure without spamming?",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "6d5ce9b96b93bb6935ed6940",
     "event_title": "lnd v0.20.1-beta.rc1",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "c4612753ed40cd1738704ee5",
     "event_title": "Nightly (2026-01-21)",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "75173f8553d721cc9f56cfc3",
+    "event_title": "TZStats decommissioning",
+    "decision": "excluded",
+    "reason": "Funding-only without a clear external action",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -2696,7 +2781,7 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Phoenix Labs / Spark SubDAO proxy management parameter change (SAEP-09)",
+    "title": "Phoenix Labs Nested Contributor Role in Spark SubDAO Governance",
     "target_company": "Phoenix Labs",
     "source_event_ids": [
       "a846fd414751dcc38bd289cd",
@@ -2719,6 +2804,15 @@
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "52bb910e382f03283c38abcd",
+    "event_title": "OpenEvidence, An AI-Powered \u2018Brain Extender\u2019 For Doctors, Doubles Valuation To $12B With $250M Series D",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -2750,11 +2844,38 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "adce37ea782693c441cef6fe",
+    "event_title": "Node Operator Admission: ConsenSys Staking as stVault Professional Operator",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3ae831ea72818d53470c5a38",
+    "event_title": "Post Quantum transaction signature (PQTS) Breakout Room - Kickoff Call",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "8f0d9630953f33a13e89af86",
     "event_title": "Dydx pivot from cosmos",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "81c15caa82e1ee2f25213b30",
+    "event_title": "IPNS resolves to the old CID for some time after publishI",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -2773,11 +2894,32 @@
   },
   {
     "stage": "gatekeeper",
+    "event_id": "f84c83b63a119170b723cad2",
+    "event_title": "Wizard v2 (Online Stylus IDE) | Final Report",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
     "event_id": "834e140a1d5e26da14baa101",
     "event_title": "European Venture Funding Nudged Higher In 2025, While AI Led For The First Time",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "hard_exclusion": true,
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a2368ea7147e69d63c56640a",
+    "event_title": "Updated Tooling for Arbitrum Nova in 2026",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3f1b742642e42694290a4da2",
+    "event_title": "Polkadot Digest 21 January 2026",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -2792,51 +2934,23 @@
   {
     "stage": "finder",
     "decision": "filtered",
-    "reason": "below_min_confidence",
-    "min_confidence": 0.6,
-    "confidence": 0.5833333333333334,
-    "sub_scores": {
-      "fit_score": 2,
-      "evidence_score": 1,
-      "actionability_score": 2,
-      "feasibility_score": 2
-    },
-    "title": "Explore commercial/tech partnership with OpenEvidence following $250M Series D",
-    "target_company": "OpenEvidence",
-    "source_event_ids": [
-      "52bb910e382f03283c38abcd"
-    ]
-  },
-  {
-    "stage": "finder",
-    "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Gauntlet supply cap adjustment recommendation for Compound Base markets",
-    "target_company": null,
+    "title": "Risk parameter monitoring for low-utilization assets on Compound Base",
+    "target_company": "Compound",
     "source_event_ids": [
       "9ed0c3226fbb03ac27e2ec98"
     ]
   },
   {
-    "stage": "finder",
-    "decision": "filtered",
-    "reason": "is_opportunity_false",
-    "title": "ConsenSys request to be added as Lido stVault professional operator",
-    "target_company": null,
-    "source_event_ids": [
-      "adce37ea782693c441cef6fe"
-    ]
-  },
-  {
     "stage": "critic",
     "decision": "discard",
-    "title": "Engage with Aave and Lighter around LIT token onboarding to Aave v3",
-    "target_company": "Aave DAO / Lighter",
+    "title": "Support Aave governance process for onboarding Lighter\u2019s LIT token",
+    "target_company": "Aave",
     "source_event_ids": [
       "5599b5521ed7773f63811e12",
       "84041b277bfc03d0a54724d4"
     ],
-    "feedback": "Only shows a TEMP CHECK for token onboarding; no explicit call for external risk, oracle, or integration providers. This is secondary inference with no definite action surface, so it must be discarded."
+    "feedback": "Aave TEMP CHECK does not explicitly request external vendors; evidence snippet lacks language justifying outreach. Misclassified evidence_type and unrealistic partner motion within 30 weeks."
   },
   {
     "stage": "gatekeeper",
@@ -2989,31 +3103,31 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "dYdX Loss Rebate Pilot distribution operational update",
-    "target_company": "dYdX DAO",
+    "title": "ENS Endowment RFP historical reference",
+    "target_company": "ENS DAO",
+    "source_event_ids": [
+      "d6f19dcb509351e0635afbcd"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "dYdX Loss Rebate Pilot internal incentive distribution",
+    "target_company": "dYdX",
     "source_event_ids": [
       "3091eada9d82735651d4036e"
     ]
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Position treasury / risk-management services for ENS Endowment\u2019s 2026 roadmap",
-    "target_company": "ENS DAO / ENS Endowment",
-    "source_event_ids": [
-      "d6f19dcb509351e0635afbcd"
-    ],
-    "feedback": "The snippet only references a past RFP and a long-range 2026 roadmap; it does not show any currently open RFP or partnership intake. Evidence therefore fails the minimal-evidence rule, and time horizon is speculative."
-  },
-  {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Support dYdX Treasury SubDAO with staking, liquidity, and reporting infrastructure",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "dYdX Treasury SubDAO staking and treasury mandate expansion",
     "target_company": "dYdX Treasury SubDAO",
     "source_event_ids": [
       "c541ae52553cfc014f0c9f3c"
-    ],
-    "feedback": "Snippet mentions the SubDAO\u2019s internal activities but gives no indication they are seeking external vendors or issuing a procurement request. Minimal evidence for a vendor need is missing."
+    ]
   },
   {
     "stage": "gatekeeper",
@@ -3058,6 +3172,15 @@
     "decision": "excluded",
     "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3cc0a3ec2d51b6bde2d910a2",
+    "event_title": "Ondo Global Markets: Access 200+ Tokenized U.S. Stocks and ETFs on Solana",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -3163,20 +3286,19 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Ondo Global Markets expansion to Solana for tokenized U.S. stocks and ETFs",
-    "target_company": "Ondo Global Markets",
+    "title": "Chaos Labs recommendation to increase Aave V3 supply caps (Plasma instance)",
+    "target_company": "Aave",
     "source_event_ids": [
-      "3cc0a3ec2d51b6bde2d910a2"
+      "6a53c741df9c198b8379ba57"
     ]
   },
   {
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Chaos Labs risk simulations supporting Aave V3 supply cap increases",
-    "target_company": "Chaos Labs / Aave",
+    "title": "Chaos Labs recommendation to increase Aave V3 supply caps (Ethereum Core instance)",
+    "target_company": "Aave",
     "source_event_ids": [
-      "6a53c741df9c198b8379ba57",
       "eff9603b09c0c45465264fc1"
     ]
   },
@@ -3194,7 +3316,7 @@
     "event_id": "aa493908d3fbb68d9e421cba",
     "event_title": "PROPOSAL: We urgently need BURNING!",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3221,7 +3343,7 @@
     "event_id": "786a98525cd4161615aa53af",
     "event_title": "v2.54.0 More node connections on testnet",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3239,7 +3361,7 @@
     "event_id": "fc96c20246863f085e1755bd",
     "event_title": "AdvancedBulkRenewal: A stateless contract for flexible duration bulk renewals (Live on ENSBook)",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3248,45 +3370,35 @@
     "event_id": "de352a3e2c5d78735f37e96f",
     "event_title": "[TEMP CHECK] Delegation Incentives Program",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "19a13392c611d8ca27563c05",
     "event_title": "EIP Editing Office Hour (EIP Only) Meeting #85, Jan 20, 2026",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "ff408e9a609c570216266a0f",
     "event_title": "Proposed Midterm Adjustment for Seasons 8 and 9 Operating Budget",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "e50c816654cb7d579561bb75",
     "event_title": "canary-01b8314",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
     "event_id": "7192febc1d0f2a3eeb3cb189",
     "event_title": "Hubs & Spokes in Aave V4: A Risk-Centric Analysis",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "hard_exclusion": true,
-    "evidence_type": "none"
+    "reason": "missing_gate_result"
   },
   {
     "stage": "gatekeeper",
@@ -3302,7 +3414,7 @@
     "event_id": "626bcff754159d344eba8e54",
     "event_title": "Stealth Address + Sub Accounts for 7702 Account",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3311,7 +3423,7 @@
     "event_id": "ac153a6f7a2af0fa489be47f",
     "event_title": "[BIP-906] Deprecation of Polygon zkEVM, Fraxtal, and Mode",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3320,7 +3432,7 @@
     "event_id": "c88f3ff74a00978639a9021c",
     "event_title": "[BIP-906] Deprecation of Polygon zkEVM, Fraxtal, and Mode",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3329,7 +3441,7 @@
     "event_id": "0346423bfbc0b8dd1b06b316",
     "event_title": "January 20, 2026 - Open Discussion of Proposals Governance Call",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3338,7 +3450,7 @@
     "event_id": "3c0bd4aef8a036013f360e48",
     "event_title": "Nightly (2026-01-20)",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3347,7 +3459,7 @@
     "event_id": "00544f70925762a7f1e74d7b",
     "event_title": "ArbiSight - Real-time CLI Telemetry & Alerting for Stylus Final Report",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3356,7 +3468,7 @@
     "event_id": "02a479a7e58d51d68d5fe9fc",
     "event_title": "ArbiSight - Real-time CLI Telemetry & Alerting for Stylus Final Report",
     "decision": "excluded",
-    "reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3365,7 +3477,7 @@
     "event_id": "4523e15cc6da48d85ffffc8c",
     "event_title": "KISS (Keep it Simple Stupid) GMX price is just a subset of Trader's Fee",
     "decision": "excluded",
-    "reason": "opinion/editorial",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3374,8 +3486,8 @@
     "event_id": "b44140c66e15dd97db56e89d",
     "event_title": "MSC #4 - Settlement Summary (November & December 2025) - Obex",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -3383,8 +3495,8 @@
     "event_id": "2c8d98f8a46f9d84231be3ca",
     "event_title": "MSC #4 - Settlement Summary (November & December 2025) - Obex",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -3401,7 +3513,7 @@
     "event_id": "3e59bbbafddf9559d76230be",
     "event_title": "Understanding Proprietary AMMs",
     "decision": "excluded",
-    "reason": "opinion/editorial",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3410,8 +3522,8 @@
     "event_id": "12cc715118303f4dd68f8b34",
     "event_title": "ERC-8128: Signed HTTP Requests with Ethereum",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -3514,21 +3626,21 @@
     "evidence_type": "none"
   },
   {
-    "stage": "critic",
-    "decision": "discard",
-    "title": "Partner with Solana\u2013Fireblocks Treasury Stack for Enterprise Use Cases",
-    "target_company": "Solana; Fireblocks",
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Solana\u2013Fireblocks Institutional Treasury Partnership Announcement",
+    "target_company": "Solana",
     "source_event_ids": [
       "57c78114fd33fb3f425b91a6"
-    ],
-    "feedback": "Partnership announcement between Solana and Fireblocks does not expose any new external intake (RFP, grant, open program). This is secondary inference with no clear BD action within 30 weeks."
+    ]
   },
   {
     "stage": "gatekeeper",
     "event_id": "ad83d320894c07cded9d661c",
     "event_title": "@nomicfoundation/hardhat-toolbox-viem@5.0.2",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3537,7 +3649,7 @@
     "event_id": "28c2c1a5ac7d61f67d2a709a",
     "event_title": "@nomicfoundation/hardhat-ignition-viem@3.0.7",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3546,7 +3658,7 @@
     "event_id": "1bd1eac123b24358ea12c261",
     "event_title": "@nomicfoundation/hardhat-ignition-ethers@3.0.7",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3555,7 +3667,7 @@
     "event_id": "97c3a309add4ef74577866d5",
     "event_title": "@nomicfoundation/hardhat-ignition@3.0.7",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3564,7 +3676,7 @@
     "event_id": "63afdcbe413771aed03352c5",
     "event_title": "v1.11-alpha1",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3573,7 +3685,7 @@
     "event_id": "3dd3cc018eff2d2acc6c1268",
     "event_title": "RPC Standards # 19 | Jan 26, 2026",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3582,26 +3694,8 @@
     "event_id": "610f7b61e6e5c33640ec7a7b",
     "event_title": "Reth v1.10.1",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "4a7359d63382b24278c738a7",
-    "event_title": "OPEX Aligned Delegate Communication Platform",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
-    "evidence_type": "none"
-  },
-  {
-    "stage": "gatekeeper",
-    "event_id": "db57ca604799074509260652",
-    "event_title": "OPEX Aligned Delegate Communication Platform",
-    "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
     "evidence_type": "none"
   },
   {
@@ -3609,7 +3703,7 @@
     "event_id": "7a71b88fb4cd7233075e16d2",
     "event_title": "DOS - 2025 Leveling up, Review, Outlook on 2026",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3618,7 +3712,7 @@
     "event_id": "952736024d7b6aa3f6fef4f7",
     "event_title": "canary-389a15e: fix(ethereum): Preserve first function signature in EthereumCallFilter",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3627,7 +3721,7 @@
     "event_id": "fc5ca7f59dd3723906b571c0",
     "event_title": "Alloyed ETH: Simplification of Variant Composition",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3636,7 +3730,7 @@
     "event_id": "f5de73fd8f3df63e8a09817f",
     "event_title": "Polkadot Branding Kit",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
@@ -3645,8 +3739,8 @@
     "event_id": "31bc03aff733e5cb19ee4040",
     "event_title": "Mimir Sunset Announcement",
     "decision": "excluded",
-    "reason": "no_qualifying_evidence",
-    "hard_exclusion": false,
+    "reason": null,
+    "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
@@ -3654,48 +3748,58 @@
     "event_id": "c85b02cb0ee6ed2c0a5cd885",
     "event_title": "Nightly (2026-01-19)",
     "decision": "excluded",
-    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "reason": null,
     "hard_exclusion": true,
     "evidence_type": "none"
   },
   {
+    "stage": "gatekeeper",
+    "event_id": "b9a91fcc975e66369c8dccf2",
+    "event_title": "Web3bridge Arbitrum Dev Onboarding Impact Report",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
     "stage": "finder",
     "decision": "filtered",
-    "reason": "below_min_confidence",
-    "min_confidence": 0.6,
-    "confidence": 0.5833333333333334,
-    "sub_scores": {
-      "fit_score": 2,
-      "evidence_score": 1,
-      "actionability_score": 2,
-      "feasibility_score": 2
-    },
-    "title": "Engage with Sky/Maker on GROVE token launch infrastructure and ecosystem tooling",
-    "target_company": "Sky (MakerDAO) / Grove Labs",
+    "reason": "is_opportunity_false",
+    "title": "OPEX Aligned Delegate Communication Platform AD recognition submission",
+    "target_company": "Sky (MakerDAO)",
     "source_event_ids": [
-      "6243c3c8e5d025a8a871bed0",
-      "7a91fd5302ddd09e7dbc049b"
+      "4a7359d63382b24278c738a7",
+      "db57ca604799074509260652"
     ]
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Support Aave\u2019s potential deployment of v3 on MegaETH with tooling and integrations",
-    "target_company": "Aave / MegaETH",
+    "title": "Support GROVE token launch with infrastructure, integrations, or services",
+    "target_company": "Sky (MakerDAO) / Grove Labs",
     "source_event_ids": [
-      "8029a76b1cf8c336132afc2a"
+      "6243c3c8e5d025a8a871bed0",
+      "7a91fd5302ddd09e7dbc049b"
     ],
-    "feedback": "Snippet only states that BGD analysed MegaETH for a potential Aave v3 deployment; it does NOT request external tooling or partners. Recommended outreach is speculative and not grounded in the evidence."
+    "feedback": "No explicit call for external partners; evidence snippet only says \"Purpose : GROVE token launch.\"\u2014fails grounding rule for grant/RFP."
   },
   {
     "stage": "critic",
     "decision": "discard",
-    "title": "Apply for Polkadot funding for OmniAvavatar cross-game identity layer",
-    "target_company": "Polkadot / OmniAvavatar project",
+    "title": "Position services for Aave v3 deployment on MegaETH",
+    "target_company": "Aave / MegaETH",
+    "source_event_ids": [
+      "8029a76b1cf8c336132afc2a"
+    ],
+    "feedback": "Snippet merely states an internal suitability analysis; no phrase inviting outside vendors or partners, so grounding/actionability missing."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage with Polkadot OmniAvavatar identity funding referendum",
+    "target_company": "OmniAvavatar / Polkadot ecosystem",
     "source_event_ids": [
       "ce8cb21b92b3ce552b020749"
     ],
-    "feedback": "The referendum is for funding ONE specific project (OmniAvavatar); the snippet does not open a call for additional vendors or collaborators, so no clear action surface for a new partner within 30 weeks."
+    "feedback": "Referendum up for voting does not equal an open RFP; snippet lacks language inviting collaboration\u2014violates grounding requirement."
   },
   {
     "stage": "gatekeeper",
@@ -3773,8 +3877,8 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Uniswap governance process RFC (statute of limitations)",
-    "target_company": "Uniswap DAO",
+    "title": "Uniswap governance process RFC \u2013 statute of limitations for temperature checks",
+    "target_company": "Uniswap",
     "source_event_ids": [
       "fae86f274e5fd2db482e4c2c",
       "2b0f68cc1a64562cbd554b05"
@@ -3784,7 +3888,7 @@
     "stage": "finder",
     "decision": "filtered",
     "reason": "is_opportunity_false",
-    "title": "Sky/Maker Atlas Edit Weekly Cycle governance proposal",
+    "title": "Sky / Maker Atlas Edit Weekly Cycle \u2013 internal token and governance configuration changes",
     "target_company": "Sky (MakerDAO / Sky ecosystem)",
     "source_event_ids": [
       "bf85e2796110ec1ca0aad5b0",

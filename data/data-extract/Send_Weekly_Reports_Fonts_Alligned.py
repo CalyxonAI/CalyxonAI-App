@@ -1,19 +1,48 @@
 import re
+import re
 def format_reason_bullets(reason_text: str) -> str:
-  if not reason_text:
-    return ""
-  snippet_match = re.search(r"Evidence snippet:\s*(.+?)(?:\s+Reason:|$)", reason_text, re.IGNORECASE | re.DOTALL)
-  reason_match = re.search(r"Reason:\s*(.+)$", reason_text, re.IGNORECASE | re.DOTALL)
-  snippet = (snippet_match.group(1).strip() if snippet_match else "")
-  reason = (reason_match.group(1).strip() if reason_match else "")
-  if not snippet and not reason:
-    return esc(reason_text)
-  items = []
-  if snippet:
-    items.append(f"<li>Evidence: \"{esc(snippet)}\"</li>")
-  if reason:
-    items.append(f"<li>Reason: {esc(reason)}</li>")
-  return "<ul style='margin:6px 0 0 18px;padding:0;'>" + "".join(items) + "</ul>"
+    """Render 'Why this matters' from opportunities_unique.reason.
+
+    We display ONLY:
+      • Evidence snippet
+      • Reason
+
+    Parse from full text; then truncate per-section to keep emails readable.
+    """
+    if not reason_text:
+        return ""
+
+    txt = str(reason_text).strip()
+
+    snippet_match = re.search(r"Evidence\s+snippet:\s*(.+?)(?:\n\s*Reason:|\s+Reason:|$)", txt, re.IGNORECASE | re.DOTALL)
+    reason_match = re.search(r"Reason:\s*(.+)$", txt, re.IGNORECASE | re.DOTALL)
+
+    snippet = (snippet_match.group(1).strip() if snippet_match else "")
+    reason = (reason_match.group(1).strip() if reason_match else "")
+
+    if not snippet and not reason:
+        return "<div style='margin-top:6px;'>" + esc(txt) + "</div>"
+
+    def _truncate_section(s: str, max_chars: int) -> str:
+        s = (s or "").strip()
+        if len(s) <= max_chars:
+            return s
+        # Add ASCII ellipsis when truncated
+        if max_chars <= 3:
+            return "..."[:max_chars]
+        return s[: max_chars - 3].rstrip() + "..."
+
+    snippet = _truncate_section(snippet, 160)
+    reason = _truncate_section(reason, 320)
+
+    items = []
+    if snippet:
+        items.append(f"<li><span style='font-weight:700;'>Evidence snippet:</span> \"{esc(snippet)}\"</li>")
+    if reason:
+        items.append(f"<li><span style='font-weight:700;'>Reason:</span> {esc(reason)}</li>")
+
+    return "<ul style='margin:6px 0 0 18px;padding:0;'>" + "".join(items) + "</ul>"
+
 #!/usr/bin/env python3
 """
 Send_Daily_Reports.py
@@ -210,8 +239,8 @@ def confidence_html(conf) -> str:
       'Confidence: 90%'
 
     Color rules:
-      >= 85%  -> #A2FFDC
-      65–85%  -> #FFB454
+      >= 80%  -> #A2FFDC
+      60–80%  -> #FFB454
     """
     try:
         v = float(conf)
@@ -219,7 +248,7 @@ def confidence_html(conf) -> str:
         return "<span>Confidence: —</span>"
 
     pct_val = round(v * 100)
-    color = "#44BD85" if pct_val >= 85 else "#DF983B"
+    color = "#44BD85" if pct_val >= 80 else "#DF983B"
     return f"<span style='font-weight:700;color:{color};'>Confidence: {pct_val}%</span>"
 
 
@@ -296,7 +325,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
 
             <tr>
               <td style="padding:12px 0 0 0;">
-                <a href="{DASHBOARD_URL}" class="dashboardLink" style="text-decoration:none;color:{ORANGE};display:inline-block;transition:color 200ms ease,transform 200ms ease;">
+                <a href="{DASHBOARD_URL}" class="dashboardLink" style="text-decoration:none;color:{ORANGE};display:inline-block;transition:color 200ms ease,transform 200ms ease;;font-weight:700;font-size:14px;">
                   👉 Go to your Dashboard
                 </a>
               </td>
@@ -352,20 +381,20 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
 
             title_txt = r.get("title") or ""
             summary = truncate(r.get("summary_text") or "", 650)
-            reason = truncate(r.get("reason") or "", 160)
-            reason_html = format_reason_bullets(reason)
+            reason = ""
+            reason_html = ""
             opp_types = format_opportunity_types(r.get("opportunity_types"), r.get("tags")) or "—"
             conf_html = confidence_html(r.get("confidence"))
             published_at = r.get("published_at")
             date_str = ""
             if published_at:
-              if isinstance(published_at, str):
-                date_str = published_at[:10]
-              else:
-                try:
-                  date_str = published_at.strftime("%Y-%m-%d")
-                except Exception:
-                  date_str = str(published_at)
+                if isinstance(published_at, str):
+                    date_str = published_at[:10]
+                else:
+                    try:
+                        date_str = published_at.strftime("%Y-%m-%d")
+                    except Exception:
+                        date_str = str(published_at)
 
             parts.append(f"""\
             <tr>
@@ -392,7 +421,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
                   {esc(summary) if summary else "<span style='color:"+MUTED+";'>—</span>"}
                 </div>
 
-                {"<div style='margin-top:10px;color:"+MUTED+";line-height:1.6;'><span style='font-weight:700;color:"+TEXT+";'>Why this matters</span>"+reason_html+"</div>" if reason_html else ""}
+                {"<div style='margin-top:10px;line-height:1.6;'><div style='font-weight:700;color:"+TEXT+";'>Why this matters</div>"+reason_html+"</div>" if reason_html else ""}
 
                 <div style="margin-top:12px;">
                   <a href="{esc(f"{DASHBOARD_URL}#/opportunity?id={r.get("opportunity_id")}")}"

@@ -173,8 +173,8 @@
     "batch_num": 1,
     "event_id": "7b6990167b2a242c89d5d7bc",
     "event_title": "Coinbase CEO says Big banks now view crypto as an \u2018existential\u2019 threat to their business",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -351,18 +351,8 @@
   },
   {
     "batch_num": 2,
-    "event_id": "e62d95328e26b0ae7f80b149",
-    "event_title": "Gemini to close NFT marketplace Nifty Gateway as it sharpens focus on super app vision",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 2,
-    "event_id": "54579afd6ed763b572d04cb8",
-    "event_title": "Bitcoin Pattern From 2022 That Led To Crash To $20,000 Reappears",
+    "event_id": "34205b7ccd166910cdfa1ed4",
+    "event_title": "Ukraine banned Polymarket and there\u2019s no legal way for it to come back",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -381,8 +371,8 @@
   },
   {
     "batch_num": 2,
-    "event_id": "34205b7ccd166910cdfa1ed4",
-    "event_title": "Ukraine banned Polymarket and there\u2019s no legal way for it to come back",
+    "event_id": "54579afd6ed763b572d04cb8",
+    "event_title": "Bitcoin Pattern From 2022 That Led To Crash To $20,000 Reappears",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -491,38 +481,8 @@
   },
   {
     "batch_num": 3,
-    "event_id": "77963b6d87632b292d435031",
-    "event_title": "Another XRP ETF Streak Ended This Week as Ripple\u2019s Price Slumps Below $2",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 3,
     "event_id": "39c3150dc2fd0593162fad08",
     "event_title": "Chainlink (LINK) Stuck In A Box: What The Current Price Channel Means For Traders",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 3,
-    "event_id": "d78730ad2f39fec554642265",
-    "event_title": "Here is why investors are snubbing Michael Saylor\u2019s 10% dividend offer in Europe",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 3,
-    "event_id": "198e674916944cd7861351a0",
-    "event_title": "Could Europe sell US debt if a Greenland deal doesn\u2019t come through?",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -541,8 +501,28 @@
   },
   {
     "batch_num": 3,
-    "event_id": "cea74f69316361d445670c2a",
-    "event_title": "Bitcoin is trapped on a \u201cliquidation treadmill\u201d where risky positions are being systematically hunted",
+    "event_id": "5cd578fd150bb1bc8cb6fd83",
+    "event_title": "Community discussion: stewarding important Polkadot tools/dApps after recent shutdowns",
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
+  },
+  {
+    "batch_num": 3,
+    "event_id": "198e674916944cd7861351a0",
+    "event_title": "Could Europe sell US debt if a Greenland deal doesn\u2019t come through?",
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
+  },
+  {
+    "batch_num": 3,
+    "event_id": "d78730ad2f39fec554642265",
+    "event_title": "Here is why investors are snubbing Michael Saylor\u2019s 10% dividend offer in Europe",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -573,16 +553,6 @@
     "batch_num": 3,
     "event_id": "b41d5c481c5b23e814b14296",
     "event_title": "Hyperliquid (HYPE) Soars 11% After Recent Crash, Bitcoin (BTC) Still Below $90K: Weekend Watch",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 3,
-    "event_id": "5cd578fd150bb1bc8cb6fd83",
-    "event_title": "Community discussion: stewarding important Polkadot tools/dApps after recent shutdowns",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -643,11 +613,11 @@
     "batch_num": 4,
     "event_id": "35317244c83d7bdc4ebeb853",
     "event_title": "Pi Network (PI) News Today: January 24",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "The Pi Network team introduced its first update for the year, which allowed developers to integrate PI app payments into",
-    "passes_gate": true
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 4,
@@ -751,6 +721,16 @@
   },
   {
     "batch_num": 4,
+    "event_id": "5834b53b987475801437b885",
+    "event_title": "sui_v1.65.0_1769214215_rel_notes: Retry all transaction submissions for at least 60 seconds (#25083)",
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
+  },
+  {
+    "batch_num": 4,
     "event_id": "d8215fb1f6c5f4333184db70",
     "event_title": "v0.53.5",
     "hard_exclusion": true,
@@ -771,8 +751,8 @@
   },
   {
     "batch_num": 4,
-    "event_id": "5834b53b987475801437b885",
-    "event_title": "sui_v1.65.0_1769214215_rel_notes: Retry all transaction submissions for at least 60 seconds (#25083)",
+    "event_id": "c7927b232aec49db9b5d73d7",
+    "event_title": "Senate Ag Committee\u2019s sweeping crypto market structure bill faces ethics amendment ahead of next week\u2019s hearing",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -883,8 +863,8 @@
     "batch_num": 5,
     "event_id": "2287d061a8a16e057a5bca38",
     "event_title": "Stablecoins moved $35 trillion last year but only 1% of it was for 'real world' payments",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -896,7 +876,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "The U.S. Office of the Comptroller of the Currency will keep moving forward with an application for a new federal",
+    "evidence_snippet": "The OCC intends to act consistently with this duty rather than your demand.",
     "passes_gate": true
   },
   {
@@ -965,9 +945,9 @@
     "event_title": "FalconX, Monarq, and OpenEden Partner to Launch PRISM",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "OpenEden has partnered with FalconX and Monarq to launch PRISM, a new tokenized yield portfolio designed to offer stable returns.",
-    "passes_gate": true
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 5,
@@ -1033,21 +1013,21 @@
     "batch_num": 6,
     "event_id": "c7cbdd396df9e94b0e859ce1",
     "event_title": "Kill Gauges for Pools Containing EURT",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "Killing pool gauges will stop CRV emissions going to the respective EURT pools.",
-    "passes_gate": true
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 6,
     "event_id": "f78166a2585731ab0bea136c",
     "event_title": "Kill Gauges for Pools Containing EURT",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "Killing pool gauges will stop CRV emissions going to the respective EURT pools.",
-    "passes_gate": true
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 6,
@@ -1064,7 +1044,7 @@
     "event_id": "8c30fa148c9d63d5518ac024",
     "event_title": "The Week\u2019s 10 Biggest Funding Rounds: A Big Week For AI And Drone Delivery",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -1133,11 +1113,11 @@
     "batch_num": 6,
     "event_id": "d3d2943facdcdc91daa08743",
     "event_title": "US crypto policy pause fuels fresh debate over DeFi and governance: Finance Redefined",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "US lawmakers paused the CLARITY Act as DeFi leaders warn the bill still risks developers.",
-    "passes_gate": true
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 6,
@@ -1233,8 +1213,8 @@
     "batch_num": 7,
     "event_id": "a62205e9d234687a8f5f5378",
     "event_title": "Vitalik Buterin Calls for Mass Adoption of Decentralized Privacy Tools",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -1405,8 +1385,8 @@
     "event_title": "[DRC] Proposal for dYdX Protocol Upgrade to v9.6",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "UBS will reportedly offer Bitcoin and Ethereum trading to select private banking clients in Switzerland, signaling growing crypto adoption.",
+    "evidence_type": "support_added_with_bd_action",
+    "evidence_snippet": "This version introduces governance-controlled tuning of tick size and step size for perpetual markets.",
     "passes_gate": true
   },
   {
@@ -1423,11 +1403,11 @@
     "batch_num": 8,
     "event_id": "ece8d551abe95264d39e76d9",
     "event_title": "UBS Planning Bitcoin, Ethereum Trading for Some Wealthy Clients: Bloomberg",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "UBS will reportedly offer Bitcoin and Ethereum trading to select private banking clients in Switzerland, signaling growing crypto adoption.",
+    "passes_gate": true
   },
   {
     "batch_num": 8,
@@ -1475,59 +1455,19 @@
     "event_title": "ERC-8888: Trustless Cross-Chain Execution for ERC-4337 Accounts",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "This ERC proposal defines WeissChannels, a protocol extension for ERC-4337 Smart Accounts.",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 8,
-    "event_id": "aa8cd3d212c561c39ad6276b",
-    "event_title": "ZKsync LATAM - Community Activation Program - Season 1 Report",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
   },
   {
     "batch_num": 8,
-    "event_id": "d0d89503a772685325bda47b",
-    "event_title": "[Direct to AIP] Addition of Isolated Bluechip Collateral E-Modes on Aave v3",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "Chaos Labs recommends the creation of dedicated stablecoin E-Modes for bluechip collateral assets.",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 8,
-    "event_id": "b57709050c48e9f2ade0a103",
-    "event_title": "[Direct to AIP] Addition of Isolated Bluechip Collateral E-Modes on Aave v3",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "Chaos Labs recommends the creation of dedicated stablecoin E-Modes for bluechip collateral assets.",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 8,
-    "event_id": "e4b4133b5cf06c27b1a3f52f",
-    "event_title": "[ARFC] Introduction of Segregated Bluechip Collateral E-Modes on Aave v3",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "The purpose of this analysis is to evaluate and propose the introduction of segregated bluechip E-Modes for WETH, cbBTC, and",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 8,
-    "event_id": "6730264fe23837e84ab0c75b",
-    "event_title": "[ARFC] Introduction of Segregated Bluechip Collateral E-Modes on Aave v3",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "The purpose of this analysis is to evaluate and propose the introduction of segregated bluechip E-Modes for WETH, cbBTC, and",
-    "passes_gate": true
+    "event_id": "ab366c0789aa2e42af707d78",
+    "event_title": "'Professional Money Launderer' Ordered to Pay UK $7.6M Over Zhimin Qian Case",
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 9,
@@ -1813,21 +1753,21 @@
     "batch_num": 10,
     "event_id": "a473742e774a130b38dc10bf",
     "event_title": "sui_v1.65.0_1769185022_ci: [light-client] authenticated events client (#24226)",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "support_added_with_bd_action",
+    "evidence_snippet": "Client for authenticated events, which allows joining an event stream at the present moment and resuming an event stream from",
+    "passes_gate": true
   },
   {
     "batch_num": 10,
     "event_id": "bad310b90a186619f7d96665",
     "event_title": "sui_v1.65.0_1769180875_rel_notes: [light-client] authenticated events client (#24226)",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "support_added_with_bd_action",
+    "evidence_snippet": "Client for authenticated events, which allows joining an event stream at the present moment and resuming an event stream from",
+    "passes_gate": true
   },
   {
     "batch_num": 10,
@@ -1896,7 +1836,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "I\u001d love to chat about a potential integration\u001d.",
+    "evidence_snippet": "I\u001d love to chat about a potential integration",
     "passes_gate": true
   },
   {
@@ -1906,7 +1846,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "I\u001d love to chat about a potential integration\u001d.",
+    "evidence_snippet": "I\u001d love to chat about a potential integration",
     "passes_gate": true
   },
   {
@@ -1926,7 +1866,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "The support team focused on responding more quickly and delivering a consistent experience across all platforms.",
+    "evidence_snippet": "The ACX User Support team began handling Telegram support in addition to Discord, where we managed reward programs, competitions, and",
     "passes_gate": true
   },
   {
@@ -1955,9 +1895,49 @@
     "event_title": "Ledger eyes US IPO at $4 billion-plus valuation",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "The hardware wallet maker is working with Goldman Sachs, Jefferies, and Barclays on the deal.",
+    "passes_gate": true
+  },
+  {
+    "batch_num": 11,
+    "event_id": "a855cbe564fd4b66ec9e4247",
+    "event_title": "Announcing Octez v24.1",
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
+  },
+  {
+    "batch_num": 11,
+    "event_id": "f615424c672fbc5361648954",
+    "event_title": "sui_v1.65.0_1769174020_ci: [tidehunter] disable objects compactor for full nodes (#25055)",
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
+  },
+  {
+    "batch_num": 11,
+    "event_id": "a3bc38898ae85e9660c7049c",
+    "event_title": "sui_v1.65.0_1769170221_rel_notes: [tidehunter] disable objects compactor for full nodes (#25055)",
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
+  },
+  {
+    "batch_num": 11,
+    "event_id": "b2755d1c3b4308999c1612bb",
+    "event_title": "Binance applies for EU crypto license in Greece under MiCA framework",
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "Binance has filed for a MiCA license in Greece to secure EU-wide regulatory approval and expand its European base.",
+    "passes_gate": true
   },
   {
     "batch_num": 11,
@@ -1965,9 +1945,9 @@
     "event_title": "Hardware Wallet Manufacturer Ledger Eyes $4B US IPO Listing: Report",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "The hardware wallet firm is following BitGo in tapping U.S. public markets.",
+    "passes_gate": true
   },
   {
     "batch_num": 11,
@@ -1996,7 +1976,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "routing Senate Bill 352 to the Senate Financial Institutions and Insurance Committee.",
+    "evidence_snippet": "Kansas lawmakers advanced a bitcoin reserve bill, routing Senate Bill 352 to the Senate Financial Institutions and Insurance Committee.",
     "passes_gate": true
   },
   {
@@ -2043,16 +2023,6 @@
     "batch_num": 11,
     "event_id": "1d1b17ebe5517d6f0e40e071",
     "event_title": "Version 13.15.0",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 11,
-    "event_id": "f615424c672fbc5361648954",
-    "event_title": "sui_v1.65.0_1769174020_ci: [tidehunter] disable objects compactor for full nodes (#25055)",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "none",
@@ -2171,8 +2141,8 @@
   },
   {
     "batch_num": 12,
-    "event_id": "8275d30a1edc28340bc68aa",
-    "event_title": "Unknown",
+    "event_id": "8275c027c301920a462a07ca",
+    "event_title": "Bitcoin Profit Cycle Turns Negative for First Time Since 2023: CryptoQuant",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -2406,7 +2376,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "Ondo Finance made tokenized BitGo shares available through Ondo Global Markets, allowing users to access the newly listed equity onchain.",
+    "evidence_snippet": "Ondo Finance made tokenized BitGo shares available through Ondo Global Markets.",
     "passes_gate": true
   },
   {
@@ -2433,8 +2403,8 @@
     "batch_num": 13,
     "event_id": "dfe273da00c6174dab1152c3",
     "event_title": "[Gauntlet] Recommendations for Low Utilization Assets - Arbitrum (2026-01-22)",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -2553,11 +2523,11 @@
     "batch_num": 14,
     "event_id": "b0f1bb16d425ac782e4fd0e8",
     "event_title": "Stylus Sprint Demo Days",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "grant_or_rfp_or_program_open",
+    "evidence_snippet": "This was an opportunity for 7 of the Stylus Sprint teams to display their work & progress from the last",
+    "passes_gate": true
   },
   {
     "batch_num": 14,
@@ -2575,7 +2545,7 @@
     "event_title": "PayPal set to purchase Cymbio to expand AI chatbot commerce tools",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
+    "evidence_type": "partnership_or_integration",
     "evidence_snippet": "PayPal has agreed to acquire Cymbio, an Israeli platform that helps merchants sell products across AI chatbots.",
     "passes_gate": true
   },
@@ -2585,68 +2555,8 @@
     "event_title": "Railway secures $100 million to expand AI-ready cloud platform",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Railway, a San Francisco-based full-stack cloud platform that has grown to two million developers without marketing, announced Thursday that it",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 14,
-    "event_id": "3e487a481d36bc9a0d3a666d",
-    "event_title": "Chainlink acquires Atlas to power DeFi liquidation auctions across more blockchains",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "Chainlink has acquired Atlas from FastLane to expand its oracle-based MEV recapture protocol SVR, now live on five chains.",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 14,
-    "event_id": "578602e10e79de49f1e31226",
-    "event_title": "Bitwise launches new ETF targeting Bitcoin, gold, and mining equities",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Bitwise Asset Management, in partnership with Proficio Capital Partners, has rolled out a new exchange-traded fund that provides exposure to",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 14,
-    "event_id": "4dfc2c15cb8857738e4c9d1f",
-    "event_title": "SpaceX taps Goldman, JPMorgan, BofA and Morgan Stanley to lead trillion-dollar IPO",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
     "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "SpaceX is advancing toward a public offering in 2026, selecting Bank of America, Goldman Sachs, JPMorgan Chase, and Morgan Stanley",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 14,
-    "event_id": "1e381ed77c0bf21bdd8b5b14",
-    "event_title": "Crypto rebounds after Trump TACO\u2019s on Tariffs! BitGo $2.1B IPO! Solana\u2019s SKR token soars 250% FDV!",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 14,
-    "event_id": "77fb39a3efafa99e7938f1e7",
-    "event_title": "ETHDenver ENS Meetup",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 14,
-    "event_id": "ca07629c0e23c9843afa62c1",
-    "event_title": "Superstate Raises $82.5 Million, Cashing in on Wall Street's Tokenization Bonanza",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Superstate Raises $82.5 Million, Cashing in on Wall Street's Tokenization Bonanza.",
+    "evidence_snippet": "Railway, a San Francisco-based full-stack cloud platform that has grown to two million developers without marketing, announced Thursday that it",
     "passes_gate": true
   },
   {
@@ -2706,7 +2616,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Ethereum Argentina proposed to the Arbitrum DAO Domain Allocator the renewal of Arbitrum\u2019s sponsorship, focused on ETH House Argentina and",
+    "evidence_snippet": "The sale is expected to be finalized this week, aligning with US requirements.",
     "passes_gate": true
   },
   {
@@ -2725,8 +2635,8 @@
     "event_title": "Final Report: Arbitrum DAO as official sponsor ETH HOUSE ARGENTINA",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Ethereum Argentina proposed to the Arbitrum DAO Domain Allocator the renewal of Arbitrum\u2019s sponsorship, focused on ETH House Argentina and",
+    "evidence_type": "partnership_or_integration",
+    "evidence_snippet": "Ethereum Argentina proposed to the Arbitrum DAO Domain Allocator the renewal of Arbitrum\u2019s sponsorship, focused on ETH House Argentina.",
     "passes_gate": true
   },
   {
@@ -2735,8 +2645,8 @@
     "event_title": "Final Report: Arbitrum DAO as official sponsor ETH HOUSE ARGENTINA",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Ethereum Argentina proposed to the Arbitrum DAO Domain Allocator the renewal of Arbitrum\u2019s sponsorship, focused on ETH House Argentina and",
+    "evidence_type": "partnership_or_integration",
+    "evidence_snippet": "Ethereum Argentina proposed to the Arbitrum DAO Domain Allocator the renewal of Arbitrum\u2019s sponsorship, focused on ETH House Argentina.",
     "passes_gate": true
   },
   {
@@ -2753,11 +2663,11 @@
     "batch_num": 15,
     "event_id": "3fd725453ea9b22f2a8817c2",
     "event_title": "BlackRock moves $357M in BTC and $247M in ETH to Coinbase Prime",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "BlackRock transferred around 3,970 Bitcoin worth $357 million and 82,813 Ethereum valued at $247 million to Coinbase Prime today.",
+    "passes_gate": true
   },
   {
     "batch_num": 15,
@@ -2793,6 +2703,16 @@
     "batch_num": 15,
     "event_id": "c83fbeabfbf8e91e58a160fd",
     "event_title": "@metamask/snaps-simulation@4.0.0: release: `139.0.0` (#3813)",
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
+  },
+  {
+    "batch_num": 15,
+    "event_id": "cfe9ba3f3990dd67b2e54cf0",
+    "event_title": "@metamask/snaps-sdk@10.4.0: release: `139.0.0` (#3813)",
     "hard_exclusion": true,
     "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
@@ -2876,7 +2796,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "We\u001fve been building Agroasys Web3 Layer: a non-custodial settlement engine for real commodity trade.",
+    "evidence_snippet": "We\u001f\u001d really value feedback on: Oracle design: single attester vs quorum, evidence model, replay/idempotency patterns.",
     "passes_gate": true
   },
   {
@@ -2936,7 +2856,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "HoS delegates will be asked to decide on a program allocating a portion of protocol emissions.",
+    "evidence_snippet": "HoS delegates will be asked to decide on a program allocating a portion of protocol emissions to support NEAR mission-critical",
     "passes_gate": true
   },
   {
@@ -2986,7 +2906,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "F/m Investments has filed with the SEC seeking permission to tokenize its flagship US Treasury 3 Month Bill ETF.",
+    "evidence_snippet": "F/m Investments has filed with the SEC seeking permission to tokenize its flagship US Treasury 3 Month Bill ETF (TBIL)",
     "passes_gate": true
   },
   {
@@ -2996,7 +2916,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "Strive announced Wednesday that it plans to raise $150 million through a follow-on offering.",
+    "evidence_snippet": "Strive announced Wednesday that it plans to raise $150 million through a follow-on offering of its Variable Rate Series A",
     "passes_gate": true
   },
   {
@@ -3004,7 +2924,7 @@
     "event_id": "b38e8977dd7963876022f31f",
     "event_title": "[Introduction] TEN IdentiFI - Privacy-first wallet clustering for the Superchain",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3014,7 +2934,7 @@
     "event_id": "79808ddddf84de6bad17276a",
     "event_title": "[Introduction] TEN IdentiFI - Privacy-first wallet clustering for the Superchain",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3024,7 +2944,7 @@
     "event_id": "5f42dd16f84d43b53ea6ccb7",
     "event_title": "sae-devnet.0",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3034,7 +2954,7 @@
     "event_id": "563ef9348d267cd0012d255d",
     "event_title": "FrameToGo: 'Spotify for Digital Art' Platform on Tezos",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3044,7 +2964,7 @@
     "event_id": "d213937ffaf7cba7515e0d6a",
     "event_title": "Zipline charts drone delivery expansion with $600M in new funding",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3054,7 +2974,7 @@
     "event_id": "703ad4eb8dfb9eacff63602e",
     "event_title": "op-dispute-mon/v1.5.0",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3064,7 +2984,7 @@
     "event_id": "c30e50a95bc8bf295b21224c",
     "event_title": "op-challenger/v1.9.0",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3074,7 +2994,7 @@
     "event_id": "3874ca560a551a7101b81241",
     "event_title": "v2.32.0-datastreams-beta.2",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3083,18 +3003,18 @@
     "batch_num": 17,
     "event_id": "6b2edd723b807aac18392911",
     "event_title": "Building a Health Data Platform on ZkSync",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "We are live on zkSync Era testnet, and I wanted to introduce what we\u2019re doing and get some feedback from",
-    "passes_gate": true
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "Funding-only without a clear external action",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 17,
     "event_id": "bd3d5028c065a13a9eb2968e",
     "event_title": "@wagmi/core@3.3.0",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3104,7 +3024,7 @@
     "event_id": "a93d5d197bcb33ea2ef44d2b",
     "event_title": "@wagmi/connectors@7.1.4",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3114,7 +3034,7 @@
     "event_id": "46184a5b5f932a4a2ecbde39",
     "event_title": "wagmi@3.4.0",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3124,47 +3044,7 @@
     "event_id": "2e5fcb871688aa1ea73e4ec5",
     "event_title": "@wagmi/vue@0.4.13",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 17,
-    "event_id": "08129f5ec3b5d2eeb456d45b",
-    "event_title": "Hardhat v3.1.5",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 17,
-    "event_id": "f5e905ea9e3cc7092c4dd892",
-    "event_title": "Best practices for sharing community IPFS infrastructure without spamming?",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 17,
-    "event_id": "6d5ce9b96b93bb6935ed6940",
-    "event_title": "lnd v0.20.1-beta.rc1",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 17,
-    "event_id": "c4612753ed40cd1738704ee5",
-    "event_title": "Nightly (2026-01-21)",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": "Funding-only without a clear external action",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3193,11 +3073,11 @@
     "batch_num": 17,
     "event_id": "75173f8553d721cc9f56cfc3",
     "event_title": "TZStats decommissioning",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "We encourage all users to migrate to TzKT, which provides an actively maintained and feature-rich alternative.",
-    "passes_gate": true
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "Funding-only without a clear external action",
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 18,
@@ -3225,9 +3105,9 @@
     "event_title": "OpenEvidence, An AI-Powered \u2018Brain Extender\u2019 For Doctors, Doubles Valuation To $12B With $250M Series D",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "OpenEvidence describes itself as a specialized AI-powered medical search engine that serves as a 'brain extender' for clinicians by providing",
-    "passes_gate": true
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 18,
@@ -3275,9 +3155,9 @@
     "event_title": "Node Operator Admission: ConsenSys Staking as stVault Professional Operator",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "partnership_or_integration",
-    "evidence_snippet": "Request to be added to Tier 1 stVault Professional Operator.",
-    "passes_gate": true
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 18,
@@ -3285,16 +3165,16 @@
     "event_title": "Post Quantum transaction signature (PQTS) Breakout Room - Kickoff Call",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "This inaugural call focuses on high-level overviews, expectation setting, and community alignment for the Post Quantum transaction signature (PQTS).",
-    "passes_gate": true
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 18,
     "event_id": "8f0d9630953f33a13e89af86",
     "event_title": "Dydx pivot from cosmos",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": false,
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3305,39 +3185,9 @@
     "event_title": "IPNS resolves to the old CID for some time after publishI",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "I am pleased to report the successful completion of all Wizard v2 grant milestones.",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 18,
-    "event_id": "f84c83b63a119170b723cad2",
-    "event_title": "Wizard v2 (Online Stylus IDE) | Final Report",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "I am pleased to report the successful completion of all Wizard v2 grant milestones.",
-    "passes_gate": true
-  },
-  {
-    "batch_num": 18,
-    "event_id": "834e140a1d5e26da14baa101",
-    "event_title": "European Venture Funding Nudged Higher In 2025, While AI Led For The First Time",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
-  },
-  {
-    "batch_num": 18,
-    "event_id": "a2368ea7147e69d63c56640a",
-    "event_title": "Updated Tooling for Arbitrum Nova in 2026",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "vendor_or_procurement_need",
-    "evidence_snippet": "Effective January 31, 2026 (23:59 UTC), the following third-party tools will no longer be supported for Arbitrum Nova environments.",
-    "passes_gate": true
   },
   {
     "batch_num": 18,
@@ -3345,9 +3195,9 @@
     "event_title": "Polkadot Digest 21 January 2026",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Registration for Polkadot Singapore Codecamp on January 27th and 29th is now open.",
-    "passes_gate": true
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 18,
@@ -3525,7 +3375,7 @@
     "event_title": "dYdX Treasury SubDAO Community Update - Year 2025",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "vendor_or_procurement_need",
+    "evidence_type": "support_added_with_bd_action",
     "evidence_snippet": "the Treasury SubDAO successfully expanded its treasury mandate and continued the systematic execution of the validator staking program.",
     "passes_gate": true
   },
@@ -3605,9 +3455,9 @@
     "event_title": "Ondo Global Markets: Access 200+ Tokenized U.S. Stocks and ETFs on Solana",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "Ondo Global Markets expands to Solana, offering 200+ tokenized U.S. stocks and ETFs onchain.",
-    "passes_gate": true
+    "evidence_type": "none",
+    "evidence_snippet": null,
+    "passes_gate": false
   },
   {
     "batch_num": 20,
@@ -3686,7 +3536,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "All cap increases are backed by Chaos Labs\u2019 risk simulations, which consider user behavior, on-chain liquidity, and price impact.",
+    "evidence_snippet": "we recommend increasing the supply cap for PT-sUSDe-9APR2026 on the Plasma instance.",
     "passes_gate": true
   },
   {
@@ -3696,7 +3546,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "All cap increases are backed by Chaos Labs\u2019 risk simulations, which consider user behavior, on-chain liquidity, and price impact.",
+    "evidence_snippet": "we recommend raising the supply cap of PT-sUSDe-5FEB2026 on the Ethereum Core instance.",
     "passes_gate": true
   },
   {
@@ -3764,7 +3614,7 @@
     "event_id": "aa493908d3fbb68d9e421cba",
     "event_title": "PROPOSAL: We urgently need BURNING!",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3794,7 +3644,7 @@
     "event_id": "786a98525cd4161615aa53af",
     "event_title": "v2.54.0 More node connections on testnet",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3814,57 +3664,7 @@
     "event_id": "fc96c20246863f085e1755bd",
     "event_title": "AdvancedBulkRenewal: A stateless contract for flexible duration bulk renewals (Live on ENSBook)",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 21,
-    "event_id": "de352a3e2c5d78735f37e96f",
-    "event_title": "[TEMP CHECK] Delegation Incentives Program",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 21,
-    "event_id": "19a13392c611d8ca27563c05",
-    "event_title": "EIP Editing Office Hour (EIP Only) Meeting #85, Jan 20, 2026",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 21,
-    "event_id": "ff408e9a609c570216266a0f",
-    "event_title": "Proposed Midterm Adjustment for Seasons 8 and 9 Operating Budget",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 21,
-    "event_id": "e50c816654cb7d579561bb75",
-    "event_title": "canary-01b8314",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
-  },
-  {
-    "batch_num": 21,
-    "event_id": "7192febc1d0f2a3eeb3cb189",
-    "event_title": "Hubs & Spokes in Aave V4: A Risk-Centric Analysis",
-    "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3884,7 +3684,7 @@
     "event_id": "626bcff754159d344eba8e54",
     "event_title": "Stealth Address + Sub Accounts for 7702 Account",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3894,7 +3694,7 @@
     "event_id": "ac153a6f7a2af0fa489be47f",
     "event_title": "[BIP-906] Deprecation of Polygon zkEVM, Fraxtal, and Mode",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3904,7 +3704,7 @@
     "event_id": "c88f3ff74a00978639a9021c",
     "event_title": "[BIP-906] Deprecation of Polygon zkEVM, Fraxtal, and Mode",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3914,7 +3714,7 @@
     "event_id": "0346423bfbc0b8dd1b06b316",
     "event_title": "January 20, 2026 - Open Discussion of Proposals Governance Call",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3924,7 +3724,7 @@
     "event_id": "3c0bd4aef8a036013f360e48",
     "event_title": "Nightly (2026-01-20)",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3934,7 +3734,7 @@
     "event_id": "00544f70925762a7f1e74d7b",
     "event_title": "ArbiSight - Real-time CLI Telemetry & Alerting for Stylus Final Report",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3944,7 +3744,7 @@
     "event_id": "02a479a7e58d51d68d5fe9fc",
     "event_title": "ArbiSight - Real-time CLI Telemetry & Alerting for Stylus Final Report",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3956,7 +3756,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "PERFECT LP TOOLING RFP MATCH $25K \u2192 mainnet contracts + DEX integration",
+    "evidence_snippet": "PERFECT LP TOOLING RFP MATCH $25K \u0012 mainnet contracts + DEX integration",
     "passes_gate": true
   },
   {
@@ -3964,7 +3764,7 @@
     "event_id": "4523e15cc6da48d85ffffc8c",
     "event_title": "KISS (Keep it Simple Stupid) GMX price is just a subset of Trader's Fee",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "opinion/editorial",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3973,8 +3773,8 @@
     "batch_num": 22,
     "event_id": "b44140c66e15dd97db56e89d",
     "event_title": "MSC #4 - Settlement Summary (November & December 2025) - Obex",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -3983,8 +3783,8 @@
     "batch_num": 22,
     "event_id": "2c8d98f8a46f9d84231be3ca",
     "event_title": "MSC #4 - Settlement Summary (November & December 2025) - Obex",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4004,7 +3804,7 @@
     "event_id": "3e59bbbafddf9559d76230be",
     "event_title": "Understanding Proprietary AMMs",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "opinion/editorial",
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4023,8 +3823,8 @@
     "batch_num": 22,
     "event_id": "12cc715118303f4dd68f8b34",
     "event_title": "ERC-8128: Signed HTTP Requests with Ethereum",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
+    "hard_exclusion": true,
+    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4036,7 +3836,7 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "support_added_with_bd_action",
-    "evidence_snippet": "This proposal explores adding a proactive smart contract security layer to complement Compound\u2019s existing audits, formal verification, and monitoring.",
+    "evidence_snippet": "This proposal explores adding a proactive smart contract security layer to complement Compound\u0019s existing audits, formal verification, and monitoring.",
     "passes_gate": true
   },
   {
@@ -4154,7 +3954,7 @@
     "event_id": "ad83d320894c07cded9d661c",
     "event_title": "@nomicfoundation/hardhat-toolbox-viem@5.0.2",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4164,7 +3964,7 @@
     "event_id": "28c2c1a5ac7d61f67d2a709a",
     "event_title": "@nomicfoundation/hardhat-ignition-viem@3.0.7",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4174,7 +3974,7 @@
     "event_id": "1bd1eac123b24358ea12c261",
     "event_title": "@nomicfoundation/hardhat-ignition-ethers@3.0.7",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4184,7 +3984,7 @@
     "event_id": "97c3a309add4ef74577866d5",
     "event_title": "@nomicfoundation/hardhat-ignition@3.0.7",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4194,7 +3994,7 @@
     "event_id": "63afdcbe413771aed03352c5",
     "event_title": "v1.11-alpha1",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4204,7 +4004,7 @@
     "event_id": "3dd3cc018eff2d2acc6c1268",
     "event_title": "RPC Standards # 19 | Jan 26, 2026",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4214,7 +4014,7 @@
     "event_id": "610f7b61e6e5c33640ec7a7b",
     "event_title": "Reth v1.10.1",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4255,9 +4055,9 @@
     "event_title": "OPEX Aligned Delegate Communication Platform",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "AD Recognition Submission",
+    "passes_gate": true
   },
   {
     "batch_num": 23,
@@ -4265,16 +4065,16 @@
     "event_title": "OPEX Aligned Delegate Communication Platform",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "none",
-    "evidence_snippet": null,
-    "passes_gate": false
+    "evidence_type": "vendor_or_procurement_need",
+    "evidence_snippet": "AD Recognition Submission",
+    "passes_gate": true
   },
   {
     "batch_num": 23,
     "event_id": "7a71b88fb4cd7233075e16d2",
     "event_title": "DOS - 2025 Leveling up, Review, Outlook on 2026",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4284,7 +4084,7 @@
     "event_id": "952736024d7b6aa3f6fef4f7",
     "event_title": "canary-389a15e: fix(ethereum): Preserve first function signature in EthereumCallFilter",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4294,7 +4094,7 @@
     "event_id": "fc5ca7f59dd3723906b571c0",
     "event_title": "Alloyed ETH: Simplification of Variant Composition",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4304,7 +4104,7 @@
     "event_id": "f5de73fd8f3df63e8a09817f",
     "event_title": "Polkadot Branding Kit",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
@@ -4316,14 +4116,14 @@
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
     "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "The referendum requesting funding for OmniAvavatar, building a cross-game, cross-engine, chain-agnostic digital identity layer, is now up for voting.",
+    "evidence_snippet": "The referendum requesting funding for OmniAvavatar, building a cross-game, cross-engine, chain-agnostic digital identity layer, is now up for voting",
     "passes_gate": true
   },
   {
     "batch_num": 23,
     "event_id": "31bc03aff733e5cb19ee4040",
     "event_title": "Mimir Sunset Announcement",
-    "hard_exclusion": false,
+    "hard_exclusion": true,
     "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
@@ -4334,20 +4134,10 @@
     "event_id": "c85b02cb0ee6ed2c0a5cd885",
     "event_title": "Nightly (2026-01-19)",
     "hard_exclusion": true,
-    "hard_exclusion_reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion_reason": null,
     "evidence_type": "none",
     "evidence_snippet": null,
     "passes_gate": false
-  },
-  {
-    "batch_num": 23,
-    "event_id": "b9a91fcc975e66369c8dccf2",
-    "event_title": "Web3bridge Arbitrum Dev Onboarding Impact Report",
-    "hard_exclusion": false,
-    "hard_exclusion_reason": null,
-    "evidence_type": "grant_or_rfp_or_program_open",
-    "evidence_snippet": "The Web3Bridge Arbitrum Developer Onboarding Program was a targeted ecosystem onboarding initiative designed to introduce African developers to the Arbitrum",
-    "passes_gate": true
   },
   {
     "batch_num": 24,
@@ -4455,7 +4245,7 @@
     "event_title": "Mirage: unstoppable social infrastructure, built on mirage-1, now live on IBC",
     "hard_exclusion": false,
     "hard_exclusion_reason": null,
-    "evidence_type": "support_added_with_bd_action",
+    "evidence_type": "partnership_or_integration",
     "evidence_snippet": "We\u2019re building Mirage, a decentralized discussion network designed to be social infrastructure that can\u2019t be switched off.",
     "passes_gate": true
   },

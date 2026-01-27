@@ -376,7 +376,7 @@ def import_final_events_to_postgres(final_events_path: Path, page_size: int = 50
 # ==========================================================
 def main() -> int:
     ap = argparse.ArgumentParser(description="Process AI-enriched events JSONL and import into PostgreSQL final_events")
-    ap.add_argument("--input", default=str(DEFAULT_INPUT), help=f"Input AI-enriched events JSONL (default: {DEFAULT_INPUT})")
+    ap.add_argument("--input", default="./Data/events_ai_enriched.jsonl", help="Input AI-enriched events JSONL (default: ./Data/events_ai_enriched.jsonl)")
     ap.add_argument("--output", default=str(DEFAULT_FINAL_EVENTS), help=f"Output Final_events.jsonl (default: {DEFAULT_FINAL_EVENTS})")
     ap.add_argument("--process-only", action="store_true", help="Only process input -> Final_events.jsonl (no DB import)")
     ap.add_argument("--import-only", action="store_true", help="Only import Final_events.jsonl to PostgreSQL (no processing)")
