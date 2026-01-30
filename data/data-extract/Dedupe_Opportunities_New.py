@@ -209,7 +209,7 @@ class DatabaseManager:
                 r["opportunity_id"],
                 r["title"],
                 r.get("summary"),
-                r.get("reason"),
+                r.get("reason").replace("_", " ") if isinstance(r.get("reason"), str) else r.get("reason"),
                 r.get("who_to_contact"),
                 r.get("suggested_outreach_angle"),
                 r.get("categories"),
