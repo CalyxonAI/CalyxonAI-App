@@ -95,8 +95,9 @@
   },
   "urls": {
     "homePage": "https://calyxonai.com",
-    "signupPage": "https://calyxonai.com/auth?signup=true",
-    "loginPage": "https://calyxonai.com/auth?signup=false"
+    "dashboardPage": "https://calyxonai.com/dashboard",
+    "loginPage": "https://calyxonai.com/?isAuth=true&isLogin=true",
+    "signupPage": "https://calyxonai.com/?isAuth=true&isLogin=false"
   },
   "errorIDs": {
     "NULL": "ERR_NULL",
