@@ -31,6 +31,7 @@
   - `info@calyxonai.com` /
 
 - **_CloudPanel (https://72.62.17.210:8443/)_**: `admin` / `mRY1xrcLTduv#`
+- **_Staging Site (staging.calyxonai.com)_**: staginguser / stage#web001@calyxonai
 
 - **_APIs_**:
 
