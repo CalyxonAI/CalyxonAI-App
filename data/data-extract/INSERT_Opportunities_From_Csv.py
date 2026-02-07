@@ -2,12 +2,10 @@
 """
 Deduplicate opportunities by Event ID (pipe-delimited) and write winners to opportunities_unique.
 
-Rules
------
-- Primary dedupe key: each event_id token extracted from opportunities_events_centric.event_ids
-  where event_ids is a TEXT field containing one or more IDs joined by '|'
-- For any given event_id: keep the opportunity with highest confidence
-- Deterministic tie-breakers (in order):
+UPDATED RULE (per your latest requirement)
+------------------------------------------
+- Dedupe key is the COMPLETE SET of event IDs found in event_ids (pipe-delimited).
+- If the complete set repeats with different opportunities, keep ONE best one:
   1) higher confidence
   2) newer time_found
   3) lexicographically smaller opportunity_id (UUID string)
@@ -15,8 +13,8 @@ Rules
 Notes
 -----
 - event_ids is treated as pipe-delimited ONLY, e.g. "ev1|ev2|ev3"
-- A single opportunity row may reference multiple event_ids; it competes in each event_id group.
-  If the same row wins multiple event_id groups, it is inserted only once into the target table.
+- The dedupe key is normalized as a set: tokens are trimmed, de-duped, sorted, and re-joined with '|'
+  so "b|a|a" and "a|b" are treated as the same set.
 
 Environment Variables (expected)
 --------------------------------
@@ -72,6 +70,23 @@ def _parse_event_ids_pipe_only(event_ids_text: Optional[str]) -> List[str]:
             seen.add(p)
             out.append(p)
     return out
+
+
+def _normalize_event_ids_set(event_ids_text: Optional[str]) -> str:
+    """
+    Normalize event_ids as a SET so equivalent sets match deterministically.
+
+    - Split on '|'
+    - Trim whitespace
+    - Drop empty tokens
+    - De-duplicate tokens
+    - Sort tokens (order-independent set semantics)
+    - Re-join with '|'
+    """
+    toks = _parse_event_ids_pipe_only(event_ids_text)
+    if not toks:
+        return ""
+    return "|".join(sorted(set(toks)))
 
 
 def _parse_time_found(v: Any) -> datetime:
@@ -134,7 +149,8 @@ class DatabaseManager:
                 sources,
                 event_ids,
                 event_titles,
-                event_url
+                event_url,
+                bd_weeks
             FROM {self.schema}.opportunities_events_centric
         """
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
@@ -166,7 +182,8 @@ class DatabaseManager:
                 sources,
                 event_ids,
                 event_titles,
-                event_url
+                event_url,
+                bd_weeks
             )
             VALUES %s
             ON CONFLICT (opportunity_id) DO UPDATE SET
@@ -183,7 +200,8 @@ class DatabaseManager:
                 sources = EXCLUDED.sources,
                 event_ids = EXCLUDED.event_ids,
                 event_titles = EXCLUDED.event_titles,
-                event_url = EXCLUDED.event_url
+                event_url = EXCLUDED.event_url,
+                bd_weeks = EXCLUDED.bd_weeks
         """
 
         values = [
@@ -191,7 +209,7 @@ class DatabaseManager:
                 r["opportunity_id"],
                 r["title"],
                 r.get("summary"),
-                r.get("reason"),
+                r.get("reason").replace("_", " ") if isinstance(r.get("reason"), str) else r.get("reason"),
                 r.get("who_to_contact"),
                 r.get("suggested_outreach_angle"),
                 r.get("categories"),
@@ -203,6 +221,7 @@ class DatabaseManager:
                 r.get("event_ids"),
                 r.get("event_titles"),
                 r.get("event_url"),
+                r.get("bd_weeks"),
             )
             for r in rows
         ]
@@ -225,11 +244,11 @@ class DatabaseManager:
             pass
 
 
-def dedupe_by_event_id_pipe_only(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, str]]:
+def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, str]]:
     """
     Returns:
-      - unique winner rows (deduped across event_ids)
-      - mapping: event_id -> winning opportunity_id
+      - unique winner rows (deduped by COMPLETE normalized set of event_ids)
+      - mapping: normalized_event_ids_set -> winning opportunity_id
     """
     winners: Dict[str, Dict[str, Any]] = {}
 
@@ -237,45 +256,36 @@ def dedupe_by_event_id_pipe_only(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
         opp_id = str(r["opportunity_id"])
         conf = float(r.get("confidence") or 0.0)
         tf = _parse_time_found(r.get("time_found"))
-        ev_ids = _parse_event_ids_pipe_only(r.get("event_ids"))
 
-        # If event_ids is blank, we cannot group by event_id. Keep it isolated by its own surrogate key.
-        if not ev_ids:
-            ev_ids = [f"__NO_EVENT_ID__::{opp_id}"]
+        key = _normalize_event_ids_set(r.get("event_ids"))
 
-        for ev in ev_ids:
-            cur = winners.get(ev)
-            if cur is None:
-                winners[ev] = r
-                continue
+        # If event_ids is blank, keep it isolated by its own surrogate key (no dedupe possible)
+        if not key:
+            key = f"__NO_EVENT_IDS_SET__::{opp_id}"
 
-            cur_conf = float(cur.get("confidence") or 0.0)
-            cur_tf = _parse_time_found(cur.get("time_found"))
-            cur_opp = str(cur["opportunity_id"])
+        cur = winners.get(key)
+        if cur is None:
+            winners[key] = r
+            continue
 
-            better = False
-            if conf > cur_conf:
+        cur_conf = float(cur.get("confidence") or 0.0)
+        cur_tf = _parse_time_found(cur.get("time_found"))
+        cur_opp = str(cur["opportunity_id"])
+
+        better = False
+        if conf > cur_conf:
+            better = True
+        elif conf == cur_conf:
+            if tf > cur_tf:
                 better = True
-            elif conf == cur_conf:
-                if tf > cur_tf:
+            elif tf == cur_tf:
+                if opp_id < cur_opp:
                     better = True
-                elif tf == cur_tf:
-                    if opp_id < cur_opp:
-                        better = True
 
-            if better:
-                winners[ev] = r
+        if better:
+            winners[key] = r
 
-    unique_by_opp: Dict[str, Dict[str, Any]] = {}
-    event_to_opp: Dict[str, str] = {}
-
-    for ev, r in winners.items():
-        oid = str(r["opportunity_id"])
-        unique_by_opp[oid] = r
-        if not ev.startswith("__NO_EVENT_ID__::"):
-            event_to_opp[ev] = oid
-
-    unique_rows = list(unique_by_opp.values())
+    unique_rows = list(winners.values())
 
     # Stable output order (optional but useful)
     unique_rows.sort(
@@ -287,10 +297,13 @@ def dedupe_by_event_id_pipe_only(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
         reverse=False,
     )
 
-    return unique_rows, event_to_opp
+    key_to_opp: Dict[str, str] = {k: str(v["opportunity_id"]) for k, v in winners.items()}
+    return unique_rows, key_to_opp
 
 
 def main() -> int:
+    print("[Deduper] Starting dedupe job...")
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--truncate-target", action="store_true", help="TRUNCATE opportunities_unique before insert")
     ap.add_argument("--dry-run", action="store_true", help="Do not write to DB; only print counts")
@@ -303,14 +316,20 @@ def main() -> int:
     dbname = _require_env("DB_NAME")
     schema = os.getenv("DB_SCHEMA", "public")
 
+    print(f"[Deduper] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")
     db = DatabaseManager(host, port, user, password, dbname, schema=schema)
+    print("[Deduper] Connected to DB.")
+
     try:
+        print(f"[Deduper] Fetching opportunities from {schema}.opportunities_events_centric ...")
         rows = db.fetch_all_opportunities()
-        unique_rows, event_map = dedupe_by_event_id_pipe_only(rows)
+        print(f"[Deduper] Fetched opportunities: {len(rows)}")
+
+        unique_rows, set_map = dedupe_by_full_event_ids_set(rows)
 
         print(f"[Deduper] Read rows: {len(rows)} from {schema}.opportunities_events_centric")
         print(f"[Deduper] Unique winners: {len(unique_rows)} candidates for {schema}.opportunities_unique")
-        print(f"[Deduper] Distinct event IDs with winners: {len(event_map)}")
+        print(f"[Deduper] Distinct event-id SET keys with winners: {len(set_map)}")
 
         if args.dry_run:
             print("[Deduper] Dry-run enabled; no DB writes performed.")
@@ -319,10 +338,15 @@ def main() -> int:
         if args.truncate_target:
             print(f"[Deduper] Truncating {schema}.opportunities_unique ...")
             db.truncate_unique()
+            print(f"[Deduper] Truncate complete.")
 
+        print(f"[Deduper] Upserting {len(unique_rows)} rows into {schema}.opportunities_unique ...")
         inserted = db.upsert_unique(unique_rows)
+
+        print("[Deduper] Committing transaction ...")
         db.commit()
-        print(f"[Deduper] Upserted rows into {schema}.opportunities_unique: {inserted}")
+
+        print("[Deduper] Done.")
         return 0
 
     except Exception as e:
@@ -338,3 +362,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
