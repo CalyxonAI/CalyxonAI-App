@@ -9,8 +9,8 @@
         "password": ".env/appuserpass"
       },
       "stage": {
-        "username": "appuser",
-        "password": ".env/appuserpass"
+        "username": "devmain",
+        "password": ".env/devmainpass"
       },
       "development": {
         "username": "devmain",
