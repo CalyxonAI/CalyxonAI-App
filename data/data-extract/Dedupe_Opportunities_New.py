@@ -16,9 +16,10 @@ Notes
 - The dedupe key is normalized as a set: tokens are trimmed, de-duped, sorted, and re-joined with '|'
   so "b|a|a" and "a|b" are treated as the same set.
 
-Environment Variables (expected)
---------------------------------
-DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA (optional, default "public")
+Database Configuration
+----------------------
+Connection details are read from "Database_Connection.csv" in the same directory.
+The CSV must have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
 
 Optional CLI
 ------------
@@ -29,6 +30,7 @@ Optional CLI
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 import sys
 from datetime import datetime, timezone
@@ -41,11 +43,43 @@ except Exception:
     psycopg2 = None
 
 
-def _require_env(name: str) -> str:
-    v = os.getenv(name)
-    if not v:
-        raise RuntimeError(f"Missing required env var: {name}")
-    return v
+def _read_database_config(filepath: str) -> Dict[str, str]:
+    """
+    Read database configuration from CSV file.
+
+    CSV file should have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
+    Returns a dictionary with connection parameters.
+    """
+    if not os.path.isfile(filepath):
+        raise FileNotFoundError(f"Database config file not found: {filepath}")
+
+    with open(filepath, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError("Database config file is empty or has no headers")
+
+        # Get the first row as config
+        config_row = next(reader, None)
+        if config_row is None:
+            raise ValueError("Database config file has no data rows")
+
+    # Validate required fields
+    required_fields = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]
+    for field in required_fields:
+        if field not in config_row or not config_row[field]:
+            raise ValueError(f"Missing or empty required field in database config: {field}")
+
+    # Return config with defaults
+    config = {
+        "DB_HOST": config_row["DB_HOST"].strip(),
+        "DB_PORT": config_row["DB_PORT"].strip(),
+        "DB_USER": config_row["DB_USER"].strip(),
+        "DB_PASSWORD": config_row["DB_PASSWORD"].strip(),
+        "DB_NAME": config_row["DB_NAME"].strip(),
+        "DB_SCHEMA": config_row.get("DB_SCHEMA", "public").strip() or "public",
+    }
+
+    return config
 
 
 def _parse_event_ids_pipe_only(event_ids_text: Optional[str]) -> List[str]:
@@ -309,16 +343,25 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Do not write to DB; only print counts")
     args = ap.parse_args()
 
-    host = _require_env("DB_HOST")
-    port = int(os.getenv("DB_PORT", "5432"))
-    user = _require_env("DB_USER")
-    password = _require_env("DB_PASSWORD")
-    dbname = _require_env("DB_NAME")
-    schema = os.getenv("DB_SCHEMA", "public")
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    config_file = os.path.join(script_dir, "Database_Connection.csv")
+
+    try:
+        config = _read_database_config(config_file)
+    except Exception as e:
+        print(f"[Deduper] ERROR reading database config: {e}", file=sys.stderr)
+        return 1
+
+    host = config["DB_HOST"]
+    port = int(config["DB_PORT"])
+    user = config["DB_USER"]
+    password = config["DB_PASSWORD"]
+    dbname = config["DB_NAME"]
+    schema = config["DB_SCHEMA"]
 
     print(f"[Deduper] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")
     db = DatabaseManager(host, port, user, password, dbname, schema=schema)
-    print("[Deduper] Connected to DB.")
+    print(f"[Deduper] Connected to DB: host={host} port={port} db={dbname} schema={schema} user={user}")
 
     try:
         print(f"[Deduper] Fetching opportunities from {schema}.opportunities_events_centric ...")
