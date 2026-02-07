@@ -1,0 +1,89 @@
+CalyxOnAI — Preprocess_AI Prompt Pack (PreFilter / AI Enrichment Stage)
+Generated: 2026-01-31 06:21:53Z
+Source code: Preprocess_AI.py
+
+1) Where these prompts are used
+- File: Preprocess_AI.py
+- Function: call_openai_summary_and_enrichment(...)
+- Purpose: One OpenAI call per event to produce:
+  - AI_summary_text (2–3 sentences, capped by ai_summary_max_chars)
+  - ai_enrichment (structured JSON fields for downstream analytics)
+
+2) Model + request settings (defaults in code)
+- Default model: gpt-4.1-mini
+- temperature: 0
+- response_format: json_schema (strict)
+- Default max_output_tokens: 800
+- Default ai_max_event_chars (input cap): 6000
+- Default AI summary max chars: 250
+
+3) SYSTEM PROMPT (template)
+The code constructs the system message as a single concatenated f-string:
+
+You are a Web3 intelligence analyst. For the given event, provide: 1) A concise 2-3 sentence summary (<= {summary_max_chars} characters) explaining what happened and why it matters. 2) Structured enrichment data (entities, tokens, chains, key points, etc.). Do NOT invent facts. If a field is not present, return empty lists or nulls. Keep key_points to 1-3 bullets, why_it_matters to 1-2 bullets, recommended_action to one sentence.
+
+4) USER PROMPT (template)
+
+Event text:
+{event_text}
+
+Rules:
+- summary: 2-3 sentences (<= {summary_max_chars} chars) explaining what happened and why it matters.
+- event_type: must be one of the enum values.
+- entities: organization/project/protocol names only (no generic words).
+- tokens: symbols like BTC, ETH; omit if not present.
+- chains: network names like Ethereum, Solana; omit if not present.
+- key_points: 1-3 short bullets.
+- why_it_matters: 1-2 short bullets.
+- recommended_action: one sentence.
+- contact_leads: only include leads explicitly present (names/roles/emails/urls). If none, return [].
+- confidence: 0-1 reflecting certainty.
+
+
+5) JSON SCHEMA (response_format=json_schema, strict=True)
+Schema name: summary_and_enrichment
+additionalProperties: false (no extra keys allowed)
+
+5.1 Required top-level keys (all required)
+- summary
+- event_type
+- entities
+- tokens
+- chains
+- key_points
+- why_it_matters
+- recommended_action
+- contact_leads
+- confidence
+
+5.2 event_type enum
+- regulatory
+- security_incident
+- market_update
+- funding
+- partnership
+- integration
+- product_launch
+- protocol_upgrade
+- listing
+- governance
+- research_report
+- other
+
+5.3 contact_leads item schema
+- Array of objects with required keys: name, role, email, url
+- Each value can be string or null (per schema)
+
+6) Post-processing rules applied after the model response
+- summary is copied into AI_summary_text via finalize_ai_summary():
+  - Ensures max 3 sentences; if only 1 sentence, may append why_it_matters[0] or recommended_action as sentence 2.
+  - Enforces ai_summary_max_chars via smart_truncate() if needed.
+- entities/tokens/chains are de-duplicated (case-insensitive) and capped at 12 each.
+- key_points capped at 3; why_it_matters capped at 2.
+- confidence is clamped to [0.0, 1.0].
+- contact_leads capped at 5 items; only dict items preserved.
+
+7) Notes for maintainers
+- The prompts explicitly forbid invention; missing data should yield empty lists / nulls.
+- contact_leads MUST be grounded in the event text / extracted contact hints; otherwise return [].
+- Because strict JSON schema is enabled, any deviation from the schema causes parsing failure and triggers retry/backoff.
