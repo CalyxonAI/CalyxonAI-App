@@ -370,28 +370,42 @@ def upsert_events(cur, rows: List[Dict[str, Any]], page_size: int = 500) -> int:
 
     if params:
         try:
-            # Process in smaller chunks to track actual inserts
+            # Get count of unique event_ids we're about to insert
+            event_ids_to_insert = {p[0] for p in params}  # p[0] is event_id
+            
+            # Process in smaller chunks for better performance
             total_processed = 0
-            total_affected = 0
             for i in range(0, len(params), page_size):
                 batch = params[i:i+page_size]
                 print(f"[Process_Import] Processing batch {i//page_size + 1}: {len(batch)} rows")
                 execute_batch(cur, UPSERT_EVENTS_SQL, batch, page_size=len(batch))
-                affected = cur.rowcount
-                total_affected += affected if affected > 0 else 0
                 total_processed += len(batch)
-                print(f"[Process_Import]   Batch result: {affected} rows affected (cursor.rowcount)")
             
-            print(f"[Process_Import] Upsert completed: {total_processed} rows processed, {total_affected} total rowcount")
-            if total_affected <= 0 or total_affected < total_processed:
-                print(f"[Process_Import] WARNING: Expected {total_processed} rows affected, but got {total_affected}")
-                print(f"[Process_Import] This may indicate duplicates hitting ON CONFLICT (silent updates) or insert failures")
+            print(f"[Process_Import] Upsert completed: {total_processed} rows processed")
+            
+            # Verify the data was actually inserted/updated
+            placeholders = ','.join(['%s'] * len(event_ids_to_insert))
+            verify_sql = f"SELECT COUNT(*) FROM public.final_events WHERE event_id IN ({placeholders})"
+            cur.execute(verify_sql, tuple(event_ids_to_insert))
+            verified_count = cur.fetchone()[0]
+            
+            if verified_count == len(event_ids_to_insert):
+                print(f"[Process_Import] ✓ Verified: All {verified_count} events are in the database")
+            else:
+                print(f"[Process_Import] ⚠ WARNING: Expected {len(event_ids_to_insert)} events, but only {verified_count} found in database")
+                print(f"[Process_Import] This may indicate silent failures or duplicate event_ids in input")
+                
         except psycopg2.IntegrityError as e:
-            print(f"[Process_Import] ERROR during upsert: Integrity constraint violation (possible primary key conflict)")
+            print(f"[Process_Import] ❌ ERROR: Integrity constraint violation")
+            print(f"  Details: {e}")
+            print(f"  This usually means: duplicate primary keys, foreign key violations, or constraint violations")
+            raise
+        except psycopg2.DatabaseError as e:
+            print(f"[Process_Import] ❌ ERROR: Database error during upsert")
             print(f"  Details: {e}")
             raise
         except Exception as e:
-            print(f"[Process_Import] ERROR during upsert: {type(e).__name__}")
+            print(f"[Process_Import] ❌ ERROR: Unexpected error during upsert ({type(e).__name__})")
             print(f"  Details: {e}")
             raise
     return len(params)

@@ -70,12 +70,16 @@ Email formatting (client-facing):
 - CTA goes to hardcoded dashboard URL
 """
 
+import csv
 import os
 import smtplib
 import ssl
+import sys
 import psycopg2
 import psycopg2.extras
 from datetime import datetime, date
+from pathlib import Path
+from typing import Any, Dict
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
@@ -89,12 +93,50 @@ def log(msg: str) -> None:
 
 
 # -----------------------
+# Database Configuration Helper
+# -----------------------
+def _read_database_config(filepath: str) -> Dict[str, str]:
+    """
+    Read database configuration from CSV file.
+    
+    CSV file should have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
+    Returns a dictionary with connection parameters.
+    """
+    if not os.path.isfile(filepath):
+        raise FileNotFoundError(f"Database config file not found: {filepath}")
+    
+    with open(filepath, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError("Database config file is empty or has no headers")
+        
+        # Get the first row as config
+        config_row = next(reader, None)
+        if config_row is None:
+            raise ValueError("Database config file has no data rows")
+    
+    # Validate required fields
+    required_fields = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]
+    for field in required_fields:
+        if field not in config_row or not config_row[field]:
+            raise ValueError(f"Missing or empty required field in database config: {field}")
+    
+    # Return config with defaults
+    config = {
+        "DB_HOST": config_row["DB_HOST"].strip(),
+        "DB_PORT": config_row["DB_PORT"].strip(),
+        "DB_USER": config_row["DB_USER"].strip(),
+        "DB_PASSWORD": config_row["DB_PASSWORD"].strip(),
+        "DB_NAME": config_row["DB_NAME"].strip(),
+        "DB_SCHEMA": config_row.get("DB_SCHEMA", "public").strip() or "public",
+    }
+    
+    return config
+
+
+# -----------------------
 # Config
 # -----------------------
-PG_DSN = os.getenv(
-    "PG_DSN",
-    "dbname=testdb user=devmain password=devmain#db004@calyxonai host=srv1172911.hstgr.cloud port=5432",
-)
 
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.hostinger.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
@@ -526,8 +568,25 @@ class SmtpSession:
 def main() -> None:
     log("START: Daily reports (all users)")
 
-    if not PG_DSN:
-        raise RuntimeError("PG_DSN is not set.")
+    # Get the directory where this script is located
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    
+    # Read database configuration from CSV
+    config_file = os.path.join(script_dir, "Database_Connection.csv")
+    log(f"Reading database configuration from: {config_file}")
+    
+    try:
+        config = _read_database_config(config_file)
+    except Exception as e:
+        log(f"ERROR reading database config: {e}")
+        raise
+    
+    host = config["DB_HOST"]
+    port = int(config["DB_PORT"])
+    user = config["DB_USER"]
+    password = config["DB_PASSWORD"]
+    dbname = config["DB_NAME"]
+    schema = config["DB_SCHEMA"]
 
     if REPORT_DATE:
         report_dt = datetime.strptime(REPORT_DATE, "%Y-%m-%d").date()
@@ -541,8 +600,9 @@ def main() -> None:
     skipped = 0
     errors = 0
 
-    log("Connecting to PostgreSQL...")
-    with psycopg2.connect(PG_DSN) as conn:
+    log(f"Connecting to PostgreSQL host={host} port={port} db={dbname} schema={schema} user={user}...")
+    conn_str = f"host={host} port={port} user={user} password={password} dbname={dbname}"
+    with psycopg2.connect(conn_str) as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             log("Fetching users...")
             cur.execute(SQL_USERS)

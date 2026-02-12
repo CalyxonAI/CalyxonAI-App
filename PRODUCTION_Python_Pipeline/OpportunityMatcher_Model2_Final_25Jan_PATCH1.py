@@ -100,6 +100,40 @@ CATEGORY_MASTER_JSON_PATH = SCRIPT_DIR / "category_master.json"
 # JSONL / Category File Loading
 # ---------------------------
 
+def _read_database_config(filepath: str) -> Dict[str, str]:
+    """
+    Read database configuration from CSV file.
+
+    
+    CSV file should have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
+    Returns a dictionary with connection parameters.
+    """
+    if not os.path.isfile(filepath):
+        raise FileNotFoundError(f"Database config file not found: {filepath}")
+
+    with open(filepath, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError("Database config file is empty or has no headers")
+
+        config_row = next(reader, None)
+        if config_row is None:
+            raise ValueError("Database config file has no data rows")
+
+    required_fields = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]
+    for field in required_fields:
+        if field not in config_row or not config_row[field]:
+            raise ValueError(f"Missing or empty required field in database config: {field}")
+
+    return {
+        "DB_HOST": config_row["DB_HOST"].strip(),
+        "DB_PORT": config_row["DB_PORT"].strip(),
+        "DB_USER": config_row["DB_USER"].strip(),
+        "DB_PASSWORD": config_row["DB_PASSWORD"].strip(),
+        "DB_NAME": config_row["DB_NAME"].strip(),
+        "DB_SCHEMA": config_row.get("DB_SCHEMA", "public").strip() or "public",
+    }
+
 def _try_paths(path_str: str, candidates: List[str]) -> str:
     """Return first existing path among provided candidates."""
     if path_str and os.path.exists(path_str):
@@ -2295,25 +2329,30 @@ def main() -> int:
         return 1
     print(f"[OpportunityMatcher] OPENAI_API_KEY tail: ...{api_key[-5:]}")
 
-    required_db_vars = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]
-    missing_vars = [v for v in required_db_vars if not os.getenv(v)]
-    if missing_vars:
-        print(f"[OpportunityMatcher] ERROR: Missing env vars: {', '.join(missing_vars)}")
-        return 1
-
     client = OpenAI()
 
-    db_schema = os.getenv("DB_SCHEMA", "public")
+    try:
+        config_path = SCRIPT_DIR / "Database_Connection.csv"
+        db_config = _read_database_config(str(config_path))
+    except Exception as e:
+        print(f"[OpportunityMatcher] ERROR reading database config: {e}")
+        return 1
+
+    db_schema = db_config["DB_SCHEMA"]
     db = DatabaseManager(
-        os.getenv("DB_HOST"),
-        int(os.getenv("DB_PORT", "5432")),
-        os.getenv("DB_USER"),
-        os.getenv("DB_PASSWORD"),
-        os.getenv("DB_NAME"),
+        db_config["DB_HOST"],
+        int(db_config["DB_PORT"]),
+        db_config["DB_USER"],
+        db_config["DB_PASSWORD"],
+        db_config["DB_NAME"],
         schema=db_schema,
     )
 
-    print("[OpportunityMatcher] Connected to database")
+    print(
+        "[OpportunityMatcher] Connected to database: "
+        f"host={db_config['DB_HOST']} port={db_config['DB_PORT']} "
+        f"dbname={db_config['DB_NAME']} schema={db_schema} user={db_config['DB_USER']}"
+    )
     # Helpful diagnostics; especially useful when the script unexpectedly loads 0 events/categories.
     db.debug_db_snapshot()
 

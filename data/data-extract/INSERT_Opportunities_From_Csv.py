@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Read opportunities from CSV file and insert into opportunities_unique_old table.
+Read opportunities from CSV file and insert into opportunities_unique_TEMP table.
 
 The opportunities CSV file should be in the same directory as this script.
 All records from the CSV are inserted directly without deduplication.
@@ -111,7 +111,7 @@ class DatabaseManager:
 
     def insert_opportunities(self, rows: List[Dict[str, Any]]) -> int:
         """
-        Insert opportunities from CSV into opportunities_unique_old table.
+        Insert opportunities from CSV into opportunities_unique_TEMP table.
         """
         if not rows:
             return 0
@@ -123,7 +123,7 @@ class DatabaseManager:
         # Build the VALUES clause with proper placeholders
         placeholders = ", ".join(["%s"] * len(columns))
         q = f"""
-            INSERT INTO {self.schema}.opportunities_unique_old (
+            INSERT INTO {self.schema}.opportunities_unique_TEMP (
                 {columns_str}
             )
             VALUES %s
@@ -179,7 +179,7 @@ def main() -> int:
     schema = config["DB_SCHEMA"]
     
     # Path to opportunities CSV file
-    csv_file = os.path.join(script_dir, "WEEK-1_36_Unique_Opportunities_27Jan.csv")
+    csv_file = os.path.join(script_dir, "WEEK-1_65_All_Opportunities_25Jan.csv")
 
     print(f"[CSV Inserter] Looking for CSV file at: {csv_file}")
     print(f"[CSV Inserter] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")
@@ -196,7 +196,7 @@ def main() -> int:
             print("[CSV Inserter] No rows to insert. Exiting.")
             return 0
 
-        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique_old ...")
+        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique_TEMP ...")
         inserted = db.insert_opportunities(rows)
 
         print("[CSV Inserter] Committing transaction ...")

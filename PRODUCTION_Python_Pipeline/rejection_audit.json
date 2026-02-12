@@ -1,0 +1,3828 @@
+[
+  {
+    "stage": "gatekeeper",
+    "event_id": "b07e9b79c81595d66331dfc2",
+    "event_title": "Crypto PAC Fairshake leaps into first midterm Senate race with $5 million in Alabama",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a0059db6a1df27fde15e486e",
+    "event_title": "Crypto miner Canaan sinks 7% despite strongest quarter in 3 years",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6981b9648b9adc63316f3e24",
+    "event_title": "api/v1.0.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b7c5b281915f96bab6088d70",
+    "event_title": "log/v2.0.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ad825cebbc65cb34d866e9da",
+    "event_title": "Entropy Advisors Monthly Update: January 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e04cbf32fea940a7fea2c2aa",
+    "event_title": "Entropy Advisors Monthly Update: January 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4a1951cf49ad1f6f5044aaaf",
+    "event_title": "Ray Dalio Warns CBDCs Could Hand Governments Sweeping Financial Control",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "74a0d5d8dcc1871dd08b6aa6",
+    "event_title": "sui_v1.66.0_1770771136_ci",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "bd62ec71a0d59b9800204120",
+    "event_title": "v2.34.0-beta.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9b8733770ddc82a387b5fac5",
+    "event_title": "AI.com Debuts During Super Bowl After $70 Million Domain Name Buy\u2014What's the Deal?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7e5af47e0988a464ae31a7bf",
+    "event_title": "Bitcoin Caught Between Two Liquidity Traps \u2014 Which Side Breaks First?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6955642abd00fdaf3365216f",
+    "event_title": "Large demand zone below $2K ETH price gives signal on where Ether may go",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "32ecd80bea5a97f653b4e3a4",
+    "event_title": "testnet-v1.65.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "44f9589ecae7fe9f2738d9b2",
+    "event_title": "Analysts At Leading Wealth Manager Predict Bitcoin\u2019s 2026 Price, And It\u2019s Very Bullish",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d16dc545529c61c9f61b0469",
+    "event_title": "Chaos Labs Risk Stewards - Supply and Borrow Caps Reduction Across Low Demand Assets on Aave V3 - 10.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "63c6210acb5c0f5ca92e876d",
+    "event_title": "Chaos Labs Risk Stewards - Supply and Borrow Caps Reduction Across Low Demand Assets on Aave V3 - 10.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ad0b2b6dade116437c56cd2f",
+    "event_title": "CZ: Binance Leads Major Stablecoins, Not Just USD1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8da084729218f3550ec573d4",
+    "event_title": "Get Out Humans! 'SpaceMolt' Is a Multiplayer Game Built Exclusively for AI Agents",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "White House convenes banks and crypto firms on stablecoin yield rules",
+    "target_company": null,
+    "source_event_ids": [
+      "4c7f5e46568a7e12251c4674"
+    ]
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "99ea41153cdd55b55bff90c2",
+    "event_title": "What to expect at CoinDesk's Consensus Hong Kong 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3bddbcd1a64cab14c0dee073",
+    "event_title": "Robinhood shares fall after earnings as crypto revenue slides 38% in Q4",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "895d9a032c04482bfb5c135d",
+    "event_title": "Watchdog Program: February 10th Update",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "201e973211679db60d61233a",
+    "event_title": "Watchdog Program: February 10th Update",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0523221f600c51f993454d7c",
+    "event_title": "Anthropic safeguards lead resigns, warns of growing AI safety crisis",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "69e44315bffbb4dd480fbf49",
+    "event_title": "Top Bitcoin traders refuse to turn bullish despite BTC\u2019s 14% rebound: Here\u2019s why",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "434bbc7f6129318bab335934",
+    "event_title": "wagmi@3.4.3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5808411f12563824d0ab0900",
+    "event_title": "@wagmi/solid@0.0.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e585d79e9f3ead569bff0312",
+    "event_title": "@wagmi/connectors@7.1.7",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2e82d57f8148932986e64dd2",
+    "event_title": "@wagmi/vue@0.4.16",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "405a6748d52d7968c5aa5f22",
+    "event_title": "@wagmi/core@3.3.3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f233157e1668652fd0b72159",
+    "event_title": "Building a W3C-Compliant DID Method on Cardano \u2014 Architecture Decisions & Lessons Learned",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "08862ba1d9d9b7936bfdb207",
+    "event_title": "Robinhood misses Q4 revenue estimates as fourth-quarter results dinged by crypto slump",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8ee3b7c4c43aa208521fb546",
+    "event_title": "Mansions and sports cars: former SafeMoon CEO sentenced to 8 years in prison for crypto scheme",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0acead5fb090078918623221",
+    "event_title": "v2.34.0-beta.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ae8274ef72eabd675754a1b8",
+    "event_title": "[BIP-910] Grant Permissions for New V3 Stable Pool and Weighted Pool Factories",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d04572f9767d3d0c7556f906",
+    "event_title": "[BIP-910] Grant Permissions for New V3 Stable Pool and Weighted Pool Factories",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b27d0d9e234c9b191b1cbcbe",
+    "event_title": "Citadel Securities backs LayerZero as it unveils \u2018Zero\u2019 blockchain for global markets",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore blockchain infrastructure and data partnerships with Citadel Securities around LayerZero and Google Cloud/DTCC initiatives",
+    "target_company": "Citadel Securities",
+    "source_event_ids": [
+      "baf1a2edecf94d8d79d86ce1",
+      "41a2330f7f9d54deb0a613a9"
+    ],
+    "feedback": "Pitching Citadel Securities (a mega-institution) without an explicit partner program or RFP violates policy; evidence does not expose any actionable intake within 30 weeks."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position solutions for blockchain interoperability and institutional integrations with LayerZero",
+    "target_company": "LayerZero Labs",
+    "source_event_ids": [
+      "41a2330f7f9d54deb0a613a9"
+    ],
+    "feedback": "Evidence only shows token purchases; no statement that LayerZero is soliciting partners, so grounding requirement fails and actionability is speculative."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "19cae13e336a5da410644551",
+    "event_title": "Robinhood Shares Slide on Q4 Miss Amid Bitcoin, Crypto Weakness",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "44185909506d4b5f6011b95c",
+    "event_title": "log/v2.0.0-rc.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "38dcc3978ea42c44cc4ebb1f",
+    "event_title": "api/v1.0.0-rc.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9c9a1cab561cf8b3328c640a",
+    "event_title": "[BIP-911] Emergency subDAO Signer Swap - Q1 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "eec38d36755c235c51b6fe25",
+    "event_title": "[BIP-911] Emergency subDAO Signer Swap - Q1 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5b8d88b828793bbe5f39d2ec",
+    "event_title": "SBF seeks new FTX fraud trial, citing new witness testimony",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6f77e0736f0306e86b605293",
+    "event_title": "China Bitcoin legalization is priced at 5% but Beijing\u2019s February 2026 Ban 2.0 made one detail brutal",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0672d7163f8e3a9cc7437b85",
+    "event_title": "[FINAL REPORT] Arbitrum Stylus Awakening: Builders Lunch & Talks | Final Report",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "afac1e5bb0f3abec771ee72a",
+    "event_title": "[FINAL REPORT] Arbitrum Stylus Awakening: Builders Lunch & Talks | Final Report",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "650d285fe4010b12bd69699f",
+    "event_title": "v0.53.6",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ad680405b01276862ea69f69",
+    "event_title": "Ethereum Exchange Balances Collapse To Levels Not Seen Since 2016 \u2013 Here\u2019s What To Know",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f6840a0b10f22398130521f7",
+    "event_title": "SafeMoon CEO Gets 8 Years in Prison for Crypto Fraud Scheme",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "45b9848a54f19aa42b1047da",
+    "event_title": "v0.20.1-beta",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a3469c67d9b36220ce1683d8",
+    "event_title": "Ex-SafeMoon CEO gets 8-year prison sentence for defrauding investors",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6fb6686bc8e29579dd9d3fe2",
+    "event_title": "[Mainnet] Aptos Node Release v1.40.4",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3e034ac5ee80482a2021bfc0",
+    "event_title": "State Street warns dollar could fall 10% if Fed cuts more than expected",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e6c3883ea750c18ab7fbf4c0",
+    "event_title": "Sam Bankman-Fried files for new trial over FTX fraud charges",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "89000199014915a40e57464a",
+    "event_title": "v2.34.0-beta.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with Zand Bank on XRPL-based stablecoin and digital asset infrastructure",
+    "target_company": "Zand",
+    "source_event_ids": [
+      "d45aa62c5cef5d5bc93deb39"
+    ],
+    "feedback": "Evidence snippet does not mention Zand, AEDZ, or XRPL; recommended action is not directly justified by the quoted text. Violates final grounding requirement."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "52e30626f3edd1b98df8b534",
+    "event_title": "Why Bitcoin ETFs bleed billions while Gold makes 53 new all-time highs with $559B in demand",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1b1e78832a24316b5e4b6119",
+    "event_title": "sui_v1.65.2_1770760130_release",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2a46915c844e9b0e26d8da10",
+    "event_title": "Strategy Will Buy Bitcoin 'Forever', Says Michael Saylor\u2014Even With $5 Billion Paper Loss",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b4086793a25a37b0ee93236a",
+    "event_title": "The Daily: Strategy\u2019s Saylor predicts bitcoin will \u2018double or triple\u2019 S&P returns, BitMine buys $84M in ETH as Tom Lee flags an \u2018attractive\u2019 entry point, and more",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7862e4329703ecc1777eb5f3",
+    "event_title": "XRP Price Enters \u2018Final Shakeout Zone\u2019, What Investors Should Expect",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "673b3c8082256dd821f7992f",
+    "event_title": "sui_v1.66.0_1770760446_ci: Certora audit fix: L-03 (#25396)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d2a25227e4b328c4590fec16",
+    "event_title": "Concerns over Strategy selling bitcoin are 'unfounded,' Michael Saylor says",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "abebbf56e0f5d369729af39c",
+    "event_title": "Rare Bitcoin signal flashes: Will a 220% BTC price rally follow?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e342c19930b2974557c39c0b",
+    "event_title": "DRIP January 2025 Update",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "36562174c7078f99e1bd03e1",
+    "event_title": "DRIP January 2025 Update",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8ed9557053662f5fd48cb777",
+    "event_title": "[Gauntlet] Rewards Contract Top-Up for Arbitrum, Base, and Unichain (2026-02-10)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a631e2995c14b997728316a0",
+    "event_title": "SafeMoon founder Braden Karony sentenced to 100 months in prison for crypto fraud",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "449e27d7b67696562d7b8ed9",
+    "event_title": "Ethereum Floods Out of Exchanges in Biggest Withdrawal Wave Since October",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c1d860337c13c4f97cc4c761",
+    "event_title": "FTX Founder Sam Bankman-Fried Requests New Trial After Firing Attorney",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "220ce33d867476cfc6fa57fc",
+    "event_title": "runtime-4201",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a1f21b0ca5956a65f81dec96",
+    "event_title": "[Gauntlet] Compound Market Downturn Analysis (01/28/2025 - 02/05/2026)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8ca2a6f41949048cbfcebecf",
+    "event_title": "Sam Bankman-Fried files motion for new trial in FTX fraud case",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c44603d052d113cee87be6c1",
+    "event_title": "Jailed FTX founder Sam Bankman-Fried files a motion seeking a new trial",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage with Bank of England Synchronisation Lab participants on tokenized settlement tooling",
+    "target_company": null,
+    "source_event_ids": [
+      "de551a40b6e1336ba575e004"
+    ],
+    "feedback": "Snippet only mentions 18 already-selected participants; no evidence of an open program, RFP, or intake for new vendors. Recommended action is not justified by the excerpt."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "86c66b9506eb5446f9f6605c",
+    "event_title": "Ripple to host XRP Community Day 2026 tomorrow with Grayscale, Gemini, and ecosystem leadership",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4a67727a85fc97875cc48713",
+    "event_title": "@nomicfoundation/hardhat-verify@3.0.10",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "cc5ba908288869243aaecea4",
+    "event_title": "Celo Core Contracts Release 15",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "613fc84b6b5f1686e6f4f73a",
+    "event_title": "Hyperliquid\u2019s permissionless perps hit $5 billion daily volume as metals frenzy fuels record activity",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "aa5f569b027711825596df0f",
+    "event_title": "Bitcoin is trading like a growth asset, not digital gold: Grayscale",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "307f14dd7240a54764516301",
+    "event_title": "This Crypto Cycle Broke the Pattern: No Systemic Failures, Rising On-Chain Assets",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "abbe724f155e6661518d81a5",
+    "event_title": "sui_v1.66.0_1770749995_ci",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b7069de5f065afe60e3db9ae",
+    "event_title": "Struggling Coinbase gets price target cut from JPMorgan ahead of Thursday earnings",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9977b562e6ba475545df34aa",
+    "event_title": "ENSIP: Organizational Metadata (Node Classification Metadata)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "38df020974a34bf1f965024b",
+    "event_title": "The Case for \u26a1\ufe0f\ud83c\udfb0 Quick Slots in Hegota",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a506b044bd0c4b5aa4a22f55",
+    "event_title": "Saylor says bitcoin will \u2018double or triple\u2019 S&P returns over coming years, vows Strategy won\u2019t be selling",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "696c19d45f3c74c003aef77b",
+    "event_title": "Google Warns of AI-Powered North Korean Malware Campaign Targeting Crypto, DeFi",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1ef6ec59092fd415320c2758",
+    "event_title": "CFTC's 'Top Cop' Legal Team Eliminated Amid Embrace of Crypto, Prediction Markets: Report",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "800222ec5db96795bb75c8d8",
+    "event_title": "Bitcoin remains in tight range under $70,000 ahead of Wednesday's U.S. jobs report",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8f299d99eb619de72a937d6a",
+    "event_title": "This Trending Meme Coin Explodes by 100% Weekly: What Comes Next?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with Blockchain.com as it expands FCA-regulated UK crypto services",
+    "target_company": "Blockchain.com",
+    "source_event_ids": [
+      "74c6be969d69be6bca980360"
+    ],
+    "feedback": "FCA registration is not an open program or partner intake; no phrase in snippet invites external vendors. Evidence type mislabeled. Violates grounding rule."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Offer complementary services around Interactive Brokers\u2019 nano BTC/ETH futures via Coinbase Derivatives",
+    "target_company": "Interactive Brokers",
+    "source_event_ids": [
+      "1816dc9fe046439777de35eb"
+    ],
+    "feedback": "Product onboarding announcement contains no call for external partners; snippet lacks wording to justify outreach. Grounds for partnership are speculative."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore cross-chain and agentic finance collaboration with LayerZero Labs backed by Tether",
+    "target_company": "LayerZero Labs",
+    "source_event_ids": [
+      "aa88aa63ae5052ee7a38f2b9"
+    ],
+    "feedback": "Investment news alone does not expose a partnership intake or program; snippet lacks explicit language inviting ecosystem partners. Fails grounding rule."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c53e7de9592c94ddabd81198",
+    "event_title": "Crypto exchange Kraken fires chief financial officer ahead of long-awaited IPO",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "08f7b7c8aefbd3a8f1d88fca",
+    "event_title": "Canaan revenue more than doubles in Q4 as bitcoin miner grows treasury to record levels",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "feecfaab902864cbe2a39df4",
+    "event_title": "MainNet and TestNet Update: Go-Algorand 4.5.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "62262c05f8c54c36f6f25317",
+    "event_title": "IBKR expands crypto suite with nano Bitcoin and Ether futures",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0fd463d6322ed3f1287a439a",
+    "event_title": "What it actually takes to prove someone is Satoshi Nakamoto",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0f375623e911f07737f4666c",
+    "event_title": "Tether makes \u2018strategic investment\u2019 into LayerZero Labs, creator of tech used for USDT0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6b258bb2cbeb8e0ff76cea5f",
+    "event_title": "Do Super Bowl ads predict a bubble? Dot-coms, crypto and now AI",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e8bbf3c411fb5c831707f9d2",
+    "event_title": "Vitalik Buterin outlines how Ethereum could play a key role in the future of AI",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "61c811dfcc7d631a0b8c1bbf",
+    "event_title": "European Union considering a ban on crypto transactions with Russia to tighten sanctions evasion: FT",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f90f9fb793af06767c69a8da",
+    "event_title": "All Core Devs - Execution (ACDE) #230, Feb 12, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f9fe340941cf817dea31ac98",
+    "event_title": "EU proposes crackdown on crypto transactions with Russia to curb sanctions evasion",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c75b16410c44d1d45564b7e6",
+    "event_title": "Bitcoin whales just moved $4.7B dollars into cold storage while regular investors are busy panic selling the dip",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7a0a3b71494d5b095e4bee70",
+    "event_title": "sui_v1.66.0_1770739887_ci",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d5ecaf750ddb0c2516a048bd",
+    "event_title": "Safe Unified Account: One Signature, Every Chain",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5799291f11260b541834c463",
+    "event_title": "Flash Freezing Flash Boys: Per-transaction encryption to fight malicious MEV",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "74db4a31181a6905febfc470",
+    "event_title": "Blockchain.com secures FCA registration to operate crypto asset business in UK",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "652dc63a2120a9f3401c9456",
+    "event_title": "Bitmine Ignores $7.8B Paper Losses, Buys $83M Worth of ETH as Market Dips",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "64956ee899c35b1d3fd5ee57",
+    "event_title": "All Core Devs - Testing (ACDT) #70, February 16, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "below_min_confidence",
+    "min_confidence": 0.6,
+    "confidence": 0.5833333333333334,
+    "sub_scores": {
+      "fit_score": 2,
+      "evidence_score": 1,
+      "actionability_score": 2,
+      "feasibility_score": 2
+    },
+    "title": "Explore institutional blockchain/payroll collaboration with Canton Network",
+    "target_company": "Canton Network",
+    "source_event_ids": [
+      "383b1181eabb00b319ab96bc"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with Blockchain.com as a regulated UK/EU crypto services provider",
+    "target_company": "Blockchain.com",
+    "source_event_ids": [
+      "7fd0c266ff9090ae2325f806"
+    ],
+    "feedback": "Evidence snippet only mentions regulatory registration and does not expose any partnership or integration surface; no explicit phrase justifies outreach."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "193c7c9a65dc6b0bb4607435",
+    "event_title": "Here\u2019s what happened in crypto today",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "62b2e033d097c7c0871e573e",
+    "event_title": "CoinDesk 20 performance update: index falls 3.4% as all constituents trade lower",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "cc1b7b9da828052936c966be",
+    "event_title": "Prediction Markets Grew 4X to $63.5B in 2025, But Risk Structural Strain: CertiK",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "18ccdf9bfdd42ef4fc17bc3c",
+    "event_title": "Gen AI Video Startup Runway Raises $315M Led By General Atlantic At $5.3B Valuation",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9de5a491c6a836fd48a75256",
+    "event_title": "Bitcoin price punishes traders as 24-hour crypto liquidations pass $250M",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7c1720ef13d78a65bff2926c",
+    "event_title": "Bitcoin\u2019s $60K crash may mark halfway point of bear market: Kaiko",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0ed080c2deac4affbd13e273",
+    "event_title": "Worldcoin\u2019s parent company faces leadership shakeup as identity verification plans advance",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5572e8a6b6b00ded3cd6da59",
+    "event_title": "Bitcoin's Mayer Multiple hits 2022 levels: Where is BTC price bottom?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dff41eb4248bbade94844d02",
+    "event_title": "Morning Minute: More Boos Than Cheers for Coinbase Super Bowl Ad",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "140d5d95e2d310ee97d3a07c",
+    "event_title": "Bitcoin a tech trade for now, not digital gold, says Grayscale",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "919d4b2c184913aae581dbaf",
+    "event_title": "Phantom Chat under scrutiny after $264K address poisoning loss",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0d70b6dc817a1285d7b2a5c1",
+    "event_title": "Ethereum wants home validators to verify proofs but a 12 GPU reality raises a new threat",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "faa389173bed169e97015b87",
+    "event_title": "Toobit Celebrates Valentine\u2019s Day with $300,000 in Rewards for Trading Duos",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "FCA enforcement action against HTX over illegal promotions",
+    "target_company": null,
+    "source_event_ids": [
+      "b0bea6ab6aa1a09876587093"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore sentiment and prediction-market data partnership with Polymarket-Kaito attention markets",
+    "target_company": "Polymarket",
+    "source_event_ids": [
+      "6f1b1515fabe4f679a8a0b82"
+    ],
+    "feedback": "Roll-out date is March 2026 \u2013 outside the 1-30 week horizon."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position solutions around Tether\u2013LayerZero cross-chain stablecoin and tokenization expansion",
+    "target_company": "LayerZero Labs",
+    "source_event_ids": [
+      "4fd434185e139294219f91aa"
+    ],
+    "feedback": "Strategic investment is only secondary inference; no explicit call for partners or integration surface in the snippet."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Partner with edgeX around upcoming token launch and USDC expansion",
+    "target_company": "edgeX",
+    "source_event_ids": [
+      "e9e6c87a17408f8761c3fab5"
+    ],
+    "feedback": "Circle Ventures\u2019 investment does not itself create an external action surface; purely inferred need."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore participation or collaboration around Bank of England Synchronisation Lab work with Chainlink",
+    "target_company": "Chainlink",
+    "source_event_ids": [
+      "9949e985685d50f0cdaf0c91"
+    ],
+    "feedback": "Chainlink\u2019s selection is an internal pilot; snippet lacks any wording inviting external vendors or collaborators."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support Blockchain.com\u2019s UK expansion following FCA registration",
+    "target_company": "Blockchain.com",
+    "source_event_ids": [
+      "b031929a23e6dc3a5497fbc3"
+    ],
+    "feedback": "FCA registration alone does not constitute an open partnership or procurement need; secondary inference."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "89a839e80e9eac036893b3f6",
+    "event_title": "AI mania is helping cap crypto's upside, Wintermute says",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f2e0dcb93bcc0f6a13cb8317",
+    "event_title": "LayerZero rumored to launch its own Zero blockchain, token plunges 15%",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1982b7d98f7c8652b99b6d07",
+    "event_title": "From Ethereum Knowledge Into Opportunity: Bitcoin Everlight App Now Offering 21% APY Rewards",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7df414e6a278dd6d1825c7ff",
+    "event_title": "Where Next for Bitcoin? The Bull and Bear Case",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b2b6132b1508325a617a6608",
+    "event_title": "Ethereum Price Analysis: Descending Channel Dominates as ETH Tests Demand Zone",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "23e7bc0ab705326eecdecf69",
+    "event_title": "Hardhat v2.28.5",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8ff7e031dd003343bd567aad",
+    "event_title": "Stateless Implementer's Call #49, February 23rd, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "46e9126e622c635704e972af",
+    "event_title": "In The Era Of Unicorn Valuation Escalation, A Trillion Dollars Isn\u2019t What It Used To Be",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1f201e4abe8bd6bc48c5fe94",
+    "event_title": "Ledger and OKX DEX partner to enable non-custodial crypto swaps",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "80cf19ba79b5d8db631d0754",
+    "event_title": "Trusted Food Delivery App Development Firms in 2026",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9c8cf1cc600dd83bb79d58ef",
+    "event_title": "Polkadot Digest 10 February 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e04521ebfabbed092007ee15",
+    "event_title": "Memecoins post gains as largest crypto tokens languish",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "51aa2c05174f9e689b01ef54",
+    "event_title": "[Executable] Register on.eth to the ENS DAO wallet and set the resolver",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "17b20551304cf2590e977e1f",
+    "event_title": "GoMining Simple Earn Enables Autonomous Bitcoin Yield Accrual via Single-Toggle Integration",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0912770dfb0a8eb3005f38ed",
+    "event_title": "Solana treasuries sitting on over $1.5B in paper SOL losses",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "693233034a3bce2c9b53f107",
+    "event_title": "Bitcoin failing 7 times to break $71,500 is much more ominous than boring \u2018sideways action\u2019",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6ec454a6477d500d770f4ec2",
+    "event_title": "South Korea probes Bithumb after $43B \u2018phantom\u2019 Bitcoin payout",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Cango BTC sale and miner stress do not indicate a concrete BD opportunity",
+    "target_company": null,
+    "source_event_ids": [
+      "f102be71bb70e76c3bb7181e"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore partnership with Ripple and Zand around RLUSD custody and Middle East expansion",
+    "target_company": "Ripple; Zand Bank",
+    "source_event_ids": [
+      "4604d0fe149a94f94a26c194"
+    ],
+    "feedback": "Snippet only says the partnership will \"explore a range of initiatives.\" No explicit mention of RLUSD, custody, or any partner intake; outreach cannot be grounded."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Jump Trading, Kalshi, and Polymarket on liquidity, infra, and tooling for prediction markets",
+    "target_company": "Jump Trading; Kalshi; Polymarket",
+    "source_event_ids": [
+      "cddc5b17033923c2efe53316"
+    ],
+    "feedback": "Equity stake news does not advertise any external vendor need or partner program; outreach suggestion is speculation and not grounded in the quoted text."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "06b20cf3cf6e0eb84cfdc8bf",
+    "event_title": "RAIN Explodes by 20% Daily, Bitcoin Stalls Below $70K: Market Watch",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "36b864de8eed04d9fee7face",
+    "event_title": "CompoundChat: WhatsApp Distribution for African Markets - Working MVP",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6d7a30029652ecb47ae33706",
+    "event_title": "Fugitive foreigner sentenced in the U.S. to 20 years for $73 million crypto scam",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "becf5a50c6b1dafe6fdb4434",
+    "event_title": "Crypto scam mastermind gets 20 years for $73M pig butchering scheme",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7f73adfabbef7eeacf023117",
+    "event_title": "Is Cardano in Trouble? Why Whales Are Abandoning Binance",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "85eeeeddc2e5200a3e9d91bb",
+    "event_title": "The real drivers of XRP supply: A guide to understand Ripple\u2019s monthly releases and what matters",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "04096b7c5672e87f9dc8bdcd",
+    "event_title": "Score Management Committee Final Update",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6d38835d19537ee64c79ab15",
+    "event_title": "Pi Network (PI) Price Predictions for This Week",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "78d2897bae1a2ed06ece6fb6",
+    "event_title": "Batux Delegate Thread",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "07d6cf161d51d55cdaba71fb",
+    "event_title": "Ripple (XRP) Price Predictions for This Week",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d4405124120ea1a858d2f7c8",
+    "event_title": "Bitcoin ETFs extend rebound as $145M in fresh inflows hit market",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a172e4c2c1ce4f892ce7de4a",
+    "event_title": "Nightly",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c59f2d90f3795d8f475a04d2",
+    "event_title": "Nightly (2026-02-10)",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7ff17f03de0b02d3542c00b5",
+    "event_title": "MrBeast\u2019s Beast Industries buys Step banking app following $200M BitMine deal",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f4c7f9781d9b6a6ab3ec1384",
+    "event_title": "FOCIL Breakout #28, February 10, 2026",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Cardano Plutus execution limits parameter update governance action",
+    "target_company": null,
+    "source_event_ids": [
+      "d104a9c2156ec9b6fa1ea4de"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Gemini strategic exit from UK, EU, and Australia",
+    "target_company": null,
+    "source_event_ids": [
+      "f4059f452dfd4792ca43967b"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Curve DAO temp-check on diverting 5% revenue into protocol-owned liquidity",
+    "target_company": null,
+    "source_event_ids": [
+      "16fbddf88935793741797a68",
+      "de9a4edc0d0abaff8f0bcbd1"
+    ]
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5e3afe2687ac8db55b99c1d2",
+    "event_title": "Analysts debate whether Ether has capitulated or has further to fall",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8321ceab2828d9395d6fd647",
+    "event_title": "Vitalik Buterin Calls for Ethereum-Led Alternative to the 'Race for AGI'",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f08432d82d6b800cc6d63b6f",
+    "event_title": "Fed\u2019s Waller says crypto hype \u2018fading\u2019 with TradFi tie-ins",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "828aef40b0ec9378b93b5b49",
+    "event_title": "Analysts Warn of Extended Downturn as Bitcoin Struggles at $68K",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1aa1ae46202048643d9dff76",
+    "event_title": "Andino & Emergency Wallets: Bridging Real-World Identity Verification with People Chain via PWAs",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "640c7f6df8b357142939d7ef",
+    "event_title": "US Sentences Fugitive to 20 Years Over $73 Million Crypto Scam",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "aa481fb7042535f8deaaf5e0",
+    "event_title": "Is Bitcoin's Sell-Off Finally Running Out of Steam?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "511bcd2d64dda9680fd0044c",
+    "event_title": "sui_v1.66.0_1770703802_ci: Fix gas coin leak in stress benchmark during epoch transitions (#25372)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "65f4b4638efac8d51c67b0f4",
+    "event_title": "Vitalik Buterin Slams \u2018Fake\u2019 DeFi, Backs ETH-Based Algo Stablecoins",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "afbdb9369e004da134c30357",
+    "event_title": "Amazon explores AI content marketplace for publishers: Report",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0620a8a2ccee54ef7541ee3a",
+    "event_title": "Post Quantum transaction signature (PQTS) Breakout #2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2abf4b342fdd0b3c7da8206f",
+    "event_title": "Proposal for the Development of an Independent Application Chain with ATOM as Gas",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c91195df2ab0289c78263870",
+    "event_title": "v7.0.0-arabica",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dd4598eede74a8f55bfae272",
+    "event_title": "Matrixdock Brings XAUm to Solana, Expanding Institutional-Grade Tokenized Gold Access",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "09f5b3d53fff9d9624d23ae2",
+    "event_title": "sui_v1.66.0_1770684756_ci: Reduce QUIC max_idle_timeout from 30s to 10s (#25373)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "106f05ad6b35a9a427cf4867",
+    "event_title": "Recent ENS relevant token holder changes",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "768b8d059cbb22a211cb0de3",
+    "event_title": "How 2 Wallet Errors and Phishing Attacks Cost Crypto Users $62M",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Dubai Land Department on real estate tokenization and secondary trading infrastructure",
+    "target_company": "Dubai Land Department",
+    "source_event_ids": [
+      "73c12c00e30bd9895cf7b84c"
+    ],
+    "feedback": "No explicit RFP, program intake, or request for partners is shown. Outreach to a government regulator without an open call violates the hard rule."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position services to fintech groups advocating for broader Fed payment access",
+    "target_company": null,
+    "source_event_ids": [
+      "0817f586c0c3a23e7283b960"
+    ],
+    "feedback": "Snippet only describes lobbying activity\u2014no procurement need, open program, or clear partner motion. Timing/actionability therefore speculative."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7517eb870018ddfe56f9583d",
+    "event_title": "AI Promised to Save Time\u2014Instead It's Created a New Kind of Burnout",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "76f5cba8e8a1dafe19314245",
+    "event_title": "Jump Trading to Earn Stakes in Polymarket, Kalshi via Liquidity Deals: Bloomberg",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "54334cea962c486ef1ba9bc6",
+    "event_title": "Run your own local ENS gateway the easy way",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0d1c404006961d433c5ca79e",
+    "event_title": "Technical Scope of RWA001-A Offboarding",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a0b540fd3d89b8cc12c1ad3c",
+    "event_title": "Technical Scope of RWA001-A Offboarding",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "55d761b69cb891117b4bca83",
+    "event_title": "sui_v1.66.0_1770675128_ci: Use nexttest for tidehunter tests (#25370)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4c62a523e482a60e78dfef2f",
+    "event_title": "Bitcoin Miner Cango Dumps $305 Million in BTC to Fuel AI Pivot",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "db40bf7c7f9cc4636ea177ae",
+    "event_title": "v2.33.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2f769179611b5fa0306ceef2",
+    "event_title": "YouTube Star MrBeast Just Bought a Banking App\u2014Will It Offer Crypto?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "30b18cf1c9703025b1597396",
+    "event_title": "Bitcoin Miner Activity Hits Highest Level Since 2024 with 90K BTC Sent to Binance",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "42d9c1e45f69840d11f0751a",
+    "event_title": "Polymarket Sues Massachusetts Ahead of Looming Ban of Kalshi Sports Markets",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "fbb1fc43487997927463c9a2",
+    "event_title": "ChatGPT Rolls Out Ads, Just Hours After Anthropic's Mocking Super Bowl Commercials",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "620279acf45b4ca9f3f5cb5c",
+    "event_title": "Ripple says compliance controls will unlock DeFi, but XRPL liquidity is still too thin to prove it",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ea0fd5a2b74fd0531a073f23",
+    "event_title": "OpenAI begins testing ads in ChatGPT for free and Go users in the US",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6b228bf66d9e6d07f34a2be9",
+    "event_title": "Billionaire Thomas Kaplan predicts new highs for gold as it reclaims $5K",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b4e365d3cbaaf7c8d6a1c3a9",
+    "event_title": "Chaos Labs Risk Stewards - Increase Supply Cap on Aave V3 - 09.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "55e8eb0ce5937271a20ebccb",
+    "event_title": "Chaos Labs Risk Stewards - Increase Supply Cap on Aave V3 - 09.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "53d3e62cb1a2b0eb16b761ff",
+    "event_title": "Alphabet draws $100B+ demand for $15B bond sale to fund record $185B AI spend",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "98ed4a32eb68f283acad9d6e",
+    "event_title": "Robert Kiyosaki Says Bitcoin Is a Better Investment Than Gold \u2013 Here\u2019s Why",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b3a87992a0345d63f8c636a2",
+    "event_title": "Bitcoin Funds Shed $264M Last Week, Alts Reverse Negative Trend",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "667d73514afdd3ffe450c0c2",
+    "event_title": "Bitmine adds 40,613 ETH during crash, defends accumulation despite $7.3B in paper losses",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "72938fdf761059bcb392faea",
+    "event_title": "Backpack to airdrop 25% of tokens at TGE as team eyes US IPO",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8cfa76c195601701d07a8f04",
+    "event_title": "Tom Lee\u2019s BitMine Buys More Ethereum Despite $7.5 Billion Unrealized Loss",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "213492f518e1bbe8756e9cb6",
+    "event_title": "MegaETH mainnet debuts with Rabbithole portal for apps, swaps, and ecosystem navigation",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d02b8b956cfd36c0ea1a597e",
+    "event_title": "Investigators Circle as Bithumb Reveals Compensation Plan for $43 Billion Bitcoin Error",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "66dcc2602b50abe6186695ac",
+    "event_title": "Why Bitcoin faces a brutal liquidity trap because China\u2019s $298B of US Treasuries are up for sale",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6d9912ce26b555f0a8f36c6d",
+    "event_title": "Panic Selling Grips Ethereum: ETH Movements Hit Peak Levels Since Last August",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "97314b397e18adff68c6a56b",
+    "event_title": "Important Binance Announcement Concerning Ripple (XRP) And Other Altcoin Traders: Details Here",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3b7708ffdd11701881d67c5e",
+    "event_title": "What Is Farcaster? The Decentralized Social Media Protocol",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7f92786e1fde72855edf2b4a",
+    "event_title": "Strategy Buys More Bitcoin as $50 Billion BTC Stash Remains Underwater",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "67db6fdf7c48a75078688c59",
+    "event_title": "v29.3: Bitcoin Core 29.3 final",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5260bea4fbf3a4e75c7f3f66",
+    "event_title": "v26.0.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6e06388a6e0369b12025cdfe",
+    "event_title": "09 February, 2026 - Roundup of Active/Upcoming Votes",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4435dc5517d1092f3ea695c0",
+    "event_title": "Alloyed BTC: Increase WBTC Variant Caps to 75%",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9dff7bdc7a14786b5ad2502d",
+    "event_title": "Polkadot Digest 09 February 2026",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "da1c5b40525928278e89ebcc",
+    "event_title": "CryptoGames Advances Transparency and Mathematical Fairness in iGaming",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8497572f52dfc88cb54edbef",
+    "event_title": "Pi Network (PI) Faces \u2018Pyramid Scheme\u2019 Accusations as Analyst Issues Crucial Warning",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore collaboration with Jump Trading around prediction market infrastructure and liquidity tools",
+    "target_company": "Jump Trading",
+    "source_event_ids": [
+      "7ba6e9af1dfbbd2774ab254a"
+    ],
+    "feedback": "The only fact in the snippet is that Jump took minority equity stakes.  That does not, by itself, expose a partner intake or request for external tooling.  The recommended outreach is an inference not anchored in the quoted words, so it fails the final-grounding rule."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "fabc0e7fb8a834a7757e96d7",
+    "event_title": "Why Bitcoin traders still beat the dollar which has tanked to 89 cents since 2023",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7c70e170cb0b747dc849b82f",
+    "event_title": "XRP Leads Altcoin Inflows While Bitcoin Investment Products Struggle",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "303cc0b049fce261a0db1624",
+    "event_title": "Signature Phishing Up 200% As January Losses Pass $6M",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6943d80cf6b705f117e616bb",
+    "event_title": "Periodic manual configuration of minimal base fee",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "fd36cde94fa454d506606c83",
+    "event_title": "v5.42.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a2883937d8fd7420aadc7911",
+    "event_title": "Morning Minute: Japan's Crypto-Friendly Takaichi Wins Landslide Victory",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4f18099fb4445c2fabe41808",
+    "event_title": "Speedrun Stylus - Progress Update: New Challenges, AI-Powered Reviews & Growing Ecosystem",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4a27a6aeb5cc0dc40428f532",
+    "event_title": "Here\u2019s How Much Bitcoin (BTC) Drake Lost Betting on the Super Bowl",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "14048d7a34d913c811889b9e",
+    "event_title": "Bitcoin Price Analysis: Why the $60K-$62K Zone Is Make or Break",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d7954a68e3a4723ebaa78c85",
+    "event_title": "EIP-7928 Breakout #12, Feb 11, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d98634f36ac6f7b9205231e9",
+    "event_title": "Carmen Delegate Thread",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "16e148b2e13e25c383095f33",
+    "event_title": "Hyperliquid Defies Market Rout After Ripple Tie-up, Despite Waning Sentiment",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Curve sreUSD-long oracle implementation change",
+    "target_company": "Curve",
+    "source_event_ids": [
+      "fa1a12ea38e48305947e109f",
+      "a84166583e9489f18f4439aa"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Strategy\u2019s additional Bitcoin purchase",
+    "target_company": "Strategy",
+    "source_event_ids": [
+      "70890639539368a3af7738f4"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Sector-level funding trends across multiple startup industries",
+    "target_company": null,
+    "source_event_ids": [
+      "9a6af9f815af4fb24effa4a5"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Tempo on stablecoin and payments infrastructure partnership",
+    "target_company": "Tempo",
+    "source_event_ids": [
+      "6f059002ad7e3736d182b10e"
+    ],
+    "feedback": "Snippet only states that \u201cDan Romero joins Tempo\u2026\u201d; it does not contain any wording that Tempo is seeking partners or integrations. Recommended outreach is therefore ungrounded."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Speedrun Stylus for developer education and ecosystem programs on Arbitrum",
+    "target_company": "Speedrun Stylus",
+    "source_event_ids": [
+      "c39e7c595aeb0b6c756b4cb5"
+    ],
+    "feedback": "Snippet mentions expanded challenges and tooling but does not invite external collaborators; recommended action is not grounded in the quoted text."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a5dc8a72122490b0208b8e03",
+    "event_title": "Why Japan\u2019s Election Is a Short-Term Drag but Long-Term Win for Bitcoin",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "82bf77e144bd46eb6717bee1",
+    "event_title": "BTC Price Wobbles Below $70K, WLFI Defies Monday Correction: Market Watch",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b21c4e55611b00506379f0d8",
+    "event_title": "Bitcoin\u2019s (BTC) Sideways Phase Is a Trap Before a Deeper Crash (Analyst)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "036cfa2e2cbc181f2d403fa2",
+    "event_title": "core: v29.10.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "59762f439e3024aa3645acb3",
+    "event_title": "3 Major Things That Could Move Crypto Markets This Week",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f96a99640e3725ae7c55dafa",
+    "event_title": "AI Formal Verification tool for JAM",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9782cdd095a6899bb43b9b46",
+    "event_title": "Nightly (2026-02-09)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3fd14d8dcf9a247c47515068",
+    "event_title": "EIP-8151: Private Key Deactivation Aware ecRecover",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dff13513f1a19448e27aaea6",
+    "event_title": "Farewell and Thanks",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "20cbe69a28c770d21f58d6d7",
+    "event_title": "miner/v1.34.4",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "aade25b70e44b7924a8796f7",
+    "event_title": "v1.34.4",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6f7b083b47b2665127fd92e2",
+    "event_title": "ERC-8147: Locality-Preserving Storage Layout for Binary Trie",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "78aea8c08dead9e3f049ebff",
+    "event_title": "Squanchy",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "096ec76a1843376c97a35bde",
+    "event_title": "viem@2.45.2",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "15aee39709f0fdef78e8604e",
+    "event_title": "op-challenger/v1.9.1-rc.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Aave February 2026 Funding Update operational treasury actions",
+    "target_company": "Aave DAO",
+    "source_event_ids": [
+      "3385fc78101629ed387b3dc0",
+      "9e9fbd58d7611fc66c934143"
+    ]
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e84e40bc5d1ecff6901d3c71",
+    "event_title": "H160 Precompile Gateway: Standardized EVM Access for Polkadot DApps",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7e183813a199255c206852eb",
+    "event_title": "[Direct-to-AIP] Increase WBTC Liquidation Bonus and EURS Reserve Factor on Polygon V3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0117f2be7f289176dacd7f4b",
+    "event_title": "[Direct-to-AIP] Increase WBTC Liquidation Bonus and EURS Reserve Factor on Polygon V3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9dd61f85171efbf96d7739df",
+    "event_title": "Is Algorand a good buy now?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4f64bb105ec3b5734ed724d1",
+    "event_title": "Any wallet recommendations?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f6145970701a8d861c648432",
+    "event_title": "Wallet Recommendations",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "18ee07c19ecd57845918b216",
+    "event_title": "\"use of closed network connection\" when `ipfs add -r`",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9e98e4213fe78ff4d8c3d2d6",
+    "event_title": "Suggestion for Adding Chinese Interface to Keplr Wallet",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "72aabca22acb43e6fec99d25",
+    "event_title": "ERC-8153: Facet-Based Diamonds",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5f204c502029e83bebb500c7",
+    "event_title": "Atlas Edit Weekly Cycle Proposal - Week Of 2026-02-09",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2f8ba778c98fed2c84ae212b",
+    "event_title": "Atlas Edit Weekly Cycle Proposal - Week Of 2026-02-09",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "de8392abf0ec2b1e7e1aecc6",
+    "event_title": "ERC-721H: Historical Ownership Extension for ERC-721",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5aa283fa60823b5285c47608",
+    "event_title": "PQ on EVM: Stop Mixing Native, ZK and Protocol Enforcement",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "747ee7264724287d5dc6fd7b",
+    "event_title": "Can Sassafras make Polkadot faster and safer?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "fef4831c8b61332b6db04823",
+    "event_title": "Celo Governance Call #85 | Feb 12th, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dca06eb174d94718b4fdb0f1",
+    "event_title": "Release v1.40.0-rc.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dc0a2acdcd66029447b76ed8",
+    "event_title": "Andamio v2 launches 12 Feb 2026 \ud83c\udf89. Be sure to claim your Course Credentials on Andamio V1 - this is how you make sure that they will migrated to Andamio V2",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3d36d8a90c02b9b38138444b",
+    "event_title": "Release v1.40.0-rc.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Provide secure, privacy-preserving storage expertise for Polkadot ecosystem photo/storage applications",
+    "target_company": "Polkadot ecosystem treasury-funded builders",
+    "source_event_ids": [
+      "8da1b921bbbc1d66b1089eee"
+    ],
+    "feedback": "Only highlights a security shortcoming; there is no explicit request, RFP, or vendor search. This is a secondary inference with no concrete action surface in the snippet."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f1721992451b973ab9a66966",
+    "event_title": "ENS DAO Retrospective Evaluation Kickoff Meeting",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3e3cde8e9751c78e8811e9a4",
+    "event_title": "Chaos Labs Risk Stewards - Increase Supply and Borrow Caps on Aave V3 - 07.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8feed3edf3c16dc7eb3b5917",
+    "event_title": "Chaos Labs Risk Stewards - Increase Supply and Borrow Caps on Aave V3 - 07.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "69650691c9203a21d6fd4cdf",
+    "event_title": "Live Now: Midnight Tour with Charles Hoskinson & Cardano Ecosystem Leaders",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d248c7dabd971d08720da2ac",
+    "event_title": "Chaos Labs Risk Stewards - Adjust WETH Interest Rate Curve on Aave V3 - 07.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "75e43eb49001a133e0ee4dd7",
+    "event_title": "Chaos Labs Risk Stewards - Adjust WETH Interest Rate Curve on Aave V3 - 07.02.26",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "221d7a3a1372261d99155971",
+    "event_title": "Nightly (2026-02-07)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3cb3453c86ce236dfe4b3612",
+    "event_title": "[EP 6.32][Executable] Transfer $2.5M USDC from Endowment to wallet.ensdao.eth",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d434d3962be25efa32774e8f",
+    "event_title": "Stateless Implementer's Call #48, February 9th, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c63b40c16ba7a13ec4539bf3",
+    "event_title": "Andamio v2 launches 12 Feb 2026 \ud83c\udf89",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "60879c4fcd9d0283982f9ac4",
+    "event_title": "EIP-8136: Cell-Level Deltas for Data Column Broadcast",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6fabaf8f3e6cb554aecf55a6",
+    "event_title": "ERC-7683 Redux: Programmable Fillers",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5752d5837c07d38d12599478",
+    "event_title": "Release v1.40.0-rc.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f77827d5993d1965b10d9811",
+    "event_title": "Proposal for Introducing Governance Lock to Poolv1 contract",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2bc36c88e83997bd47227a14",
+    "event_title": "The Week\u2019s 10 Biggest Funding Rounds: Waymo Leads An AI-Driven Lineup Of Large Financings",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b4029a9c632990ce3a3d81c2",
+    "event_title": "[RFC] Introducing a Subsidy Contract",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "70dc40de34d93c0bd65fb42e",
+    "event_title": "v1.6.7",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "020d216472c745b67d72c52c",
+    "event_title": "[TEMP CHECK] Acquire Pay.eth for Treasury Branding & Payments UX",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5b553be26ba4b8d31f7a5cfc",
+    "event_title": "[TEMP CHECK] Acquire Pay.eth for Treasury Branding & Payments UX",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "24b45e6ee0d14e7216680028",
+    "event_title": "[LlamaLend]: fxSAVE Market Action Response",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "903eca7241f166df89d17c84",
+    "event_title": "[LlamaLend]: fxSAVE Market Action Response",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dcf16f583f95fd54157bd84c",
+    "event_title": "ALLOCATOR-NOVA-A Parameter Changes",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c0882a4c7a834df297014b30",
+    "event_title": "ALLOCATOR-NOVA-A Parameter Changes",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8b54fa78068b9d8d89f9e346",
+    "event_title": "[Action Required] Please update your Access, Verification and Execution node to v0.46.0-rc.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8d2557dcd9f722c17c90487a",
+    "event_title": "v9.4.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9d1339e57bac3e67d63a7119",
+    "event_title": "BlockScout v9.3.3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "209da32fea45f91a4d18830c",
+    "event_title": ":es: SPANISH DUBBING D\u00edas Rojos | CH 5 Feb 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a4eb7799c9527e6facd88f6c",
+    "event_title": "Moonbeam v0.50.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e33f9a8077b2978593c7a53f",
+    "event_title": "Address Blocking Request",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "26557e0a70eeafd03f161ecb",
+    "event_title": "Address Blocking Request",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "058a6db475f14d5dbeb805a9",
+    "event_title": "Small Late-Stage Rounds Are Fading Away",
+    "decision": "excluded",
+    "reason": "funding-only WITHOUT a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "addee2cbd6ad1a706cb27eba",
+    "event_title": "EIP-8149: Multi KZG Point Evaluation Precompile",
+    "decision": "excluded",
+    "reason": "funding-only WITHOUT a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "461b65c9b6399c6f4ba46bbe",
+    "event_title": "\u2694\ufe0f StakePool Arena Battles \u2014 A New Competitive Platform for Cardano Stake Pool Operators",
+    "decision": "excluded",
+    "reason": "funding-only WITHOUT a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "26dd8d99c153fd2d68e0e989",
+    "event_title": "v6.3.1-async-write: made the peer dialing less aggressive (#2799)",
+    "decision": "excluded",
+    "reason": "funding-only WITHOUT a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "43ac61eec8a914cc8fe4bb0a",
+    "event_title": "EIP-8148: Custom sweep threshold for validators",
+    "decision": "excluded",
+    "reason": "funding-only WITHOUT a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "181ddcde86bb8883bd837a86",
+    "event_title": "Octez-v24.1-1 has been published \u2013 critical patch for Docker operators",
+    "decision": "excluded",
+    "reason": "funding-only WITHOUT a clear external action",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "below_min_confidence",
+    "min_confidence": 0.6,
+    "confidence": 0.5833333333333334,
+    "sub_scores": {
+      "fit_score": 2,
+      "evidence_score": 1,
+      "actionability_score": 2,
+      "feasibility_score": 2
+    },
+    "title": "Assist Sky in pursuing Eris Protocol Liquidity Alliance whitelist strategy",
+    "target_company": "Sky (MakerDAO / Sky Money)",
+    "source_event_ids": [
+      "4f014e6b749ef4963c7a0c18",
+      "b99cf8b8589f1ff79be17a6b"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support Curve eDAO emergency peg-defense operations funded by 400,000 crvUSD authorization",
+    "target_company": "Curve DAO / Curve Emergency DAO (eDAO)",
+    "source_event_ids": [
+      "9676824083390efe9207fb9b",
+      "29e8305d3cac45cf6ec57c19"
+    ],
+    "feedback": "No explicit call for external participation or tooling support appears in the evidence snippet; therefore the outreach rationale is ungrounded and violates the final-grounding rule."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b41b414f7417e5e1766f03b3",
+    "event_title": "New IPFS Gateway Performance Measurements Dashboard",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6e31cb0b0c36b7f084298340",
+    "event_title": "Lido Governance Data \u2014 Now Publicly Accessible",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3a88b270584e92cd2ca02373",
+    "event_title": "xGov process : Proposed flow for OSS after approval",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dab1336c93669eb991fb5748",
+    "event_title": ":vietnam: Cardano Vietnam x Sky3 Team: Hanoi Cardano Meetup Series #6: Building DeFi on Cardano - Recap",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a9a8e45c2bdbdddc29997c72",
+    "event_title": "ENS Governance Data \u2014 Now Fully Open",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "efccde42d75ca4ae4c7c2050",
+    "event_title": "Clawdbot \u00d7 Polkadot use cases?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ae50e6f112363855be2ffaa5",
+    "event_title": "Polkadot Digest 06 February 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "8ae510b55c48b644cb0645b7",
+    "event_title": "ERC-8150: Zero-Knowledge Agent Payment Verification",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a00acf8d3a12e0de67dddff8",
+    "event_title": "Nightly (2026-02-06)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "030a8c6813f768bfba68effe",
+    "event_title": "[Draft] HSP-XXX Recognition of the Invalidity of the HoS XXX Vote and suspension of delegate voting rights due to established conflict-of-interest practices",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "11527b2c5b5c59f588da19c7",
+    "event_title": "[Draft ERC] Succession-Controlled NFTs",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "65a9bf7cae44fd678fab6cbb",
+    "event_title": "A practical discussion about reproducible verification of validator behavior in PoS networks",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "529888cfa9a05a11c100bcf0",
+    "event_title": "Flow mainnet height coordinated upgrade tomorrow (Friday, Feb 6th) at 15:30 UTC",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "93e934ba11f4dac787a4bed7",
+    "event_title": "Collection Node ACTION REQUIRED: Upgrade to tag v0.45.1",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "12cd8dbbbb9424fe9579b454",
+    "event_title": "Understanding tokenized real-world assets",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9eb5d2ab717338679c73443d",
+    "event_title": "Version 13.17.0",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ff1b8b8d0235dcdbca160df9",
+    "event_title": "v13.17.0-flask.0",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "GMX referral program incentive structure reassessment",
+    "target_company": "GMX",
+    "source_event_ids": [
+      "040b19adb1bb5df694d2baa3"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support xpUSD liquidity expansion via Curve xpUSD/sUSDS gauge",
+    "target_company": "The Growth Protocol (xpUSD) / Brale",
+    "source_event_ids": [
+      "bc8bf9c78ce395cff2ecd070",
+      "3a175d8d25344801adaf172e"
+    ],
+    "feedback": "No explicit vendor/procurement need is expressed in the quoted text. The recommended action is an inference, not grounded in an exact phrase from the evidence snippet."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c255840978c5c3304d92256a",
+    "event_title": "sae-devnet.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3e03cc96067e0152a9eeee54",
+    "event_title": "[Mainnet] Aptos Node Release v1.40.4 - hotfix",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1b6031d5d936d2fbdf68adf8",
+    "event_title": "ERC Proposal: GitHub Actions Attestation Verification",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4250772201fb422b0aee827e",
+    "event_title": "Proposal for the Implementation of a Sybil-Resistant Proof-of-Syntactic-Equilibrium Pallet (v0.0.1-alpha)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "30cbdf217f1015ed4088caa0",
+    "event_title": "Hardhat v3.1.7",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2177a7cb8e0e208e3610ce6a",
+    "event_title": "Increase max revshare of crvUSD revenue to scrvUSD from 50% to 80%.",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "433ce7df5c92dd82e1045f8b",
+    "event_title": "Increase max revshare of crvUSD revenue to scrvUSD from 50% to 80%.",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "81744103db704016ec47f321",
+    "event_title": "xGov Council Meeting #11 \u2013 (February 4th 2026)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0ebeb8b59b2ea33b56d181a1",
+    "event_title": "January 2026 Delegate Compensation",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b5a3b48eff4cf0fb83b0fa9e",
+    "event_title": "January 2026 Delegate Compensation",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1315d5642a3d652784d2ac13",
+    "event_title": "op-batcher/v1.16.4-rc.3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1b5eb30cf420850fa87df540",
+    "event_title": "RPC Standards # 20 | Feb 09, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "2621a63825a32f1449dea9ea",
+    "event_title": "Decentralised sequencer",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "cc4fbc540676072dd0e7d199",
+    "event_title": "Runtime runtime-4200",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "Cosmos Hub Gaia v26.0.0 governance vote",
+    "target_company": "Cosmos Hub / Gaia",
+    "source_event_ids": [
+      "4c32016b45422111d3494be4"
+    ]
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "below_min_confidence",
+    "min_confidence": 0.6,
+    "confidence": 0.5833333333333334,
+    "sub_scores": {
+      "fit_score": 2,
+      "evidence_score": 1,
+      "actionability_score": 2,
+      "feasibility_score": 2
+    },
+    "title": "Explore integration or liquidity support around BAL collateral on Morpho\u2019s Kabu vault",
+    "target_company": "Morpho Labs / Balancer / Api3",
+    "source_event_ids": [
+      "47a5da21bea5c932dd64439a"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage CardanoScale / Lava Foundation on SPO-powered RPC gateway initiative",
+    "target_company": "Lava Foundation / CardanoScale",
+    "source_event_ids": [
+      "a6e34c7b5dcb6ab305a32d6a"
+    ],
+    "feedback": "Evidence snippet does not explicitly request external partners or vendors; outreach cannot be justified by the quoted text."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support Polygon Bor/Erigon Lisovo hardfork readiness on Amoy",
+    "target_company": "Polygon Labs",
+    "source_event_ids": [
+      "7988ce2b86195a35867159e4",
+      "2186fb44db8f919a9173e989"
+    ],
+    "feedback": "Snippet merely announces a software release; it contains no language inviting external tooling, testing, or services, so the action surface is not grounded."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "f5da14dc8446a3f3487449db",
+    "event_title": "Creation of the Ecosystem Protection and Continuity Fund (\u201cEPCF\u201d)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "74a2540dde3b6f33b1e39097",
+    "event_title": "Lido CSM staking queue time",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "1eddaa63f112eff7d1029c1b",
+    "event_title": "\u03a0\u03b1\u03c1\u03ce\u03bd \u03c3\u03c4\u03bf Midnight tour",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "6e339d3d1ce544afe0cb9fee",
+    "event_title": "Global VC Investment Surged In January, With U.S. Dominating Funding, But A Pair Of AI Model IPOs In China",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "bdbd3e2885c6da73311eefab",
+    "event_title": "v5.42.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c8b9c3936d0f8af634da642b",
+    "event_title": "v2.6.0-beta",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "5b5fbfee1eb9cf362ad6ef73",
+    "event_title": "How teams coordinate around Safe events",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d8e931b180b3680eecee3d8f",
+    "event_title": "v9.3.1-beta.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "90c3155888c16df2901db1f7",
+    "event_title": "Polkadot-API Project Update",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ce198ddbcb8a75c595489482",
+    "event_title": "How Cardano dApps Can Use Midnight for Privacy (A Simple Conceptual Walkthrough)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "9c949608af95750189957606",
+    "event_title": "op-batcher/v1.16.4-rc.2",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a4d8063600b1a3e4d0032d44",
+    "event_title": "Nightly (2026-02-05)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ba522a0a142ea60ae2c7a66f",
+    "event_title": "\u4e2a\u4eba\u5bf9Cardano\u5728\u4e0a\u4e00\u5e74\u7684\u8bc4\u4ef7",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c4ff96980b8441b30e640b5c",
+    "event_title": "2025\ub144 Cardano \ud68c\uace0: \u201c\uac70\ubc84\ub10c\uc2a4 \uac01\uc131\u201d\uc5d0\uc11c \u201c\ud504\ub77c\uc774\ubc84\uc2dc\uc758 \uc5ec\uba85\u201d\uae4c\uc9c0, \uc774\uc815\ud45c\uac00 \ub41c \ud55c \ud574",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "16860252daa56cbd2e64b5be",
+    "event_title": "v1.11",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c7e7423390ef083901c018de",
+    "event_title": "Polkadot Digest 05 February 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "86a049bcf66d7e132a3789c2",
+    "event_title": "Meta Pool Ambassador Report \u2013 January 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support dYdX Loss Rebate Program Operations and Analytics",
+    "target_company": "dYdX",
+    "source_event_ids": [
+      "267c14af4e9034d26927e1ee"
+    ],
+    "feedback": "Evidence snippet only mentions a routine rebate distribution; it never states that dYdX is seeking external tooling or partners. Fails the final-grounding requirement for a grant/RFP or vendor need."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "c9cf1f6aacde3156d960811c",
+    "event_title": "[Report] Swayam - Meta Pool Ambassador Activities of January 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "45f4bc4475495a0763f234f8",
+    "event_title": "Hegota Headliner: LUCID encrypted mempool",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "98ff4f09e34e85fcfbf195da",
+    "event_title": "26.1.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d5d85c5efb73faa0b71b6129",
+    "event_title": "Unlocking Yield: Aave V4's Reinvestment Controller",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "eda0d1799151cf8306b0566b",
+    "event_title": "sae-devnet.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "025a7490131b0d5c4eb29043",
+    "event_title": "MSC #5 - January 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "84669a8793e2e70943b27d0a",
+    "event_title": "MSC #5 - January 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "499b2d45940ef696315e2c5e",
+    "event_title": "Get Started with Cardano: A Guide to Essential Resources",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "356f57d991a01e9b67b1466e",
+    "event_title": "Soaring Veradermics IPO Shows Investor Interest In Hair-Loss Companies Isn\u2019t Thinning",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "560ba7586b32381511017ed8",
+    "event_title": "Version 13.16.3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "bb4bdcd89c4a07c8d691e9b5",
+    "event_title": "v13.16.3-flask.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a30edda6e9168e36f2cbfe4e",
+    "event_title": "[abandoned] Should holding 1,000 ATOM be required to post on the Cosmos Hub forum?",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3c4bd961a3049d63a2cb3149",
+    "event_title": "[POSTPONED] ~~Flow mainnet height coordinated upgrade tomorrow (Thursday, Feb 5th) at 15:30 UTC~~",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Position risk and analytics services for Aave V3 cap management with Chaos Labs and Aave DAO",
+    "target_company": "Aave",
+    "source_event_ids": [
+      "f6c1515237e6f4d729525c9a",
+      "fd2f6e1cf91406cba6872517"
+    ],
+    "feedback": "Snippet only states Chaos Labs already handles risk simulations\u2014no phrase indicating an open intake or need for additional vendors, so recommended action isn\u2019t grounded."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Offer multisig security, policy tooling, and hardware wallet support to Scroll DAO",
+    "target_company": "Scroll DAO",
+    "source_event_ids": [
+      "c4b6db68443edbd6a2ec8d97"
+    ],
+    "feedback": "Policy text does not request external support; July 2026 hardware deadline pushes primary action horizon beyond 30 weeks; fails grounding and timing rules."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Collaborate with Aave on Risk Oracle and deficit-offset modeling for Umbrella",
+    "target_company": "Aave",
+    "source_event_ids": [
+      "a3bd2372fcf50406bddae0cb",
+      "f1d4c434db380a218b04c704"
+    ],
+    "feedback": "Snippet doesn\u2019t mention the proposed Risk Oracle or any vendor need\u2014recommended action lacks direct textual grounding."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d3034f7798cc078a3151b1f4",
+    "event_title": "multichain-aggregator/v2.1.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "37237905981a2879eb86c78a",
+    "event_title": "Hegota Headliner: Partial Reconstruction and 2D PeerDAS",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "af0d926ccd078cbfd5bd132b",
+    "event_title": "v1.36.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e6337ca482d83ba58a9839f0",
+    "event_title": "All Core Devs - Testing (ACDT) #69, February 9, 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "dfc01ce919622468af9b1653",
+    "event_title": "142.0.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a0727349ffc230e469d49885",
+    "event_title": "@metamask/snaps-utils@12.1.0: release: `142.0.0` (#3842)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b9f4eae5faefa7f1d1ac28f6",
+    "event_title": "@metamask/snaps-simulation@4.1.0: release: `142.0.0` (#3842)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "708b40efd30d033f2e6995ca",
+    "event_title": "@metamask/snaps-rpc-methods@14.3.0: release: `142.0.0` (#3842)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "ec98fbf0fc979e68763a90ae",
+    "event_title": "@metamask/snaps-jest@10.1.0: release: `142.0.0` (#3842)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0191a260a617da5f1c88fadc",
+    "event_title": "@metamask/snaps-execution-environments@11.0.0: release: `142.0.0` (#3842)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "7a7d6510bb3d985049d62c9c",
+    "event_title": "@metamask/snaps-controllers@18.0.0: release: `142.0.0` (#3842)",
+    "decision": "excluded",
+    "reason": "missing_gate_result"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "18a49645c35811b59edd0aa0",
+    "event_title": "Alinetla x Meta Pool January Report 2026",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "81acd71abc66d2c51d99adec",
+    "event_title": "canary-debug-block-cache-deserialization-8698333f3",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3ba388a38d74dde3fee00152",
+    "event_title": "v0.29.0-beta.1",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "4228fed390481353f8cd8700",
+    "event_title": "\u2139\ufe0f ZKnomics Staking Pilot Interface Support Thread",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d33da0e77be60878c5060ca1",
+    "event_title": "Google Is A $4T Company That\u2019s Still In The Startup Game",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "GMX Labs organizational leadership restructuring",
+    "target_company": "GMX Labs",
+    "source_event_ids": [
+      "a102322aea8c4aec43cf058f"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage Woof on Arbitrum OEV/SVR deployment and Chainlink-based oracle expansion",
+    "target_company": "Woof",
+    "source_event_ids": [
+      "7887ea05abf9ca28be61ef69"
+    ],
+    "feedback": "The RFP referenced is already completed (\"Following the OEV RFP process\"), and no new call for partners is stated. Evidence type therefore mismatched; discard under minimal-evidence rule."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Explore collaboration around Polkadot Staking Dashboard protocol-aligned development funding",
+    "target_company": "Polkadot Staking Dashboard",
+    "source_event_ids": [
+      "c62d6887773dbdf87c6129a7"
+    ],
+    "feedback": "Snippet merely notes that funding \"has been approved\"\u2014it does not open a new grant or request external vendors. Evidence type incorrect, so must discard."
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Support Figment\u2019s expansion as a Lido stVault Professional Trusted Operator",
+    "target_company": "Figment",
+    "source_event_ids": [
+      "2480161479870870cc9d1c54"
+    ],
+    "feedback": "No explicit vendor or procurement need is stated; only an internal plan to seek Lido designation \"in the medium term.\" Minimal evidence test fails."
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d105df389712e31fcf8a5958",
+    "event_title": "[TEMP CHECK] Aave Service Provider & Orbit Delegate Revenue Alignment Framework",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "a25aac9f6d8cd0b2c6fa1b57",
+    "event_title": "[TEMP CHECK] Aave Service Provider & Orbit Delegate Revenue Alignment Framework",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3d1ba03f6122a7381b6238a5",
+    "event_title": "Heads-up: Post-quantum user keys",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "3b351b78e40d9370cca3802e",
+    "event_title": "Polygon Staking Report. January 2026 (By Validator.Info)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "afe54b795af49ff376e0e70f",
+    "event_title": "Interview Charles on Midnight and Quantum hosky",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "141651d519d386073e8b7b83",
+    "event_title": "Nightly (2026-02-04)",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "e9dfc7028f4732408f9424a8",
+    "event_title": "Proposal: Build a Meme Launchpad on Cosmos to support AOTM value, attract users, and enrich the ecosystem",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d28a8a03ade81c36324e1326",
+    "event_title": "[Mainnet] Aptos node release v1.40.3-hotfix",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "b77c0e26d600329b1a93ea57",
+    "event_title": "X402 in Cosmos, Potential for growth and the current lack of infrastructure",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "67376eb78bb7e1c31c53a035",
+    "event_title": "v13.16.2-flask.0",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "0fc06d1865005c4612afdea8",
+    "event_title": "Version 13.16.2",
+    "decision": "excluded",
+    "reason": "price moves, market recaps, opinion/editorial, macro narrative",
+    "hard_exclusion": true,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "gatekeeper",
+    "event_id": "d73caf7a11011bdfde3f6cdf",
+    "event_title": "Meta Pool on Mexico during January 2026",
+    "decision": "excluded",
+    "reason": "no_qualifying_evidence",
+    "hard_exclusion": false,
+    "evidence_type": "none"
+  },
+  {
+    "stage": "finder",
+    "decision": "filtered",
+    "reason": "is_opportunity_false",
+    "title": "dYdX Surge Season 10 Incentive Distribution (Informational)",
+    "target_company": "dYdX",
+    "source_event_ids": [
+      "82955e49873f9f7648e5e0e2"
+    ]
+  },
+  {
+    "stage": "critic",
+    "decision": "discard",
+    "title": "Engage ZKsync on 2026 Immunefi Bug Bounty Funding",
+    "target_company": "ZKsync / Matter Labs",
+    "source_event_ids": [
+      "8b097827cb1bff32dcd333cf"
+    ],
+    "feedback": "Evidence only states that ZKsync is funding its own Immunefi bug bounty; it does NOT solicit or budget for third-party security vendors. Recommended action is therefore not grounded in the snippet, violating the final-grounding rule."
+  }
+]

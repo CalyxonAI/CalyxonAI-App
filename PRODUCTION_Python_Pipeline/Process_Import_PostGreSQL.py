@@ -14,12 +14,16 @@ Scope (per request)
 - ONLY touches `final_events`.
 - Removes/avoids all other table/file references (final_categories, final_category_events, etc.).
 
+Database Configuration
+
+----------------------
+Connection details are read from "Database_Connection.csv" in the same directory.
+The CSV must have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
+
 Notes
 -----
 - No OpenAI calls.
 - Uses psycopg2 + execute_batch for performance.
-- Connection parameters are kept INSIDE this file (same pattern as your prior working importer),
-  but can be overridden via env vars (PG_HOST, PG_PORT, PG_DBNAME, PG_USER, PG_PASSWORD, PG_SSLMODE, PG_CONNECT_TIMEOUT).
 
 Typical usage
 -------------
@@ -36,6 +40,7 @@ Import only (assumes ./Data/Final_events.jsonl exists):
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import time
@@ -50,26 +55,66 @@ from dateutil import parser as dtparser
 
 
 # ==========================================================
-# CONFIG: PostgreSQL connection (kept in-file; env overrides supported)
+# CONFIG: PostgreSQL connection from CSV file
 # ==========================================================
-PG_HOST = "srv1172911.hstgr.cloud"
-PG_PORT = 5432
-PG_DBNAME = "testdb"
-PG_USER = "devmain"
-PG_PASSWORD = "devmain#db004@calyxonai"
-PG_SSLMODE = "disable"          # disable|allow|prefer|required|verify-ca|verify-full
-PG_CONNECT_TIMEOUT = 10
+def _read_database_config(filepath: str) -> Dict[str, str]:
+    """
+    Read database configuration from CSV file.
+    
+    CSV file should have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
+    Returns a dictionary with connection parameters.
+    """
+    if not os.path.isfile(filepath):
+        raise FileNotFoundError(f"Database config file not found: {filepath}")
+    
+    with open(filepath, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError("Database config file is empty or has no headers")
+        
+        # Get the first row as config
+        config_row = next(reader, None)
+        if config_row is None:
+            raise ValueError("Database config file has no data rows")
+    
+    # Validate required fields
+    required_fields = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"]
+    for field in required_fields:
+        if field not in config_row or not config_row[field]:
+            raise ValueError(f"Missing or empty required field in database config: {field}")
+    
+    # Return config with defaults
+    config = {
+        "DB_HOST": config_row["DB_HOST"].strip(),
+        "DB_PORT": config_row["DB_PORT"].strip(),
+        "DB_USER": config_row["DB_USER"].strip(),
+        "DB_PASSWORD": config_row["DB_PASSWORD"].strip(),
+        "DB_NAME": config_row["DB_NAME"].strip(),
+        "DB_SCHEMA": config_row.get("DB_SCHEMA", "public").strip() or "public",
+    }
+    
+    return config
 
 
-def get_pg_config_from_env() -> Dict[str, Any]:
+def get_pg_config_from_csv() -> Dict[str, Any]:
+    """Read PostgreSQL connection config from Database_Connection.csv"""
+    script_dir = Path(__file__).resolve().parent
+    config_file = script_dir / "Database_Connection.csv"
+    
+    try:
+        config = _read_database_config(str(config_file))
+    except Exception as e:
+        print(f"[Process_Import] ERROR reading database config: {e}")
+        raise
+    
     return {
-        "host": os.getenv("PG_HOST", PG_HOST),
-        "port": int(os.getenv("PG_PORT", str(PG_PORT)) or PG_PORT),
-        "dbname": os.getenv("PG_DBNAME", PG_DBNAME),
-        "user": os.getenv("PG_USER", PG_USER),
-        "password": os.getenv("PG_PASSWORD", PG_PASSWORD),
-        "sslmode": os.getenv("PG_SSLMODE", PG_SSLMODE),
-        "connect_timeout": int(os.getenv("PG_CONNECT_TIMEOUT", str(PG_CONNECT_TIMEOUT)) or PG_CONNECT_TIMEOUT),
+        "host": config["DB_HOST"],
+        "port": int(config["DB_PORT"]),
+        "dbname": config["DB_NAME"],
+        "user": config["DB_USER"],
+        "password": config["DB_PASSWORD"],
+        "sslmode": "disable",
+        "connect_timeout": 10,
     }
 
 
@@ -324,7 +369,45 @@ def upsert_events(cur, rows: List[Dict[str, Any]], page_size: int = 500) -> int:
         )
 
     if params:
-        execute_batch(cur, UPSERT_EVENTS_SQL, params, page_size=page_size)
+        try:
+            # Get count of unique event_ids we're about to insert
+            event_ids_to_insert = {p[0] for p in params}  # p[0] is event_id
+            
+            # Process in smaller chunks for better performance
+            total_processed = 0
+            for i in range(0, len(params), page_size):
+                batch = params[i:i+page_size]
+                print(f"[Process_Import] Processing batch {i//page_size + 1}: {len(batch)} rows")
+                execute_batch(cur, UPSERT_EVENTS_SQL, batch, page_size=len(batch))
+                total_processed += len(batch)
+            
+            print(f"[Process_Import] Upsert completed: {total_processed} rows processed")
+            
+            # Verify the data was actually inserted/updated
+            placeholders = ','.join(['%s'] * len(event_ids_to_insert))
+            verify_sql = f"SELECT COUNT(*) FROM public.final_events WHERE event_id IN ({placeholders})"
+            cur.execute(verify_sql, tuple(event_ids_to_insert))
+            verified_count = cur.fetchone()[0]
+            
+            if verified_count == len(event_ids_to_insert):
+                print(f"[Process_Import] ✓ Verified: All {verified_count} events are in the database")
+            else:
+                print(f"[Process_Import] ⚠ WARNING: Expected {len(event_ids_to_insert)} events, but only {verified_count} found in database")
+                print(f"[Process_Import] This may indicate silent failures or duplicate event_ids in input")
+                
+        except psycopg2.IntegrityError as e:
+            print(f"[Process_Import] ❌ ERROR: Integrity constraint violation")
+            print(f"  Details: {e}")
+            print(f"  This usually means: duplicate primary keys, foreign key violations, or constraint violations")
+            raise
+        except psycopg2.DatabaseError as e:
+            print(f"[Process_Import] ❌ ERROR: Database error during upsert")
+            print(f"  Details: {e}")
+            raise
+        except Exception as e:
+            print(f"[Process_Import] ❌ ERROR: Unexpected error during upsert ({type(e).__name__})")
+            print(f"  Details: {e}")
+            raise
     return len(params)
 
 
@@ -339,7 +422,7 @@ def process_ai_enriched_to_final_events(in_path: Path, out_path: Path) -> int:
 
 
 def import_final_events_to_postgres(final_events_path: Path, page_size: int = 500) -> int:
-    cfg = get_pg_config_from_env()
+    cfg = get_pg_config_from_csv()
     try:
         conn = psycopg2.connect(
             host=cfg["host"],
@@ -354,9 +437,10 @@ def import_final_events_to_postgres(final_events_path: Path, page_size: int = 50
         print("[Process_Import] ERROR: PostgreSQL connection failed.")
         print(f"  host={cfg['host']} port={cfg['port']} dbname={cfg['dbname']} user={cfg['user']}")
         print(f"  Details: {e}")
-        print("  Hint: verify PG_* environment variables or credentials.")
+        print("  Hint: verify Database_Connection.csv has correct credentials.")
         return 0
 
+    print(f"[Process_Import] Connected to database: host={cfg['host']} port={cfg['port']} dbname={cfg['dbname']} user={cfg['user']}")
     conn.autocommit = False
     try:
         with conn.cursor() as cur:
@@ -367,6 +451,16 @@ def import_final_events_to_postgres(final_events_path: Path, page_size: int = 50
             n = upsert_events(cur, rows, page_size=page_size)
             conn.commit()
             return n
+    except Exception as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        print("[Process_Import] ERROR: Failed to insert/upsert data into database.")
+        print(f"  Details: {e}")
+        import traceback
+        traceback.print_exc()
+        return 0
     finally:
         conn.close()
 
