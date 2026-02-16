@@ -75,6 +75,10 @@ from pathlib import Path
 # ==========================================================
 SCRIPT_DIR = Path(__file__).resolve().parent
 
+# Fixed output folder for redundant artifacts; fall back to script dir if missing.
+FIXED_OUTPUT_DIR = Path(r"C:\Sukhendu\UPWORK-WORK\Fiverr-CAM-Python\0_TEMP")
+OUTPUT_DIR = FIXED_OUTPUT_DIR if FIXED_OUTPUT_DIR.exists() else SCRIPT_DIR
+
 # Prefer ./data, but support ./Data for Windows environments where it already exists.
 DATA_DIR = SCRIPT_DIR / "data"
 if not DATA_DIR.exists():
@@ -2234,20 +2238,20 @@ def process_events_batch(
 
     # Write operator-friendly CSVs (does not affect DB writes).
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    write_opportunities_csv(f"opportunities_KEEP_{ts}.csv", keep_opps, "KEEP")
-    write_opportunities_csv(f"opportunities_WATCHLIST_{ts}.csv", watch_opps, "WATCHLIST")
-    write_opportunities_csv(f"opportunities_DROP_{ts}.csv", drop_opps, "DROP")
+    write_opportunities_csv(str(OUTPUT_DIR / f"opportunities_KEEP_{ts}.csv"), keep_opps, "KEEP")
+    write_opportunities_csv(str(OUTPUT_DIR / f"opportunities_WATCHLIST_{ts}.csv"), watch_opps, "WATCHLIST")
+    write_opportunities_csv(str(OUTPUT_DIR / f"opportunities_DROP_{ts}.csv"), drop_opps, "DROP")
 
     # Save Gatekeeper results to JSON for auditing
     if all_gate_results:
-        gatekeeper_output_file = "gatekeeper_results.json"
+        gatekeeper_output_file = str(OUTPUT_DIR / "gatekeeper_results.json")
         with open(gatekeeper_output_file, "w") as f:
             json.dump(all_gate_results, f, indent=2, default=_json_safe)
         print(f"[OpportunityMatcher] Saved {len(all_gate_results)} gatekeeper results to {gatekeeper_output_file}")
 
     # Save rejection audit for recall/coverage diagnostics (does not affect DB writes)
     if rejection_audit:
-        rejection_output_file = "rejection_audit.json"
+        rejection_output_file = str(OUTPUT_DIR / "rejection_audit.json")
         with open(rejection_output_file, "w") as f:
             json.dump(rejection_audit, f, indent=2, default=_json_safe)
         print(f"[OpportunityMatcher] Saved {len(rejection_audit)} rejection audit rows to {rejection_output_file}")
