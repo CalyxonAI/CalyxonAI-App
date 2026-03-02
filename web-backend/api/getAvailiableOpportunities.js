@@ -69,7 +69,7 @@ async function getOpportunities(
       FROM ${opportunitiesTableName}
       ` + // WHERE ${opportunitiesTableCols.for_email} = $1
         `ORDER BY ${opportunitiesTableCols.confidence} DESC, ${opportunitiesTableCols.time_found} DESC
-      LIMIT 100`,
+      `,
       // [userEmail],
     );
 
