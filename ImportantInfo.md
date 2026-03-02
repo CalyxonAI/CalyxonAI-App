@@ -5,6 +5,8 @@
 - IP: `72.62.17.210`
 - HostName: `srv1172911.hstgr.cloud`
 
+ssh root password mRY1xrcLTduv#
+
 ### Paths
 
 - Website Frontend Path: `/home/webmain/htdocs/calyxonai.com/`

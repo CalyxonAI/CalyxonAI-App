@@ -62,6 +62,14 @@ from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 
+# ---------------- Configuration ----------------
+
+# Source type to ignore when collecting RSS feeds.
+# Set to a string like "media" to skip all sources with that source_type.
+# Leave blank ("") to collect from all enabled sources.
+IGNORE_SOURCE_TYPE = ""
+
+
 # ---------------- Paths ----------------
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -467,18 +475,23 @@ def main() -> None:
 
     all_events: List[Dict[str, Any]] = []
     with requests.Session() as session:
-        total_sources = len([s for s in sources if bool(s.get("enabled", True))])
+        # Filter sources based on enabled status and ignore list
+        filtered_sources = []
+        for s in sources:
+            if not bool(s.get("enabled", True)):
+                continue
+            source_type = str(s.get("source_type") or "")
+            if IGNORE_SOURCE_TYPE and source_type == IGNORE_SOURCE_TYPE:
+                continue
+            filtered_sources.append(s)
+        
+        total_sources = len(filtered_sources)
         current_index = 0
         
-        for src in sources:
+        for src in filtered_sources:
             name = str(src.get("name") or "")
             url = str(src.get("url") or "")
-            enabled = bool(src.get("enabled", True))
             source_type = str(src.get("source_type") or "")
-
-            if not enabled:
-                logger.info(f"Skipping disabled feed: {name} ({url})")
-                continue
 
             current_index += 1
 

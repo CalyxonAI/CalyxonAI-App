@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Read opportunities from CSV file and insert into opportunities_unique_TEMP table.
+Read opportunities from CSV file and insert into opportunities_unique table.
 
 The opportunities CSV file should be in the same directory as this script.
 All records from the CSV are inserted directly without deduplication.
 
 Database Configuration
 ----------------------
-Connection details are read from "Database_Testdb_Connection.csv" in the same directory.
+Connection details are read from "Database_Connection.csv" in the same directory.
 The CSV must have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SCHEMA
 """
 
@@ -79,17 +79,29 @@ def _read_csv_file(filepath: str) -> List[Dict[str, Any]]:
     """
     if not os.path.isfile(filepath):
         raise FileNotFoundError(f"CSV file not found: {filepath}")
-    
-    rows: List[Dict[str, Any]] = []
-    with open(filepath, "r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        if reader.fieldnames is None:
-            raise ValueError("CSV file is empty or has no headers")
-        
-        for row_dict in reader:
-            rows.append(row_dict)
-    
-    return rows
+
+    for encoding in ("utf-8", "cp1252"):
+        try:
+            rows: List[Dict[str, Any]] = []
+            with open(filepath, "r", encoding=encoding) as f:
+                reader = csv.DictReader(f)
+                if reader.fieldnames is None:
+                    raise ValueError("CSV file is empty or has no headers")
+
+                for row_dict in reader:
+                    rows.append(row_dict)
+
+            return rows
+        except UnicodeDecodeError:
+            continue
+
+    raise UnicodeDecodeError(
+        "utf-8",
+        b"",
+        0,
+        1,
+        "Failed to decode CSV with utf-8 or cp1252",
+    )
 
 
 class DatabaseManager:
@@ -111,7 +123,7 @@ class DatabaseManager:
 
     def insert_opportunities(self, rows: List[Dict[str, Any]]) -> int:
         """
-        Insert opportunities from CSV into opportunities_unique_TEMP table.
+        Insert opportunities from CSV into  opportunities_unique / opportunities_unique_TEMP table.
         """
         if not rows:
             return 0
@@ -123,17 +135,29 @@ class DatabaseManager:
         # Build the VALUES clause with proper placeholders
         placeholders = ", ".join(["%s"] * len(columns))
         q = f"""
-            INSERT INTO {self.schema}.opportunities_unique_TEMP (
+            INSERT INTO {self.schema}.opportunities_unique (
                 {columns_str}
             )
             VALUES %s
         """
 
         # Prepare values preserving the column order
-        values = [
-            tuple(r.get(col) for col in columns)
-            for r in rows
-        ]
+        # Convert empty strings to None for array columns
+        values = []
+        for r in rows:
+            row_values = []
+            for col in columns:
+                val = r.get(col)
+                # Convert empty strings to None (NULL) for array columns
+                if col in ("tags", "sources"):
+                    if val is None:
+                        val = None
+                    else:
+                        val_str = str(val).strip()
+                        if val_str == "" or val_str.upper() == "NULL":
+                            val = None
+                row_values.append(val)
+            values.append(tuple(row_values))
 
         with self.conn.cursor() as cur:
             execute_values(cur, q, values, page_size=1000)
@@ -179,7 +203,7 @@ def main() -> int:
     schema = config["DB_SCHEMA"]
     
     # Path to opportunities CSV file
-    csv_file = os.path.join(script_dir, "WEEK-1_65_All_Opportunities_25Jan.csv")
+    csv_file = os.path.join(script_dir, "Unique_Opportunities_18_Feb2026 published.csv")
 
     print(f"[CSV Inserter] Looking for CSV file at: {csv_file}")
     print(f"[CSV Inserter] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")
@@ -196,7 +220,7 @@ def main() -> int:
             print("[CSV Inserter] No rows to insert. Exiting.")
             return 0
 
-        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique_TEMP ...")
+        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique ...")
         inserted = db.insert_opportunities(rows)
 
         print("[CSV Inserter] Committing transaction ...")

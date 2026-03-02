@@ -12,9 +12,10 @@ Process
 1. Read database configuration from Database_Connection.csv
 2. Connect to PostgreSQL database
 3. Load RSS sources from Web3_rss_sources.json
-4. Fetch all opportunities from opportunities_events_centric table
-5. Enrich records with RSS_source_name and RSS_source_type columns
-6. Write enriched data to CSV file in 0_TEMP folder
+4. Load events body text from Data/events_ai_enriched.jsonl
+5. Fetch all opportunities from opportunities_events_centric table
+6. Enrich records with RSS_source_name, RSS_source_type, RSS_event_body, and RSS_event_body2 columns
+7. Write enriched data to CSV file in 0_TEMP folder
 
 Database Configuration
 ----------------------
@@ -25,7 +26,7 @@ Output
 ------
 CSV file: opportunities_with_rss_sources_YYYYMMDD_HHMMSS.csv
 Location: C:/Sukhendu/UPWORK-WORK/Fiverr-CAM-Python/0_TEMP (or script directory if 0_TEMP doesn't exist)
-Columns: All original opportunity fields + RSS_source_name + RSS_source_type
+Columns: All original opportunity fields + RSS_source_name + RSS_source_type + RSS_event_body + RSS_event_body2
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 import json
+import re
 
 try:
     import psycopg2
@@ -54,6 +56,7 @@ CONFIG_PATH = BASE_DIR / "Web3_rss_sources.json"
 SCRIPT_DIR = Path(__file__).resolve().parent
 FIXED_OUTPUT_DIR = Path(r"C:\Sukhendu\UPWORK-WORK\Fiverr-CAM-Python\0_TEMP")
 OUTPUT_DIR = FIXED_OUTPUT_DIR if FIXED_OUTPUT_DIR.exists() else SCRIPT_DIR
+EVENTS_FILE_PATH = BASE_DIR / "Data" / "events_ai_enriched.jsonl"
 
 
 # ========== Logging Setup ==========
@@ -65,7 +68,53 @@ logging.basicConfig(
 logger = logging.getLogger("ANALYTICS_Merge_Fields")
 
 
-# ========== JSON Loading ==========
+# ========== Events and JSON Loading ==========
+
+def load_events_body_text(events_file_path: Path) -> Dict[str, str]:
+    """Load event excerpt text from JSONL file.
+    
+    Creates a mapping of event_id to their page_excerpt_raw content.
+    Returns a dictionary: event_id -> page_excerpt_raw
+    """
+    body_text_map: Dict[str, str] = {}
+    
+    if not events_file_path.exists():
+        logger.warning(f"Events file not found: {events_file_path}")
+        return body_text_map
+    
+    try:
+        with events_file_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    event = json.loads(line)
+                    event_id = str(event.get("event_id") or "").strip()
+                    page_excerpt = str(event.get("page_excerpt_raw") or "").strip()
+                    if not page_excerpt:
+                        for key in (
+                            "body_text_raw",
+                            "body_text",
+                            "rss_summary_text",
+                            "description_raw",
+                            "content_raw",
+                            "summary_html",
+                        ):
+                            candidate = str(event.get(key) or "").strip()
+                            if candidate:
+                                page_excerpt = candidate
+                                break
+                    if event_id and page_excerpt:
+                        body_text_map[event_id] = page_excerpt
+                except json.JSONDecodeError:
+                    continue
+        logger.info(f"Loaded {len(body_text_map)} event excerpts from {events_file_path}")
+    except Exception as e:
+        logger.exception(f"Failed to load events file: {e}")
+    
+    return body_text_map
+
 
 def load_rss_sources(config_path: Path) -> List[Dict[str, Any]]:
     """Load RSS sources from JSON.
@@ -123,15 +172,18 @@ def load_rss_sources(config_path: Path) -> List[Dict[str, Any]]:
 
 # ========== Record Enrichment and CSV Writing ==========
 
-def add_rss_source_columns(records: List[Dict[str, Any]], rss_sources: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def add_rss_source_columns(records: List[Dict[str, Any]], rss_sources: List[Dict[str, Any]], body_text_map: Dict[str, str]) -> List[Dict[str, Any]]:
     """
-    Add two new columns to each record:
+    Add five new columns to each record:
     - RSS_source_name: extracted from 'sources' column (split by ':')
     - RSS_source_type: looked up from Web3_rss_sources.json by matching name
+    - RSS_event_body: excerpt from first event (matched by event_id)
+    - RSS_event_body2: excerpt from second event (if exists), else empty
     
     Args:
         records: List of opportunity dictionaries
         rss_sources: List of RSS source dictionaries from Web3_rss_sources.json
+        body_text_map: Dictionary mapping event_id to page_excerpt_raw content
     
     Returns:
         Enriched records with the new columns populated.
@@ -145,6 +197,23 @@ def add_rss_source_columns(records: List[Dict[str, Any]], rss_sources: List[Dict
         name = name.strip().strip("'\"")
         name = name.replace("\u2013", "-").replace("\u2014", "-").replace("\u2212", "-")
         return name.strip()
+
+    def _parse_event_ids(value: str) -> List[str]:
+        """
+        Parse event_ids from the opportunity record.
+        Event IDs can be separated by pipe symbol ('|').
+        Returns a list of event_id strings.
+        """
+        if not value:
+            return []
+
+        raw = str(value).strip()
+        if not raw:
+            return []
+
+        # Split by pipe symbol ('|') as the primary separator
+        event_ids = [eid.strip() for eid in raw.split("|") if eid.strip()]
+        return event_ids
 
     # Build a lookup dictionary: normalized name -> source_type
     source_type_map: Dict[str, str] = {}
@@ -170,9 +239,25 @@ def add_rss_source_columns(records: List[Dict[str, Any]], rss_sources: List[Dict
         # Look up RSS_source_type from the JSON map
         rss_source_type = source_type_map.get(rss_source_name, "")
         
+        # Extract event IDs from 'event_ids' field and get body text for up to 2 events
+        event_ids_field = str(record.get("event_ids") or "").strip()
+        rss_event_body = ""
+        rss_event_body2 = ""
+        
+        if event_ids_field:
+            event_id_list = _parse_event_ids(event_ids_field)
+
+            if len(event_id_list) > 0:
+                rss_event_body = body_text_map.get(event_id_list[0], "")
+
+            if len(event_id_list) > 1:
+                rss_event_body2 = body_text_map.get(event_id_list[1], "")
+        
         # Add the populated columns
         enriched_record["RSS_source_name"] = rss_source_name
         enriched_record["RSS_source_type"] = rss_source_type
+        enriched_record["RSS_event_body"] = rss_event_body
+        enriched_record["RSS_event_body2"] = rss_event_body2
         
         enriched.append(enriched_record)
     
@@ -202,13 +287,19 @@ def write_opportunities_to_csv(records: List[Dict[str, Any]], output_dir: Path =
         # Get all fieldnames from the first record, maintaining order
         fieldnames = list(records[0].keys())
         
-        # Ensure RSS_source_name and RSS_source_type are at the end
+        # Ensure RSS columns are at the end: RSS_source_name, RSS_source_type, RSS_event_body, RSS_event_body2
         if "RSS_source_name" in fieldnames:
             fieldnames.remove("RSS_source_name")
         if "RSS_source_type" in fieldnames:
             fieldnames.remove("RSS_source_type")
+        if "RSS_event_body" in fieldnames:
+            fieldnames.remove("RSS_event_body")
+        if "RSS_event_body2" in fieldnames:
+            fieldnames.remove("RSS_event_body2")
         fieldnames.append("RSS_source_name")
         fieldnames.append("RSS_source_type")
+        fieldnames.append("RSS_event_body")
+        fieldnames.append("RSS_event_body2")
         
         with open(csv_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames, restval="")
@@ -299,9 +390,10 @@ class DatabaseManager:
                 event_titles,
                 event_url,
                 bd_weeks
-            FROM {self.schema}.opportunities_unique_month
+            FROM {self.schema}.opportunities_unique_TEMP
         """
 ## TABLES: opportunities_events_centric, opportunities_unique_month, opportunities_unique
+##  TABLES::  opportunities_unique_TEMP
 
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(q)
@@ -343,14 +435,19 @@ def main() -> int:
         rss_sources = load_rss_sources(CONFIG_PATH)
         print(f"[Analytics] Loaded {len(rss_sources)} RSS sources")
 
+        # Load events excerpts (matched by event_id)
+        print(f"[Analytics] Loading event excerpts from {EVENTS_FILE_PATH} ...")
+        body_text_map = load_events_body_text(EVENTS_FILE_PATH)
+        print(f"[Analytics] Loaded {len(body_text_map)} event excerpts")
+
         # Fetch opportunities from database
         print(f"[Analytics] Fetching opportunities from {schema}.opportunities_unique_month ...")
         rows = db.fetch_all_opportunities()
         print(f"[Analytics] Fetched opportunities: {len(rows)}")
 
-        # Enrich records with RSS source columns
-        print(f"[Analytics] Enriching records with RSS source information ...")
-        enriched_rows = add_rss_source_columns(rows, rss_sources)
+        # Enrich records with RSS source columns and event excerpts
+        print(f"[Analytics] Enriching records with RSS source information and event excerpts ...")
+        enriched_rows = add_rss_source_columns(rows, rss_sources, body_text_map)
         
         # Write enriched opportunities to CSV
         print(f"[Analytics] Writing enriched opportunities to CSV ...")
