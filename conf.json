@@ -9,8 +9,8 @@
         "password": ".env/appuserpass"
       },
       "stage": {
-        "username": "appuser",
-        "password": ".env/appuserpass"
+        "username": "devmain",
+        "password": ".env/devmainpass"
       },
       "development": {
         "username": "devmain",
@@ -43,7 +43,7 @@
         }
       },
       "opportunities": {
-        "name": "opportunities_unique",
+        "name": "opportunities_unique_month",
         "columns": {
           "opportunity_id": "opportunity_id",
           "for_email": "for_email",
@@ -58,14 +58,27 @@
           "tags": "tags",
           "target_company": "target_company",
           "sources": "sources",
-          "event_ids": "event_ids"
+          "event_ids": "event_ids",
+	  "filter_chain": "filter_chain",
+	  "filter_sector": "filter_sector",
+	  "filter_seeking": "filter_seeking"
+        }
+      },
+      "filters": {
+        "name": "final_filters",
+        "columns": {
+          "filter_id": "filter_id",
+          "filter_type": "filter_type",
+          "filter_name": "filter_name",
+          "filter_description": "filter_description",
+          "filter_text_id": "filter_text_id"
         }
       }
     }
   },
   "ports": {
-    "servePages": 3000,
-    "apiPrivate": 4000
+    "servePages": 30000,
+    "apiPrivate": 40000
   },
   "apiEndpoints": {
     "user": {
@@ -79,25 +92,26 @@
     },
     "other": {
       "getOpportunities": "/api/private/getOpportunities",
-      "getAvailiableCategories": "/api/private/getAvailiableCategories"
+      "getAvailiableCategories": "/api/private/getAvailiableCategories",
+      "getFilters": "/api/private/getFilters"
     }
   },
   "paths": {
     "logs": "/logs",
     "Frontend": {
-      "homePage": "/home/webmain/htdocs/calyxonai.com/index.html",
-      "homePageDir": "/home/webmain/htdocs/calyxonai.com/Home",
-      "authPage": "/home/webmain/htdocs/calyxonai.com/auth.html",
-      "authPageDir": "/home/webmain/htdocs/calyxonai.com/Auth",
-      "dashboardPage": "/home/webmain/htdocs/calyxonai.com/dashboard.html",
-      "dashboardPageDir": "/home/webmain/htdocs/calyxonai.com/Dashboard"
+      "homePage": "/home/webmain/htdocs/staging.calyxonai.com/index.html",
+      "homePageDir": "/home/webmain/htdocs/staging.calyxonai.com/Home",
+      "authPage": "/home/webmain/htdocs/staging.calyxonai.com/auth.html",
+      "authPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Auth",
+      "dashboardPage": "/home/webmain/htdocs/staging.calyxonai.com/dashboard.html",
+      "dashboardPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Dashboard"
     }
   },
   "urls": {
-    "homePage": "https://calyxonai.com",
-    "dashboardPage": "https://calyxonai.com/dashboard",
-    "loginPage": "https://calyxonai.com/?isAuth=true&isLogin=true",
-    "signupPage": "https://calyxonai.com/?isAuth=true&isLogin=false"
+    "homePage": "https://staging.calyxonai.com",
+    "dashboardPage": "https://staging.calyxonai.com/dashboard",
+    "loginPage": "https://staging.calyxonai.com/?isAuth=true&isLogin=true",
+    "signupPage": "https://staging.calyxonai.com/?isAuth=true&isLogin=false"
   },
   "errorIDs": {
     "NULL": "ERR_NULL",

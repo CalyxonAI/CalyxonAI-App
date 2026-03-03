@@ -65,11 +65,13 @@ async function getOpportunities(
         ${opportunitiesTableCols.confidence},
         ${opportunitiesTableCols.tags},
         ${opportunitiesTableCols.target_company},
-        ${opportunitiesTableCols.sources}
+        ${opportunitiesTableCols.sources},
+	${opportunitiesTableCols.filter_chain},
+	${opportunitiesTableCols.filter_sector},
+	${opportunitiesTableCols.filter_seeking}
       FROM ${opportunitiesTableName}
       ` + // WHERE ${opportunitiesTableCols.for_email} = $1
-        `ORDER BY ${opportunitiesTableCols.confidence} DESC, ${opportunitiesTableCols.time_found} DESC
-      LIMIT 100`,
+        `ORDER BY ${opportunitiesTableCols.confidence} DESC, ${opportunitiesTableCols.time_found} DESC`,
       // [userEmail],
     );
 
@@ -82,7 +84,24 @@ async function getOpportunities(
   }
 }
 
+async function getFilters(pool, filtersTableName, filtersTableCols, reqID) {
+  try {
+    const { rows } = await pool.query(
+      `SELECT ${filtersTableCols.filter_type}, ${filtersTableCols.filter_name}, ${filtersTableCols.filter_description}, ${filtersTableCols.filter_text_id}
+      FROM ${filtersTableName} ORDER BY ${filtersTableCols.filter_id}`,
+    );
+
+    return {
+      status: 200,
+      body: { success: true, body: { filters: rows } },
+    };
+  } catch (err) {
+    return common.handleError("database", err);
+  }
+}
+
 module.exports = {
   getAvailiableCategories,
   getOpportunities,
+  getFilters,
 };

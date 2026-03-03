@@ -106,6 +106,15 @@ app.get(conf.apiEndpoints.other.getOpportunities, async (req, res) => {
   ]);
 });
 
+app.get(conf.apiEndpoints.other.getFilters, async (req, res) => {
+  common.apiFunc(getAvailOppors.getFilters, res, [
+    pgPool,
+    conf.database.tables.filters.name,
+    conf.database.tables.filters.columns,
+    req.requestId,
+  ]);
+});
+
 const PORT = conf.ports.apiPrivate || 4000;
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
