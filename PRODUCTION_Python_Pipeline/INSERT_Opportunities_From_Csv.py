@@ -16,7 +16,7 @@ from __future__ import annotations
 import csv
 import os
 import sys
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 import ast
 
 try:
@@ -105,6 +105,40 @@ def _read_csv_file(filepath: str) -> List[Dict[str, Any]]:
     )
 
 
+def _normalize_pg_text_array_value(value: Any) -> Optional[List[str]]:
+    if value is None:
+        return None
+
+    def _clean_items(items: List[Any]) -> Optional[List[str]]:
+        cleaned = [str(item).strip() for item in items if str(item).strip() not in ("", "NULL")]
+        return cleaned if cleaned else None
+
+    if isinstance(value, (list, tuple, set)):
+        return _clean_items(list(value))
+
+    value_str = str(value).strip()
+    if value_str == "" or value_str.upper() == "NULL":
+        return None
+
+    try:
+        parsed = ast.literal_eval(value_str)
+        if parsed is None:
+            return None
+        if isinstance(parsed, (list, tuple, set)):
+            return _clean_items(list(parsed))
+        parsed_str = str(parsed).strip()
+        return [parsed_str] if parsed_str and parsed_str.upper() != "NULL" else None
+    except Exception:
+        # Fallback for malformed literals: split comma-separated strings and strip wrappers.
+        parts = [
+            part.strip().strip("'\"")
+            for part in value_str.strip("[]{}").split(",")
+            if part.strip() != ""
+        ]
+        cleaned = [part for part in parts if part.upper() != "NULL"]
+        return cleaned if cleaned else None
+
+
 class DatabaseManager:
     def __init__(self, host: str, port: int, user: str, password: str, database: str, schema: str = "public"):
         if psycopg2 is None:
@@ -124,7 +158,7 @@ class DatabaseManager:
 
     def insert_opportunities(self, rows: List[Dict[str, Any]]) -> int:
         """
-        Insert opportunities from CSV into  opportunities_unique_filter / opportunities_unique_filter_TEMP table.
+        Insert opportunities from CSV into  opportunities_unique table.
         """
         if not rows:
             return 0
@@ -136,7 +170,7 @@ class DatabaseManager:
         # Build the VALUES clause with proper placeholders
         placeholders = ", ".join(["%s"] * len(columns))
         q = f"""
-            INSERT INTO {self.schema}.opportunities_unique_filter (
+            INSERT INTO {self.schema}.opportunities_unique (
                 {columns_str}
             )
             VALUES %s
@@ -150,7 +184,7 @@ class DatabaseManager:
             for col in columns:
                 val = r.get(col)
                 # Convert empty strings to None (NULL) for array columns
-                if col in ("tags", "sources"):
+                if col == "tags":
                     if val is None:
                         val = None
                     else:
@@ -172,6 +206,8 @@ class DatabaseManager:
                                 # Fallback: split by comma, strip quotes/spaces
                                 parts = [p.strip().strip("'\"") for p in val_str.strip('[]{}').split(',') if p.strip() != '']
                                 val = parts if parts else None
+                elif col == "sources":
+                    val = _normalize_pg_text_array_value(val)
                 row_values.append(val)
             values.append(tuple(row_values))
 
@@ -218,8 +254,8 @@ def main() -> int:
     dbname = config["DB_NAME"]
     schema = config["DB_SCHEMA"]
     
-    # Path to opportunities CSV file (defaults to file in same directory as this script)
-    csv_file = os.path.join(script_dir, "Unique_Opportunities_ALL_4_Weeks_With_FILTERS.csv")
+    # Path to opportunities CSV file
+    csv_file = os.path.join(script_dir, "Unique_Opportunities_04_Mar_Published.csv")
 
     print(f"[CSV Inserter] Looking for CSV file at: {csv_file}")
     print(f"[CSV Inserter] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")
@@ -236,7 +272,7 @@ def main() -> int:
             print("[CSV Inserter] No rows to insert. Exiting.")
             return 0
 
-        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique_filter ...")
+        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique ...")
         inserted = db.insert_opportunities(rows)
 
         print("[CSV Inserter] Committing transaction ...")

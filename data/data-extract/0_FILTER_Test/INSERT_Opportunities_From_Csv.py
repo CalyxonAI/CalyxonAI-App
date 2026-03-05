@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Read opportunities from CSV file and insert into opportunities_unique table.
+Read opportunities from CSV file and insert into opportunities_unique_filter table.
 
 The opportunities CSV file should be in the same directory as this script.
 All records from the CSV are inserted directly without deduplication.
@@ -124,7 +124,7 @@ class DatabaseManager:
 
     def insert_opportunities(self, rows: List[Dict[str, Any]]) -> int:
         """
-        Insert opportunities from CSV into  opportunities_unique / opportunities_unique_old table.
+        Insert opportunities from CSV into  opportunities_unique_filter table.
         """
         if not rows:
             return 0
@@ -136,7 +136,7 @@ class DatabaseManager:
         # Build the VALUES clause with proper placeholders
         placeholders = ", ".join(["%s"] * len(columns))
         q = f"""
-            INSERT INTO {self.schema}.opportunities_unique_old (
+            INSERT INTO {self.schema}.opportunities_unique_filter (
                 {columns_str}
             )
             VALUES %s
@@ -236,7 +236,7 @@ def main() -> int:
             print("[CSV Inserter] No rows to insert. Exiting.")
             return 0
 
-        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique_old ...")
+        print(f"[CSV Inserter] Inserting {len(rows)} rows into {schema}.opportunities_unique_filter ...")
         inserted = db.insert_opportunities(rows)
 
         print("[CSV Inserter] Committing transaction ...")

@@ -2363,5 +2363,1091 @@
     "url": "https://gov.velodrome.finance/latest.rss",
     "enabled": true,
     "source_type": "governance_forum"
+  },
+  {
+    "name": "Immunefi Blog",
+    "url": "https://immunefi.com/blog/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "Immunefi GitHub \u2013 Bounty Listings",
+    "url": "https://github.com/immunefi-team/Bounty_Boosts/issues.atom",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "Code4rena Blog",
+    "url": "https://code4rena.com/blog/feed",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "Sherlock Protocol Blog",
+    "url": "https://www.sherlock.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "Trail of Bits Blog",
+    "url": "https://blog.trailofbits.com/index.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Halborn Security Blog",
+    "url": "https://halborn.com/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "CertiK Blog",
+    "url": "https://www.certik.com/resources/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Hacken Blog",
+    "url": "https://hacken.io/discover/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "OpenZeppelin Blog",
+    "url": "https://blog.openzeppelin.com/feed",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Ethereum Magicians \u2013 Security Category",
+    "url": "https://ethereum-magicians.org/c/security/10.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Arbitrum Forum \u2013 Security Council & Audits",
+    "url": "https://forum.arbitrum.foundation/c/security-council/10.rss",
+    "enabled": true,
+    "source_type": "rfp_procurement"
+  },
+  {
+    "name": "Optimism Governance \u2013 Security RFPs",
+    "url": "https://gov.optimism.io/c/security/11.rss",
+    "enabled": true,
+    "source_type": "rfp_procurement"
+  },
+  {
+    "name": "EigenLayer Forum \u2013 Security & AVS Audits",
+    "url": "https://forum.eigenlayer.xyz/c/security/9.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Uniswap Foundation \u2013 Security Grants",
+    "url": "https://gov.uniswap.org/c/security/9.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Aave Governance \u2013 Security & Risk",
+    "url": "https://governance.aave.com/c/security/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Compound Governance \u2013 Security",
+    "url": "https://www.comp.xyz/c/security/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Morpho Governance \u2013 Security",
+    "url": "https://forum.morpho.org/c/security/9.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Lido Research \u2013 Security",
+    "url": "https://research.lido.fi/c/security/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Scroll Forum \u2013 Security",
+    "url": "https://forum.scroll.io/c/security/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "zkSync Nation Forum \u2013 Security",
+    "url": "https://forum.zknation.io/c/security/10.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Starknet Community \u2013 Security",
+    "url": "https://community.starknet.io/c/security/9.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Flashbots Forum \u2013 Security Research",
+    "url": "https://collective.flashbots.net/c/research/security.rss",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "Hats Protocol Blog",
+    "url": "https://hats.finance/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "Secure3 Blog",
+    "url": "https://www.secure3.io/blog/rss",
+    "enabled": true,
+    "source_type": "ecosystem_bounties"
+  },
+  {
+    "name": "EigenLayer Forum \u2013 Operators",
+    "url": "https://forum.eigenlayer.xyz/c/operators/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "EigenLayer Forum \u2013 AVS Developers",
+    "url": "https://forum.eigenlayer.xyz/c/avs-developers/9.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "EigenLayer Forum \u2013 Grants",
+    "url": "https://forum.eigenlayer.xyz/c/grants/11.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "EigenLayer GitHub \u2013 Middleware Issues",
+    "url": "https://github.com/Layr-Labs/eigenlayer-middleware/issues.atom",
+    "enabled": true,
+    "source_type": "github_rfc"
+  },
+  {
+    "name": "EigenLayer GitHub \u2013 Middleware Releases",
+    "url": "https://github.com/Layr-Labs/eigenlayer-middleware/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Obol Network Blog",
+    "url": "https://blog.obol.org/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Obol Network GitHub \u2013 Releases",
+    "url": "https://github.com/ObolNetwork/charon/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "SSV Network Forum",
+    "url": "https://forum.ssv.network/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "SSV Network Forum \u2013 Grants & Operators",
+    "url": "https://forum.ssv.network/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "SSV Network GitHub \u2013 Releases",
+    "url": "https://github.com/ssvlabs/ssv-network/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Ether.fi Protocol Blog",
+    "url": "https://www.ether.fi/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Ether.fi GitHub \u2013 Releases",
+    "url": "https://github.com/etherfi-protocol/smart-contracts/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Puffer Finance Blog",
+    "url": "https://www.puffer.fi/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Swell Network Blog",
+    "url": "https://www.swellnetwork.io/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Renzo Protocol Blog",
+    "url": "https://www.renzoprotocol.com/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Kelp DAO Blog",
+    "url": "https://kelpdao.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Lido Research \u2013 Staking Router & DVT",
+    "url": "https://research.lido.fi/c/staking-router/10.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Ethereum Magicians \u2013 Staking & Restaking EIPs",
+    "url": "https://ethereum-magicians.org/c/staking/9.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Rocket Pool DAO \u2013 Node Operators",
+    "url": "https://dao.rocketpool.net/c/node-operators/14.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Diva Staking Forum",
+    "url": "https://forum.divastaking.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Safe Global Forum \u2013 Proposals",
+    "url": "https://forum.safe.global/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Safe Global Forum \u2013 Developers & Integrations",
+    "url": "https://forum.safe.global/c/developers/8.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Safe Global Forum \u2013 Grants",
+    "url": "https://forum.safe.global/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "WalletConnect Forum",
+    "url": "https://forum.walletconnect.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "WalletConnect Forum \u2013 Grants & Integrations",
+    "url": "https://forum.walletconnect.com/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Biconomy Blog",
+    "url": "https://www.biconomy.io/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Biconomy GitHub \u2013 SDK Releases",
+    "url": "https://github.com/bcnmy/biconomy-client-sdk/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Pimlico Blog",
+    "url": "https://www.pimlico.io/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Pimlico GitHub \u2013 Releases",
+    "url": "https://github.com/pimlicolabs/permissionless.js/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "ZeroDev Blog",
+    "url": "https://docs.zerodev.app/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "ZeroDev GitHub \u2013 Kernel Releases",
+    "url": "https://github.com/zerodevapp/kernel/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Thirdweb Blog",
+    "url": "https://blog.thirdweb.com/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Thirdweb GitHub \u2013 SDK Releases",
+    "url": "https://github.com/thirdweb-dev/js/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Particle Network Blog",
+    "url": "https://blog.particle.network/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Privy Blog",
+    "url": "https://www.privy.io/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Dynamic (dynamic.xyz) Blog",
+    "url": "https://www.dynamic.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Web3Auth Blog",
+    "url": "https://blog.web3auth.io/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Ethereum Magicians \u2013 ERC-4337 & AA",
+    "url": "https://ethereum-magicians.org/c/eips/erc-4337/10.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Optimism Governance \u2013 AA Infrastructure Grants",
+    "url": "https://gov.optimism.io/c/grants/account-abstraction/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Arbitrum Forum \u2013 Account Abstraction",
+    "url": "https://forum.arbitrum.foundation/c/account-abstraction/46.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Base Forum \u2013 Account Abstraction & Smart Wallets",
+    "url": "https://forum.base.org/c/account-abstraction/11.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Polygon Forum \u2013 Account Abstraction",
+    "url": "https://forum.polygon.technology/c/account-abstraction/82.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "ERC-4337 Forum (eth-infinitism)",
+    "url": "https://forum.erc4337.io/latest.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "eth-infinitism GitHub \u2013 Bundler Releases",
+    "url": "https://github.com/eth-infinitism/bundler/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Alchemy Account Kit GitHub \u2013 Releases",
+    "url": "https://github.com/alchemyplatform/aa-sdk/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Reown (formerly WalletConnect) Blog",
+    "url": "https://reown.com/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Paxos Blog",
+    "url": "https://paxos.com/blog/feed/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Circle Developer Blog",
+    "url": "https://developers.circle.com/blog/rss.xml",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Transak Blog",
+    "url": "https://transak.com/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Ramp Network Blog",
+    "url": "https://ramp.network/blog/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Banxa Blog",
+    "url": "https://banxa.com/blog/feed/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Sardine Blog",
+    "url": "https://www.sardine.ai/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Bitso Business Blog",
+    "url": "https://blog.bitso.com/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "MakerDAO/Sky Forum \u2013 Collateral Onboarding",
+    "url": "https://forum.sky.money/c/collateral-onboarding/27.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "MakerDAO Forum \u2013 Collateral Onboarding",
+    "url": "https://forum.makerdao.com/c/collateral-onboarding/27.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Frax Finance Forum \u2013 Stablecoin & Collateral",
+    "url": "https://gov.frax.finance/c/collateral/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Ethena Foundation Forum \u2013 Collateral & Integrations",
+    "url": "https://gov.ethenafoundation.com/c/integrations/8.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Aave Governance \u2013 Asset Listings",
+    "url": "https://governance.aave.com/c/asset-listing/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Compound Governance \u2013 Asset Listings",
+    "url": "https://www.comp.xyz/c/asset-listings/7.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Morpho Governance \u2013 Asset Listings & Markets",
+    "url": "https://forum.morpho.org/c/markets/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Arbitrum Forum \u2013 Stablecoin & Payments",
+    "url": "https://forum.arbitrum.foundation/c/stablecoin/48.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Optimism Governance \u2013 Stablecoin & Payments Grants",
+    "url": "https://gov.optimism.io/c/grants/stablecoin-payments/12.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Base Forum \u2013 Payments & Stablecoins",
+    "url": "https://forum.base.org/c/payments/12.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "TON Foundation Blog",
+    "url": "https://blog.ton.org/rss",
+    "enabled": true,
+    "source_type": "foundation_program"
+  },
+  {
+    "name": "TON Society Blog",
+    "url": "https://society.ton.org/blog/rss",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Stellar Development Foundation Blog",
+    "url": "https://stellar.org/blog/rss.xml",
+    "enabled": true,
+    "source_type": "foundation_program"
+  },
+  {
+    "name": "Stellar Community Forum",
+    "url": "https://community.stellar.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Ripple / XRPL Foundation Blog",
+    "url": "https://xrpl.org/blog/rss.xml",
+    "enabled": true,
+    "source_type": "foundation_program"
+  },
+  {
+    "name": "XRPL Community Forum",
+    "url": "https://forum.xrpl.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Mojaloop Foundation Blog",
+    "url": "https://mojaloop.io/blog/feed/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Alloy Blog",
+    "url": "https://alloy.us/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Brale Blog",
+    "url": "https://brale.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Alchemy Pay Blog",
+    "url": "https://alchemypay.org/blog/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "dYdX Governance \u2013 Grants & Funding",
+    "url": "https://dydx.forum/c/grants/11.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "dYdX Governance \u2013 Proposals",
+    "url": "https://dydx.forum/c/dydx-proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "dYdX Governance \u2013 Liquidity & Market Making",
+    "url": "https://dydx.forum/c/liquidity/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "GMX Governance \u2013 Proposals",
+    "url": "https://gov.gmx.io/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "GMX Governance \u2013 GLP & Liquidity",
+    "url": "https://gov.gmx.io/c/glp/7.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Synthetix Governance \u2013 Proposals",
+    "url": "https://forum.synthetix.io/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Synthetix Governance \u2013 Grants",
+    "url": "https://forum.synthetix.io/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Synthetix Governance \u2013 Integrations",
+    "url": "https://forum.synthetix.io/c/integrations/8.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Vertex Protocol Forum",
+    "url": "https://forum.vertexprotocol.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Vertex Protocol Forum \u2013 Grants",
+    "url": "https://forum.vertexprotocol.com/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Hyperliquid Blog",
+    "url": "https://hyperliquid.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Hyperliquid GitHub \u2013 Node Releases",
+    "url": "https://github.com/hyperliquid-dex/hyperliquid-python-sdk/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Panoptic Blog",
+    "url": "https://panoptic.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Panoptic GitHub \u2013 Releases",
+    "url": "https://github.com/panoptic-labs/panoptic-v1-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Voltz Protocol Forum",
+    "url": "https://forum.voltz.xyz/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Contango Protocol Blog",
+    "url": "https://contango.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Perp Protocol Forum",
+    "url": "https://forum.perp.fi/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Camelot DEX Forum",
+    "url": "https://forum.camelot.exchange/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Gains Network (gTrade) Forum",
+    "url": "https://forum.gains.trade/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Gains Network GitHub \u2013 Releases",
+    "url": "https://github.com/GainsNetwork-org/gTrade-contracts/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Arbitrum Forum \u2013 Derivatives & Perps",
+    "url": "https://forum.arbitrum.foundation/c/derivatives/49.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Kwenta Forum",
+    "url": "https://forum.kwenta.eth.limo/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Stryke (formerly Dopex) Blog",
+    "url": "https://blog.stryke.finance/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "GMX Governance \u2013 General Discussion",
+    "url": "https://gov.gmx.io/c/general/6.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Pendle Finance Governance \u2013 Proposals",
+    "url": "https://forum.pendle.finance/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Pendle Finance Governance \u2013 Integrations",
+    "url": "https://forum.pendle.finance/c/integrations/7.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "CoW Protocol Governance \u2013 Grants",
+    "url": "https://forum.cow.fi/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "CoW Protocol Governance \u2013 Proposals",
+    "url": "https://forum.cow.fi/c/proposals/6.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "1inch Governance \u2013 Proposals",
+    "url": "https://forum.1inch.io/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "PancakeSwap Governance \u2013 Proposals",
+    "url": "https://forum.pancakeswap.finance/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Yearn Finance Governance \u2013 Strategies",
+    "url": "https://gov.yearn.fi/c/strategies/20.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Yearn Finance Governance \u2013 Grants",
+    "url": "https://gov.yearn.fi/c/grants/21.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Convex Finance Governance Forum",
+    "url": "https://gov.convexfinance.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Beefy Finance Governance Forum",
+    "url": "https://beefy.finance/forum/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Aerodrome Finance Governance \u2013 Proposals",
+    "url": "https://gov.aerodrome.finance/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Velodrome Finance Governance \u2013 Proposals",
+    "url": "https://gov.velodrome.finance/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Balancer Governance \u2013 Grants",
+    "url": "https://forum.balancer.fi/c/grants/12.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Balancer Governance \u2013 Integrations",
+    "url": "https://forum.balancer.fi/c/integrations/14.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Uniswap Foundation Governance \u2013 Grants",
+    "url": "https://gov.uniswap.org/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Uniswap Foundation Governance \u2013 Integrations",
+    "url": "https://gov.uniswap.org/c/integrations/8.rss",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Base Ecosystem \u2013 Grants and Funding Forum",
+    "url": "https://forum.base.org/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Base Ecosystem \u2013 Builders Forum (Latest)",
+    "url": "https://forum.base.org/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Aztec Network GitHub \u2013 Issues (Integration Requests)",
+    "url": "https://github.com/AztecProtocol/aztec-packages/issues.atom",
+    "enabled": true,
+    "source_type": "github_rfc"
+  },
+  {
+    "name": "Aztec Network GitHub \u2013 Releases",
+    "url": "https://github.com/AztecProtocol/aztec-packages/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Railgun Protocol GitHub \u2013 Issues",
+    "url": "https://github.com/Railgun-Community/privacysets/issues.atom",
+    "enabled": true,
+    "source_type": "github_rfc"
+  },
+  {
+    "name": "Ondo Finance Governance Forum",
+    "url": "https://forum.ondo.finance/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Maple Finance Governance \u2013 Grants and Integrations",
+    "url": "https://forum.maple.finance/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Centrifuge Governance \u2013 Proposals",
+    "url": "https://forum.centrifuge.io/c/proposals/5.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "ParaSwap Governance Forum",
+    "url": "https://forum.paraswap.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Li.Fi Protocol GitHub \u2013 Issues (Integration Requests)",
+    "url": "https://github.com/lifinance/contracts/issues.atom",
+    "enabled": true,
+    "source_type": "github_rfc"
+  },
+  {
+    "name": "Socket Protocol GitHub \u2013 Issues",
+    "url": "https://github.com/SocketDotTech/socket-DL/issues.atom",
+    "enabled": true,
+    "source_type": "github_rfc"
+  },
+  {
+    "name": "MetaMask Snaps \u2013 GitHub Discussions",
+    "url": "https://github.com/MetaMask/snaps/discussions.atom",
+    "enabled": true,
+    "source_type": "integration_calls"
+  },
+  {
+    "name": "Gauntlet Network Blog RSS",
+    "url": "https://www.gauntlet.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Gauntlet GitHub \u2013 Issues",
+    "url": "https://github.com/gauntlet-network/gauntlet-sdk/issues.atom",
+    "enabled": true,
+    "source_type": "github_rfc"
+  },
+  {
+    "name": "TokenSoft / Tokeny Launchpad Blog",
+    "url": "https://tokeny.com/feed/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Coinlist Blog RSS",
+    "url": "https://blog.coinlist.co/rss/",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Fjord Foundry (LBP Launchpad) Blog",
+    "url": "https://fjordfoundry.com/blog/rss.xml",
+    "enabled": true,
+    "source_type": "ecosystem_partnerships"
+  },
+  {
+    "name": "Starknet Community Forum \u2013 Infrastructure & Nodes",
+    "url": "https://community.starknet.io/c/infrastructure/10.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Starknet Community Forum \u2013 Grants",
+    "url": "https://community.starknet.io/c/grants/11.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Linea Community Forum \u2013 Grants & Programs",
+    "url": "https://community.linea.build/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Linea Community Forum \u2013 Ecosystem & Infrastructure",
+    "url": "https://community.linea.build/c/ecosystem/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Scroll Forum \u2013 Grants & Ecosystem Programs",
+    "url": "https://forum.scroll.io/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "zkSync (ZKsync Nation) Forum \u2013 Infrastructure",
+    "url": "https://forum.zknation.io/c/infrastructure/8.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "zkSync (ZKsync Nation) Forum \u2013 Grants",
+    "url": "https://forum.zknation.io/c/grants/9.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Sei Network Governance Forum",
+    "url": "https://forum.sei.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Sei Network Forum \u2013 Grants & Infrastructure",
+    "url": "https://forum.sei.io/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Aptos Foundation Forum",
+    "url": "https://forum.aptoslabs.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Aptos Foundation Forum \u2013 Grants",
+    "url": "https://forum.aptoslabs.com/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Sui Network Forum",
+    "url": "https://forums.sui.io/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Sui Network Forum \u2013 Grants & Infrastructure",
+    "url": "https://forums.sui.io/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Berachain Community Forum",
+    "url": "https://forum.berachain.com/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Berachain Community Forum \u2013 Grants & Infrastructure",
+    "url": "https://forum.berachain.com/c/grants/10.rss",
+    "enabled": true,
+    "source_type": "governance_grants"
+  },
+  {
+    "name": "Berachain GitHub \u2013 Node Software Releases",
+    "url": "https://github.com/berachain/beacon-kit/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Monad Labs Blog",
+    "url": "https://www.monad.xyz/blog/rss.xml",
+    "enabled": true,
+    "source_type": "foundation_program"
+  },
+  {
+    "name": "Monad GitHub \u2013 Node Software Releases",
+    "url": "https://github.com/monad-labs/monad/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Fuel Network Forum",
+    "url": "https://forum.fuel.network/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Fuel Network GitHub \u2013 Releases",
+    "url": "https://github.com/FuelLabs/fuel-core/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Movement Labs Forum",
+    "url": "https://forum.movementlabs.xyz/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Movement Labs GitHub \u2013 Node Releases",
+    "url": "https://github.com/movementlabsxyz/movement/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "TON Foundation GitHub \u2013 Node Releases",
+    "url": "https://github.com/ton-blockchain/ton/releases.atom",
+    "enabled": true,
+    "source_type": "github_releases"
+  },
+  {
+    "name": "Optimism Governance \u2013 Infrastructure & Node RFPs",
+    "url": "https://gov.optimism.io/c/requests-for-proposals/infrastructure/10.rss",
+    "enabled": true,
+    "source_type": "rfp_procurement"
+  },
+  {
+    "name": "Arbitrum Forum \u2013 Node & Infrastructure Providers",
+    "url": "https://forum.arbitrum.foundation/c/node-runners/45.rss",
+    "enabled": true,
+    "source_type": "service_provider_calls"
+  },
+  {
+    "name": "Eclipse Mainnet Forum",
+    "url": "https://forum.eclipse.xyz/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
+  },
+  {
+    "name": "Taiko Protocol Forum",
+    "url": "https://community.taiko.xyz/latest.rss",
+    "enabled": true,
+    "source_type": "governance_forum"
   }
 ]

@@ -40,7 +40,7 @@ Pipeline
 
 Notes on storage
 ----------------
-The DB schema in this script (opportunities_events_centric) does not include
+The DB schema in this script (opportunities_filter) does not include
 separate columns for is_opportunity/evidence_snippet/recommended_action.
 To keep the script deployable without migrations, this implementation maps:
 - reason: stored as a structured multi-line string including evidence + reason
@@ -50,6 +50,7 @@ If you add DB columns later, update Opportunity + save_opportunities accordingly
 """
 
 from __future__ import annotations
+from urllib.parse import urlparse
 
 import argparse
 import csv
@@ -59,14 +60,79 @@ import re
 import time
 import uuid
 from dataclasses import dataclass
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
+
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from openai import OpenAI
 
 
 
 import hashlib
 from datetime import timedelta
 from pathlib import Path
+
+
+_NULL_LIKE = {"", "null", "none", "n/a", "na", "unknown", "-"}
+
+
+def normalize_target_company(raw: Optional[str]) -> Optional[str]:
+    """
+    Enforce single canonical target company.
+    If multiple companies are provided, keep the first non-empty token.
+    """
+    if not raw:
+        return None
+
+    raw = raw.strip()
+
+    # Split on common separators
+    parts = re.split(r"[|,/;]", raw)
+
+    for p in parts:
+        candidate = p.strip()
+        if candidate:
+            return candidate
+
+    return None
+
+
+def clean_text(v: str | None) -> str | None:
+    if v is None:
+        return None
+    s = str(v).strip()
+    if s.lower() in _NULL_LIKE:
+        return None
+    return s
+
+def derive_target_company(event_urls: list[str], sources: list[str]) -> str | None:
+    # 1) Prefer URL domain (deterministic, no hardcoding)
+    for u in (event_urls or []):
+        u = (u or "").strip()
+        if not u:
+            continue
+        try:
+            host = urlparse(u).netloc.strip().lower()
+            if host:
+                return host
+        except Exception:
+            continue
+
+    # 2) Fallback: source label
+    for s in (sources or []):
+        s = (s or "").strip()
+        if not s:
+            continue
+        if ":" in s:
+            left = s.split(":", 1)[0].strip()
+            if left:
+                return left
+        return s
+
+    return None
+
 
 # ==========================================================
 # Hardcoded file paths (from Model2_v12)
@@ -245,15 +311,120 @@ def load_events_from_jsonl(path_str: str, days_back: int = 30, limit: Optional[i
     return events
 
 
-def load_categories_map(path_str: str) -> Dict[str, str]:
-    """Load categories map {category_id_or_text_id: sector}.
+FILTER_MASTER_JSON_PATH = SCRIPT_DIR / "filters_master.json"
 
-    Supports multiple shapes:
-    1) {"<id>":"<name>", ...}
-    2) [{"category_text_id":"...", "category_name":"..."}, ...]
-    3) {"version":"...", "categories":[{"category_id":..., "category_name":"...", "sector":"..."} , ...]}
-       (this is the current CalyxOnAI category_master.json shape)
+def openai_filter_schema():
+    return {
+        "name": "filter_classification",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "opportunity_id": {"type": "string"},
+                            "filter_chain": {"type": "array", "items": {"type": "string"}},
+                            "filter_sector": {"type": "array", "items": {"type": "string"}},
+                            "filter_seeking": {"type": "array", "items": {"type": "string"}},
+                        },
+                        "required": [
+                            "opportunity_id",
+                            "filter_chain",
+                            "filter_sector",
+                            "filter_seeking"
+                        ],
+                        "additionalProperties": False
+                    }
+                }
+            },
+            "required": ["results"],
+            "additionalProperties": False
+        }
+    }
+
+
+def load_filter_master(path: str):
     """
+    Loads filters_master.json and returns:
+    - chains_map:  {filter_text_id: full_object}
+    - sectors_map: {filter_text_id: full_object}
+    - seeking_map: {filter_text_id: full_object}
+    """
+
+    if not os.path.exists(path):
+        print(f"[OpportunityMatcher] Filter master file not found: {path}")
+        return {}, {}, {}
+
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"[OpportunityMatcher] Failed to read filter master JSON: {e}")
+        return {}, {}, {}
+
+    chains_map = {}
+    sectors_map = {}
+    seeking_map = {}
+
+    filters = data.get("filters", [])
+
+    for item in filters:
+        if not isinstance(item, dict):
+            continue
+
+        if not item.get("enabled", False):
+            continue
+
+        ftype = item.get("filter_type")
+        fid = item.get("filter_text_id")
+
+        if not ftype or not fid:
+            continue
+
+        if ftype == "chain":
+            chains_map[fid] = item
+        elif ftype == "sector":
+            sectors_map[fid] = item
+        elif ftype == "seeking":
+            seeking_map[fid] = item
+
+    print(
+        f"[OpportunityMatcher] Loaded Filters: "
+        f"chains={len(chains_map)}, "
+        f"sectors={len(sectors_map)}, "
+        f"seeking={len(seeking_map)}"
+    )
+
+    return chains_map, sectors_map, seeking_map
+
+
+
+
+def load_categories_map(path_str: str) -> Tuple[Dict[str, str], Dict[str, str], Dict[str, str]]:
+    """Load categories from category_master.json.
+
+    Supports CalyxOnAI category_master.json shape:
+    {
+      "version": "...",
+      "categories": [
+        {
+          "category_id": 4,
+          "category_name": "...",
+          "category_text_id": "tech",
+          "definition": "...",
+          "active": true
+        }
+      ]
+    }
+
+    Returns:
+        categories_map: {alias_or_id_or_name -> category_text_id}
+        category_definitions: {category_text_id -> definition}
+        category_names: {category_text_id -> category_name}
+    """
+
     path_str = _try_paths(path_str, [
         "category_master.json",
         os.path.join("data", "category_master.json"),
@@ -263,7 +434,7 @@ def load_categories_map(path_str: str) -> Dict[str, str]:
         os.path.join(os.getcwd(), "category_master.json"),
     ])
     if not os.path.exists(path_str):
-        return {}
+        return {}, {}, {}
 
     with open(path_str, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -271,57 +442,66 @@ def load_categories_map(path_str: str) -> Dict[str, str]:
     def _norm(x: Any) -> str:
         return re.sub(r"\s+", " ", str(x or "").strip())
 
-    out: Dict[str, str] = {}
+    categories_map: Dict[str, str] = {}
+    category_definitions: Dict[str, str] = {}
+    category_names: Dict[str, str] = {}
 
-    # Shape (3): top-level dict with "categories": [...]
+    # Preferred: dict with "categories": [...]
     if isinstance(data, dict) and isinstance(data.get("categories"), list):
         for r in data.get("categories", []) or []:
             if not isinstance(r, dict):
                 continue
+
             cid = r.get("category_id")
-            sector = _norm(r.get("sector"))
+            text_id = _norm(r.get("category_text_id"))
             name = _norm(r.get("category_name") or r.get("name") or r.get("label"))
-            if not sector:
-                # Fallback to name if sector is missing.
-                sector = name
-            if not sector:
+            definition = _norm(r.get("definition"))
+            active = r.get("active", True)
+
+            if not active:
                 continue
+            if not text_id:
+                continue
+
+            # alias/id/name -> canonical category_text_id
             if cid is not None and _norm(cid):
-                out[_norm(cid)] = sector
+                categories_map[_norm(cid)] = text_id
             if name:
-                out[name] = sector
-            # Also expose sector itself as an alias ID.
-            out[sector] = sector
-        return out
+                categories_map[name] = text_id
+            categories_map[text_id] = text_id
 
-    # Shape (1): simple dict map
+            if name:
+                category_names[text_id] = name
+            if definition:
+                category_definitions[text_id] = definition
+
+        return categories_map, category_definitions, category_names
+
+    # Legacy fallbacks (best effort, but should not be needed now)
     if isinstance(data, dict):
-        return {_norm(k): _norm(v) for k, v in data.items() if _norm(k)}
+        for k, v in data.items():
+            kk = _norm(k)
+            if kk:
+                categories_map[kk] = _norm(v)
+        return categories_map, category_definitions, category_names
 
-    # Shape (2): list of dict rows
     if isinstance(data, list):
         for r in data:
             if not isinstance(r, dict):
                 continue
-            tid = (
-                r.get("category_text_id")
-                or r.get("text_id")
-                or r.get("category_id")
-                or r.get("id")
-                or r.get("key")
-            )
-            name = (
-                r.get("category_name")
-                or r.get("name")
-                or r.get("label")
-                or r.get("category")
-                or tid
-            )
-            tid_n = _norm(tid)
-            if tid_n:
-                out[tid_n] = _norm(name)
+            text_id = _norm(r.get("category_text_id") or r.get("text_id") or r.get("id") or r.get("key"))
+            name = _norm(r.get("category_name") or r.get("name") or r.get("label") or text_id)
+            definition = _norm(r.get("definition"))
+            if not text_id:
+                continue
+            categories_map[text_id] = text_id
+            if name:
+                categories_map[name] = text_id
+                category_names[text_id] = name
+            if definition:
+                category_definitions[text_id] = definition
 
-    return out
+    return categories_map, category_definitions, category_names
 
 # ---------------------------
 # Reachability / Realism Gate (Client Feedback)
@@ -355,7 +535,7 @@ def has_open_motion(evidence_type: str, evidence_snippet: str, title: str = "", 
     if OPEN_MOTION_RE.search(combined):
         return True
     # Evidence-type based allowances
-    if evidence_type in {"grant_or_rfp_or_program_open", "vendor_or_procurement_need"}:
+    if evidence_type in {"grant_or_rfp_or_program_open", "vendor_or_procurement_need", "token_launch_or_tge"}:
         return True
     if evidence_type == "support_added_with_bd_action" and OPEN_MOTION_RE.search(evidence_snippet or ""):
         return True
@@ -510,6 +690,9 @@ class TokenTracker:
 # Configuration
 # ---------------------------
 
+DEFAULT_FILTER_MODEL = "gpt-5.1"
+FILTER_BATCH_SIZE = 10
+
 DEFAULT_MODEL = "gpt-5.1"      # Finder + Batcher default
 DEFAULT_GATEKEEPER_MODEL = "gpt-4o-mini"
 DEFAULT_CRITIC_MODEL = "o3"
@@ -528,6 +711,42 @@ OPENAI_RETRY_BACKOFF = 3.0
 
 BATCH_SHRINK_STEP = 5
 MIN_EVENTS_PER_BATCH = 3
+
+# ---------------------------
+# Category Guardrails
+# ---------------------------
+
+# Evidence-type -> allowed category_text_id set
+ALLOWED_BY_EVIDENCE: Dict[str, set[str]] = {
+    # Narrow: only true open programs / RFPs / calls.
+    "grant_or_rfp_or_program_open": {"grant"},
+
+    # Narrow: explicit procurement / vendor selection signals.
+    "vendor_or_procurement_need": {"proc"},
+
+    # Partnerships/integrations: can be technical integration or partnership motion.
+    "partnership_or_integration": {"tech", "part"},
+
+    # Token launch / TGE is its own category (primary).
+    "token_launch_or_tge": {"tge"},
+
+    # Institutional allocation/treasury decisions can create BD motion (custody, infra, partnerships).
+    # Keep this permissive but still definition-enforced downstream.
+    "institutional_allocation_or_treasury": {"part", "tech", "comm"},
+
+    # Regulatory/compliance updates: only keep if truly actionable; category is usually "comm" (compliance/commercial)
+    # or "tech" when it implies an integration path. Definition enforcement remains the hard check.
+    "regulatory_or_compliance_update": {"comm", "tech", "part"},
+
+    # "support_added_with_bd_action" can overlap multiple BD motions.
+    "support_added_with_bd_action": {"tech", "part", "comm", "tge"},
+}
+
+# Strict "gener" rule: only allow "gener" for these evidence types.
+STRICT_GENER_ALLOWED_EVIDENCE: set[str] = {"support_added_with_bd_action"}
+
+# Cardinality guardrail: cap categories per opportunity (post-validation)
+MAX_CATEGORIES_PER_OPPORTUNITY = 2
 
 
 def _now_iso() -> str:
@@ -607,6 +826,9 @@ class Opportunity:
     who_to_contact: Optional[str]
     suggested_outreach_angle: str  # mapped to recommended_action
     categories: List[str]
+    filter_chain: str
+    filter_sector: str
+    filter_seeking: str
     time_found: str
     confidence: float
     tags: List[str]
@@ -735,7 +957,7 @@ class DatabaseManager:
             return 0
 
         query = f"""
-            INSERT INTO {self.schema}.opportunities_events_centric (
+            INSERT INTO {self.schema}.opportunities_filter (
                 opportunity_id,
                 title,
                 summary,
@@ -743,6 +965,9 @@ class DatabaseManager:
                 who_to_contact,
                 suggested_outreach_angle,
                 categories,
+                filter_chain,
+                filter_sector,
+                filter_seeking,
                 time_found,
                 confidence,
                 tags,
@@ -753,9 +978,26 @@ class DatabaseManager:
                 event_url,
                 bd_weeks
             ) VALUES (
-                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
+                %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
             )
-            ON CONFLICT (opportunity_id) DO NOTHING
+            ON CONFLICT (opportunity_id) DO UPDATE SET
+                title = EXCLUDED.title,
+                summary = EXCLUDED.summary,
+                reason = EXCLUDED.reason,
+                who_to_contact = EXCLUDED.who_to_contact,
+                suggested_outreach_angle = EXCLUDED.suggested_outreach_angle,
+                categories = EXCLUDED.categories,
+                filter_chain = EXCLUDED.filter_chain,
+                filter_sector = EXCLUDED.filter_sector,
+                filter_seeking = EXCLUDED.filter_seeking,
+                confidence = EXCLUDED.confidence,
+                tags = EXCLUDED.tags,
+                target_company = EXCLUDED.target_company,
+                sources = EXCLUDED.sources,
+                event_ids = EXCLUDED.event_ids,
+                event_titles = EXCLUDED.event_titles,
+                event_url = EXCLUDED.event_url,
+                bd_weeks = EXCLUDED.bd_weeks
         """
 
         max_retries = 3
@@ -774,6 +1016,9 @@ class DatabaseManager:
                                 o.who_to_contact,
                                 o.suggested_outreach_angle,
                                 ",".join([c for c in (o.categories or []) if str(c).strip()]),
+                                ",".join([x for x in str(o.filter_chain or "").split(",") if x.strip()]),
+                                ",".join([x for x in str(o.filter_sector or "").split(",") if x.strip()]),
+                                ",".join([x for x in str(o.filter_seeking or "").split(",") if x.strip()]),    
                                 o.time_found,
                                 o.confidence,
                                 o.tags,
@@ -858,8 +1103,11 @@ def openai_gatekeeper_schema() -> Dict[str, Any]:
                                     "partnership_or_integration",
                                     "grant_or_rfp_or_program_open",
                                     "vendor_or_procurement_need",
+                                    "token_launch_or_tge",
+                                    "institutional_allocation_or_treasury",
+                                    "regulatory_or_compliance_update",
                                     "support_added_with_bd_action",
-                                    "none",
+                                    "none"
                                 ],
                             },
                             "evidence_snippet": {"type": ["string", "null"]},
@@ -903,7 +1151,10 @@ def openai_opportunity_schema_v2() -> Dict[str, Any]:
                                     "partnership_or_integration",
                                     "grant_or_rfp_or_program_open",
                                     "vendor_or_procurement_need",
-                                    "support_added_with_bd_action",
+                                    "token_launch_or_tge",
+                                    "institutional_allocation_or_treasury",
+                                    "regulatory_or_compliance_update",
+                                    "support_added_with_bd_action"
                                 ],
                             },
                             "evidence_snippet": {"type": "string"},
@@ -949,95 +1200,50 @@ def openai_opportunity_schema_v2() -> Dict[str, Any]:
 
 
 def openai_feedback_schema_v2() -> Dict[str, Any]:
-    """Critic schema: compliance-first judgments and optional reframes."""
+    """Schema for Critic responses (response_format=json_schema).
+
+    Compatibility notes:
+    - process_events_batch expects: feedback["overall_rating"] and feedback["opportunity_feedback"][i]["index"].
+    - The nested reframed_opportunity MUST stay schema-identical to openai_opportunity_schema_v2().items.
+    """
+    opp_items_schema = openai_opportunity_schema_v2().get("items", {})
+
     return {
         "name": "opportunity_feedback_v2",
         "schema": {
             "type": "object",
-            "additionalProperties": False,
             "properties": {
                 "overall_rating": {"type": "number"},
-                "overall_feedback": {"type": "string"},
                 "opportunity_feedback": {
                     "type": "array",
                     "items": {
                         "type": "object",
-                        "additionalProperties": False,
                         "properties": {
-                            "index": {"type": "number"},
-                            "status": {"type": "string", "enum": ["keep", "reframe", "discard"]},
-                            "feedback": {"type": "string"},
-                            "corrected_sub_scores": {
-                                "type": ["object", "null"],
-                                "additionalProperties": False,
-                                "properties": {
-                                    "fit_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                    "evidence_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                    "actionability_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                    "feasibility_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                },
-                                "required": ["fit_score", "evidence_score", "actionability_score", "feasibility_score"],
-                            },
+                            "index": {"type": "integer"},
+                            "opportunity_title": {"type": "string"},
+                            "score": {"type": "number"},
+                            "recommendation": {"type": "string", "enum": ["keep", "drop", "watchlist"]},
+                            "critic_notes": {"type": "string"},
                             "reframed_opportunity": {
-                                "type": ["object", "null"],
-                                "additionalProperties": False,
-                                "properties": {
-                                    "is_opportunity": {"type": "boolean"},
-                                    "title": {"type": "string"},
-                                    "reason": {"type": "string"},
-                                    "evidence_type": {
-                                        "type": "string",
-                                        "enum": [
-                                            "partnership_or_integration",
-                                            "grant_or_rfp_or_program_open",
-                                            "vendor_or_procurement_need",
-                                            "support_added_with_bd_action",
-                                        ],
-                                    },
-                                    "evidence_snippet": {"type": "string"},
-                                    "recommended_action": {"type": ["string", "null"]},
-                                    "who_to_contact": {"type": ["string", "null"]},
-                                    "target_company": {"type": ["string", "null"]},
-                                    "categories": {"type": "array", "items": {"type": "string"}},
-                                    "tags": {"type": "array", "items": {"type": "string"}},
-                                    "source_event_ids": {"type": "array", "items": {"type": "string"}},
-                                    "sub_scores": {
-                                        "type": "object",
-                                        "additionalProperties": False,
-                                        "properties": {
-                                            "fit_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                            "evidence_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                            "actionability_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                            "feasibility_score": {"type": "integer", "minimum": 0, "maximum": 3},
-                                        },
-                                        "required": ["fit_score", "evidence_score", "actionability_score", "feasibility_score"],
-                                    },
-                                },
-                                "required": [
-                                    "is_opportunity",
-                                    "title",
-                                    "reason",
-                                    "evidence_type",
-                                    "evidence_snippet",
-                                    "recommended_action",
-                                    "who_to_contact",
-                                    "target_company",
-                                    "categories",
-                                    "tags",
-                                    "source_event_ids",
-                                    "sub_scores",
-                                ],
-                            },
+                                "type": "array",
+                                "items": opp_items_schema
+                            }
                         },
-                        "required": ["index", "status", "feedback", "corrected_sub_scores", "reframed_opportunity"],
-                    },
-                },
+                        "required": [
+                            "index",
+                            "score",
+                            "recommendation",
+                            "critic_notes",
+                            "reframed_opportunity"
+                        ],
+                        "additionalProperties": False
+                    }
+                }
             },
-            "required": ["overall_rating", "overall_feedback", "opportunity_feedback"],
-        },
-        "strict": True,
+            "required": ["overall_rating", "opportunity_feedback"],
+            "additionalProperties": False
+        }
     }
-
 
 # ---------------------------
 # Agent: Batcher
@@ -1142,10 +1348,16 @@ def call_gatekeeper(
     """Apply client gate criteria and extract evidence snippets/types per event."""
 
     # Adjust token limit based on batch size (minimum 1800, scale up for larger batches)
-    tokens_per_event = 100
-    base_tokens = 800
-    max_tokens = max(1800, base_tokens + len(events) * tokens_per_event)
-    
+# Conservative scaling to prevent truncation
+    tokens_per_event = 180      # was 100
+    base_tokens = 1200          # was 800
+    safety_buffer = 800         # extra headroom for JSON structure
+
+    max_tokens = base_tokens + (len(events) * tokens_per_event) + safety_buffer
+
+    # Hard cap to prevent runaway cost
+    max_tokens = min(max_tokens, 6000)
+
     events_payload = [
         {
             "event_id": ev.event_id,
@@ -1160,17 +1372,27 @@ def call_gatekeeper(
 
     system_prompt = """You are a compliance gatekeeper for business-opportunity detection.
 
-Apply the client gate criteria:
+Apply the client gate criteria.
 
 HARD EXCLUSIONS (auto-fail):
 - price moves, market recaps, opinion/editorial, macro narrative
-- funding-only WITHOUT a clear external action (e.g., RFP/program/integration/partner intake)
+- pure funding/investment/valuation news WITHOUT an external action surface
+- institutional portfolio/ETF rebalancing commentary WITHOUT an external action surface
 
-MINIMUM EVIDENCE TO PASS (must have >=1):
-- explicit partnership/integration (named parties, integration announced, partnership program)
-- grants/RFP/program open (applications open, RFP issued, program launched w/ external participants)
-- vendor/procurement need (tender, procurement, vendor search, hiring for vendor selection)
-- support added WITH a clear BD action (new product support + explicit 'partners/integrators encouraged')
+MINIMUM EVIDENCE TO PASS (must have >=1 and include a verbatim snippet):
+- partnership_or_integration: explicit named partnership OR explicit integration (named parties, integration announced, partnership program)
+- grant_or_rfp_or_program_open: explicit applications open / RFP/RFQ/RFI / call for proposals / grant program with external participants
+- vendor_or_procurement_need: explicit tender/procurement/vendor search/RFP for vendors, or clear buying intent (not investment)
+- token_launch_or_tge: explicit token launch / TGE / token generation event / launch date or signup/waitlist for the launch
+- regulatory_or_compliance_update: explicit license/approval/registration/compliance change that creates an actionable BD motion
+  (ONLY if there is an external action surface: application, partner onboarding, vendor intake, integration path, or contact channel)
+- institutional_allocation_or_treasury: explicit corporate/treasury/institutional allocation decision that creates an actionable BD motion
+  (ONLY if there is an external action surface: vendor selection, platform onboarding, integration, partner channel, RFP)
+- support_added_with_bd_action: new support/feature added AND an explicit BD action surface (partners/integrators/vendors encouraged)
+
+IMPORTANT DISAMBIGUATION (reduce 'grant' inflation):
+- Venture funding rounds, fund closes, M&A rumors, “raises $X”, “Series A/B”, “launches fund” are NOT grants/RFP.
+  These should be hard_exclusion=true unless the text includes an explicit external program/RFP/intake.
 
 For each event:
 - Set hard_exclusion=true if the event is primarily exclusion content.
@@ -1229,7 +1451,8 @@ def call_finder(
     client: OpenAI,
     model: str,
     gated_events: List[Tuple[Event, GateResult]],
-    categories: dict,
+    categories_map: dict,
+    category_catalog: List[Dict[str, str]],
     max_output_tokens: int,
     tracker: Optional[TokenTracker] = None,
 ) -> List[Dict[str, Any]]:
@@ -1254,8 +1477,11 @@ NON-NEGOTIABLE RULES:
 2) Your output MUST follow the required schema fields.
 3) evidence_snippet MUST be verbatim (use the provided gate.evidence_snippet; do not invent).
    - Keep evidence_snippet SHORT (≈10–20 words) and directly supportive of the claim.
+
+3.5) evidence_type MUST match gate.evidence_type for the supporting event(s); do not invent new evidence types.
 4) recommended_action is ONLY allowed when is_opportunity=true and must be grounded in evidence_snippet.
 5) NO hard-exclusion content. If you suspect an event is actually exclusion content, set is_opportunity=false.
+6) Categories MUST align with the provided definitions; do not guess.
 
 De-duplication:
 - Avoid producing multiple opportunities for the same target_company + same action.
@@ -1273,8 +1499,8 @@ Do NOT output confidence directly; output sub_scores and the caller will compute
     user_prompt = f"""GATED EVENTS (each includes gate evidence_type + evidence_snippet):
 {json.dumps(events_payload, default=_json_safe, separators=(",", ":"))}
 
-AVAILABLE CATEGORIES (use only these IDs):
-{json.dumps(categories, default=_json_safe, separators=(",", ":"))}
+AVAILABLE CATEGORIES (use only category_text_id values):
+{json.dumps(category_catalog, default=_json_safe, separators=(",", ":"))}
 
 TASK:
 For each distinct business opportunity you can justify, output an object with:
@@ -1385,6 +1611,8 @@ FINAL GROUNDING REQUIREMENT (NON-NEGOTIABLE):
   justify the outreach → DISCARD.
 
 This rule OVERRIDES phrasing quality, novelty, confidence, and sub-scores.
+
+IMPORTANT: For each item in opportunity_feedback, include the integer field 'index' corresponding to the position of the input opportunity in the provided list.
 """
 
     user_prompt = f"""OPPORTUNITIES:
@@ -1447,7 +1675,8 @@ def call_refiner(
     gated_events: List[Tuple[Event, GateResult]],
     original_opps: List[Dict[str, Any]],
     critic_feedback: Dict[str, Any],
-    categories: dict,
+    categories_map: dict,
+    category_catalog: List[Dict[str, str]],
     max_output_tokens: int,
     tracker: Optional[TokenTracker] = None,
 ) -> List[Dict[str, Any]]:
@@ -1488,8 +1717,8 @@ ORIGINAL OPPORTUNITIES:
 CRITIC FEEDBACK:
 {json.dumps(critic_feedback, separators=(",", ":"))}
 
-AVAILABLE CATEGORIES:
-{json.dumps(categories, separators=(",", ":"))}
+AVAILABLE CATEGORIES (use only category_text_id values):
+{json.dumps(category_catalog, separators=(",", ":"))}
 
 TASK:
 Return a refined list of compliant opportunities (2-5 typical; 0 is acceptable)."""
@@ -1501,7 +1730,7 @@ Return a refined list of compliant opportunities (2-5 typical; 0 is acceptable).
             {"role": "user", "content": user_prompt},
         ],
         response_format={"type": "json_schema", "json_schema": openai_opportunity_schema_v2()},
-        temperature=0.1,
+        temperature=0,
         max_completion_tokens=max_output_tokens,
     )
 
@@ -1511,6 +1740,130 @@ Return a refined list of compliant opportunities (2-5 typical; 0 is acceptable).
     raw = resp.choices[0].message.content
     parsed = json.loads(raw)
     return parsed.get("opportunities", [])
+
+
+
+# ---------------------------
+# Agent: Filter
+
+# ---------------------------
+
+def call_filter_agent(
+    client: OpenAI,
+    model: str,
+    opp_batch: List[Opportunity],
+    event_map: Dict[str, Event],
+    chains: Dict[str, str],
+    sectors: Dict[str, str],
+    seeking: Dict[str, str],
+    tracker: Optional[TokenTracker] = None,
+):
+    payload = []
+
+    for o in opp_batch:
+        first_event_id = (o.event_ids or "").split("|")[0]
+        ev = event_map.get(first_event_id)
+        body_slice = slice_body_for_finder(ev.description) if ev else ""
+
+        payload.append({
+            "opportunity_id": o.opportunity_id,
+            "title": o.title,
+            "summary": o.summary,
+            "reason": o.reason,
+            "suggested_outreach_angle": o.suggested_outreach_angle,
+            "event_context": body_slice,
+        })
+
+    system_prompt = """
+You are a strict filter classification agent for business development targeting.
+Return JSON ONLY. No explanations.
+
+TASK:
+For each opportunity, classify into:
+  - filter_chain: list of chain IDs
+  - filter_sector: list of sector IDs
+  - filter_seeking: list of seeking IDs
+
+ALLOWED IDS (use ONLY these; never invent new IDs):
+filter_chain: ["chain-evm","chain-sol","chain-bnb","chain-cosmos","chain-bit","chain-multi","chain-oth"]
+filter_sector: ["sect-defi","sect-infra","sect-pay","sect-rwa","sect-zk","sect-ai","sect-oth"]
+filter_seeking: ["seek-infra","seek-data","seek-bridge","seek-dex","seek-wallet","seek-zk","seek-ai","seek-rwa","seek-secur","seek-maker","seek-launch","seek-oth"]
+
+DEFINITIONS:
+- filter_chain = which ecosystem the opportunity primarily operates on or requires compatibility with.
+- filter_sector = what domain the TARGET company operates in (their core business identity). This is stable and does not change opportunity to opportunity.
+- filter_seeking = which partner/vendor capability is most relevant for BD outreach based on the specific evidence in this opportunity. This is situational.
+
+STRICT RULES:
+
+1) Allowed IDs only.
+   Never return an ID not listed above. If uncertain, use the appropriate Other ID (chain-oth, sect-oth, seek-oth).
+
+2) chain-multi usage.
+   Use chain-multi ONLY if the opportunity explicitly involves cross-chain, bridge, or interoperability requirements,
+   OR explicitly states compatibility with 2+ named ecosystems as a requirement.
+   If the company is broadly multi-chain but this opportunity is ecosystem-specific, tag the primary ecosystem only.
+   If the primary ecosystem is unclear and it is not a cross-chain motion, use chain-oth.
+
+3) Sector vs Seeking separation.
+   Sector = what the target company IS.
+   Seeking = what this specific opportunity requires for BD outreach.
+   These must answer different questions.
+   If you are using the same reasoning for both, one of them is wrong.
+   Tag sect-ai ONLY if the target company's primary business is AI.
+   Incidental AI mentions do not qualify.
+
+4) Evidence threshold for filter_seeking.
+   Assign a seeking tag ONLY if the opportunity text contains at least one concrete cue supporting that partner category.
+   Do not infer seeking tags from what the company might broadly need.
+   The cue must be in the opportunity text.
+   If no concrete cue exists, use seek-oth.
+
+5) Tag caps.
+   filter_chain: max 1 (max 2 only if chain-multi is included).
+   filter_sector: max 1 (max 2 only if genuinely dual-domain with clear evidence for both).
+   filter_seeking: max 2 (max 3 only if the opportunity text explicitly describes multiple distinct BD needs).
+
+OUTPUT SCHEMA:
+{
+  "filter_chain": ["chain-evm"],
+  "filter_sector": ["sect-defi"],
+  "filter_seeking": ["seek-dex"]
+}
+"""
+
+    user_prompt = f"""
+OPPORTUNITIES:
+{json.dumps(payload, default=_json_safe)}
+
+FILTER_CHAINS:
+{json.dumps(chains)}
+
+FILTER_SECTORS:
+{json.dumps(sectors)}
+
+FILTER_SEEKING:
+{json.dumps(seeking)}
+
+Return JSON.
+"""
+
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_schema", "json_schema": openai_filter_schema()},
+        temperature=0,
+        max_completion_tokens=2000,
+    )
+
+    if tracker:
+        tracker.add_usage(resp.usage, model)
+
+    return json.loads(resp.choices[0].message.content).get("results", [])
+
 
 
 # ---------------------------
@@ -1525,14 +1878,14 @@ def normalize_key(s: str) -> str:
 
 
 def normalize_categories_list(raw_categories: Any, categories_map: Dict[str, str]) -> List[str]:
-    """Normalize a list of category tokens into canonical category *sectors*.
+    """Normalize a list of category tokens into canonical category_text_id values.
 
     IMPORTANT (fail-closed):
     - Only return sectors that exist in category_master-derived categories_map values.
     - Any unknown/unmappable token is DROPPED (prevents LLM category hallucinations).
 
     Notes:
-    - categories_map is expected to map {category_id_or_alias: sector_code}
+    - categories_map is expected to map {category_id_or_alias: category_text_id}
       (e.g., "11" -> "tech", "Infrastructure ..." -> "tech", "tech" -> "tech").
     """
     if not raw_categories:
@@ -1597,12 +1950,93 @@ def normalize_categories_list(raw_categories: Any, categories_map: Dict[str, str
     if dropped:
         print(f"[OpportunityMatcher] Dropped unknown category tokens from LLM output: {sorted(set(dropped))}")
 
-    # Optional fallback: if nothing valid remains, default to 'gener' when available
-    if not out and "gener" in allowed_sectors:
+    return out
+
+
+def _category_def_overlap_score(definition: str, evidence_snippet: str) -> int:
+    """Simple definition-evidence alignment score.
+
+    We intentionally keep this cheap/deterministic: token overlap count.
+    """
+    def_toks = set(re.sub(r"[^a-z0-9 ]+", " ", normalize_key(definition or "")).split())
+    snip_toks = set(re.sub(r"[^a-z0-9 ]+", " ", normalize_key(evidence_snippet or "")).split())
+    if not def_toks or not snip_toks:
+        return 0
+    return len(def_toks & snip_toks)
+
+
+def validate_categories(
+    raw_categories: Any,
+    evidence_type: str,
+    evidence_snippet: str,
+    categories_map: Dict[str, str],
+    category_definitions: Dict[str, str],
+) -> List[str]:
+    """Apply category guardrails:
+
+    1) Normalize + fail-closed unknown drop (via normalize_categories_list)
+    2) Evidence-type alignment (ALLOWED_BY_EVIDENCE)
+    3) Strict 'gener' rule
+    4) Definition-consistency enforcement using overlap score
+    5) Cardinality guardrail (keep top MAX_CATEGORIES_PER_OPPORTUNITY by score)
+    """
+    cats = normalize_categories_list(raw_categories, categories_map)
+
+    if not cats:
+        return []
+
+    ev = (evidence_type or "").strip()
+
+    # (2) Evidence-type alignment
+    allowed = ALLOWED_BY_EVIDENCE.get(ev)
+    if allowed:
+        cats = [c for c in cats if c in allowed]
+        if not cats:
+            return []
+
+    # (3) Strict gener
+    if "gener" in cats and ev not in STRICT_GENER_ALLOWED_EVIDENCE:
+        cats = [c for c in cats if c != "gener"]
+        if not cats:
+            return []
+
+    # (4) Definition consistency enforcement:
+    # Require a minimum overlap with the category definition (when definition exists).
+    scored: List[Tuple[int, str]] = []
+    for c in cats:
+        definition = (category_definitions.get(c) or "").strip()
+        if not definition:
+            # If definition is missing, be conservative: allow but score 0 (will lose ties).
+            score = 0
+        else:
+            score = _category_def_overlap_score(definition, evidence_snippet)
+            if score <= 0:
+                # Fail-closed when a definition exists but we cannot align to the evidence snippet.
+                continue
+        scored.append((score, c))
+
+    if not scored:
+        # Last resort: only allow gener if explicitly permitted.
+        if "gener" in cats and ev in STRICT_GENER_ALLOWED_EVIDENCE:
+            return ["gener"]
+        return []
+
+    # Stable sort: higher score first, then deterministic lexicographic tiebreak.
+    scored.sort(key=lambda x: (-x[0], x[1]))
+
+    # (5) Cardinality: keep top N
+    out = []
+    for _, c in scored:
+        if c not in out:
+            out.append(c)
+        if len(out) >= int(MAX_CATEGORIES_PER_OPPORTUNITY):
+            break
+
+    # If nothing remains, optional fallback to gener only if allowed
+    if not out and ev in STRICT_GENER_ALLOWED_EVIDENCE:
         out = ["gener"]
 
     return out
-
 
 def normalize_primary_category(raw_categories: Any, categories_map: Dict[str, str]) -> str:
     """Return the first (primary) category as a canonical name, or empty string."""
@@ -1780,7 +2214,7 @@ def _consolidate_similar_opportunities(opps: List[Opportunity]) -> List[Opportun
                 if not should_merge:
                     continue
 
-                # Merge cand into merged (keep merged's title/action; union sources/event ids/titles)
+                #& Merge cand into merged (keep merged's title/action; union sources/event ids/titles)
                 merged = Opportunity(
                     opportunity_id=merged.opportunity_id,
                     title=merged.title,
@@ -1789,6 +2223,10 @@ def _consolidate_similar_opportunities(opps: List[Opportunity]) -> List[Opportun
                     who_to_contact=merged.who_to_contact or cand.who_to_contact,
                     suggested_outreach_angle=merged.suggested_outreach_angle or cand.suggested_outreach_angle,
                     categories=list(dict.fromkeys((merged.categories or []) + (cand.categories or []))),
+                    #~ >>> ADD THESE THREE LINES <<<
+                    filter_chain=merged.filter_chain or cand.filter_chain,
+                    filter_sector=merged.filter_sector or cand.filter_sector,
+                    filter_seeking=merged.filter_seeking or cand.filter_seeking,
                     time_found=merged.time_found,
                     confidence=max(merged.confidence, cand.confidence),
                     tags=list(dict.fromkeys((merged.tags or []) + (cand.tags or []))),
@@ -1917,7 +2355,6 @@ def write_opportunities_csv(path: str, opps: List[Opportunity], status: str) -> 
                 "event_titles": o.event_titles or "",
             })
 
-
 def build_reason_block(reason: str, evidence_type: str, evidence_snippet: str) -> str:
     return (
         f"Evidence type: {evidence_type}\n"
@@ -1938,7 +2375,12 @@ def process_events_batch(
     critic_model: str,
     refiner_model: str,
     events: List[Event],
-    categories: dict,
+    categories_map: dict,
+    category_definitions: Dict[str, str],
+    category_catalog: List[Dict[str, str]],
+    chains_map: Dict[str, Any],
+    sectors_map: Dict[str, Any],
+    seeking_map: Dict[str, Any],
     max_events_per_batch: int,
     max_output_tokens: int,
     min_confidence: float,
@@ -2022,7 +2464,7 @@ def process_events_batch(
 
         # 2) Finder
         try:
-            raw_opps = call_finder(client, finder_model, gated, categories, max_output_tokens, tracker)
+            raw_opps = call_finder(client, finder_model, gated, categories_map, category_catalog, max_output_tokens, tracker)
         except OpenAIRequestTooLarge as e:
             print(f"  WARNING: Request too large: {e}")
             continue
@@ -2084,6 +2526,14 @@ def process_events_batch(
         final_items: List[Dict[str, Any]] = []
         fb_items = feedback.get("opportunity_feedback", []) or []
         for fb in fb_items:
+            # Defensive parsing: some models may emit strings; try to parse or skip
+            if isinstance(fb, str):
+                try:
+                    fb = json.loads(fb)
+                except Exception:
+                    continue
+            if not isinstance(fb, dict):
+                continue
             idx = int(fb.get("index", -1))
             if idx < 0 or idx >= len(filtered):
                 continue
@@ -2124,7 +2574,8 @@ def process_events_batch(
                     gated,
                     final_items or filtered,
                     feedback,
-                    categories,
+                    categories_map,
+                    category_catalog,
                     max_output_tokens,
                     tracker,
                 )
@@ -2147,7 +2598,6 @@ def process_events_batch(
             continue
 
         
-
         # 5) Reachability / Realism enforcement (client feedback)
         # Discard "pitch mega-institution" items unless the event text shows an explicit open motion
         # (RFP/procurement, applications open, partner portal/program, or explicit named partnership/integration).
@@ -2201,6 +2651,32 @@ def process_events_batch(
 
             recommended_action = ro.get("recommended_action") or ""
 
+            validated_categories = validate_categories(
+                ro.get("categories", []),
+                evidence_type,
+                evidence_snippet,
+                categories_map,
+                category_definitions,
+            )
+            if not validated_categories:
+                rejection_audit.append({
+                    "stage": "category_guardrails",
+                    "decision": "discard",
+                    "reason": "no_valid_categories_after_guardrails",
+                    "title": ro.get("title", ""),
+                    "target_company": ro.get("target_company"),
+                    "evidence_type": evidence_type,
+                    "evidence_snippet": evidence_snippet,
+                    "raw_categories": ro.get("categories", []),
+                })
+                continue
+            tc = normalize_target_company(ro.get("target_company"))
+
+            if not tc:
+                tc = derive_target_company(event_urls, sources)
+
+            tc = clean_text(tc)
+
             opport = Opportunity(
                 opportunity_id=str(uuid.uuid4()),
                 title=ro.get("title", "").strip(),
@@ -2208,12 +2684,15 @@ def process_events_batch(
                 reason=reason_block,
                 who_to_contact=ro.get("who_to_contact"),
                 suggested_outreach_angle=recommended_action,
-                categories=normalize_categories_list(ro.get("categories", []), categories),
-                
+                categories=validated_categories,
+                # 👇 Set deterministic fallback here
+                filter_chain="chain-oth",
+                filter_sector="sect-oth",
+                filter_seeking="seek-oth",
                 time_found=time_found,
                 confidence=float(ro.get("confidence", 0)),
                 tags=ro.get("tags", []),
-                target_company=ro.get("target_company"),
+                target_company=tc,
                 sources=sources,
                 event_ids="|".join(event_ids_list),
                 event_titles="|".join(event_titles),
@@ -2225,6 +2704,16 @@ def process_events_batch(
         time.sleep(1.5)
 
     print(f"\n[OpportunityMatcher] Total opportunities (pre-dedupe): {len(all_opps)}")
+    # Category Drift Monitoring (pre-dedupe)
+    if all_opps:
+        dist = Counter()
+        for o in all_opps:
+            for c in (o.categories or []):
+                dist[c] += 1
+        print("\n[OpportunityMatcher] Category Distribution (Drift Monitor, pre-dedupe):")
+        for cat, count in sorted(dist.items(), key=lambda x: (-x[1], x[0])):
+            print(f"  {cat}: {count}")
+
     all_opps = dedupe_opportunities(all_opps)
     print(f"[OpportunityMatcher] Total opportunities (post-dedupe): {len(all_opps)}")
 
@@ -2235,6 +2724,71 @@ def process_events_batch(
     print(
         f"[OpportunityMatcher] Finalizer: KEEP={len(keep_opps)} | WATCHLIST={len(watch_opps)} | DROP={len(drop_opps)}"
     )
+
+# ---------------------------
+# FILTER AGENT (Batch Mode)
+# ---------------------------
+
+##^ commented on 24-Feb-> chains_map, sectors_map, seeking_map = load_filter_master(str(FILTER_MASTER_JSON_PATH))
+
+    if keep_opps:
+        print("[OpportunityMatcher] Running Filter Agent...")
+
+        event_lookup = {ev.event_id: ev for ev in events}
+
+        for i in range(0, len(keep_opps), FILTER_BATCH_SIZE):
+            batch = keep_opps[i:i+FILTER_BATCH_SIZE]
+
+            try:
+                results = call_filter_agent(
+                    client=client,
+                    model=DEFAULT_FILTER_MODEL,
+                    opp_batch=batch,
+                    event_map=event_lookup,
+                    chains=chains_map,
+                    sectors=sectors_map,
+                    seeking=seeking_map,
+                    tracker=tracker,
+                )
+
+                results_map = {r.get("opportunity_id"): r for r in results
+                    if isinstance(r, dict) and r.get("opportunity_id")
+                }
+
+                for o in batch:
+                    r = results_map.get(o.opportunity_id)
+                    if not r:
+                        o.filter_chain = "chain-oth"
+                        o.filter_sector = "sect-oth"
+                        o.filter_seeking = "seek-oth"
+                        continue
+
+                    # ----- CHAIN -----
+                    vals = r.get("filter_chain") or []
+                    if isinstance(vals, str):
+                        vals = [vals]
+                    valid = list(dict.fromkeys(v for v in vals if v in chains_map))
+                    o.filter_chain = ",".join(valid) if valid else "chain-oth"
+
+                    # ----- SECTOR -----
+                    vals = r.get("filter_sector") or []
+                    if isinstance(vals, str):
+                        vals = [vals]
+                    valid = list(dict.fromkeys(v for v in vals if v in sectors_map))
+                    o.filter_sector = ",".join(valid) if valid else "sect-oth"
+
+                    # ----- SEEKING -----
+                    vals = r.get("filter_seeking") or []
+                    if isinstance(vals, str):
+                        vals = [vals]                    
+                    valid = list(dict.fromkeys(v for v in vals if v in seeking_map))
+                    o.filter_seeking = ",".join(valid) if valid else "seek-oth"
+            except Exception as e:
+                print(f"[FilterAgent] Batch failed: {e}")
+
+# ---------------------------
+# END  OF  FILTER AGENT (Batch Mode)
+# ---------------------------
 
     # Write operator-friendly CSVs (does not affect DB writes).
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -2266,7 +2820,7 @@ def process_events_batch(
 
 
 # ---------------------------
-# Entry Point
+# MAIN  Entry Point
 # ---------------------------
 
 def main() -> int:
@@ -2311,17 +2865,14 @@ def main() -> int:
 
     # Candidate mode tuning
     if args.candidate_mode == "expanded":
-        # Lower threshold to surface more candidates for review (still gate-compliant).
-        if args.min_confidence > 0.60:
-            args.min_confidence = 0.60
-        # Allow slightly more completion budget for additional candidates
+        # Keep confidence strict; only increase completion budget
         if args.max_output_tokens < 2800:
             args.max_output_tokens = 2800
 
     print(f"[OpportunityMatcher] Script started at {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("[OpportunityMatcher] Mode: EVENT-CENTRIC (client-gate compliant)")
     print(
-        f"[OpportunityMatcher] Models: Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}"
+        f"[OpportunityMatcher] Models: Finder={args.finder_model}, Gatekeeper={args.gatekeeper_model}, Critic={args.critic_model}, Refiner={args.refiner_model}, Filter={getattr(args, 'filter_model', DEFAULT_FILTER_MODEL)}"
     )
 
     if load_dotenv:
@@ -2370,13 +2921,71 @@ def main() -> int:
         return 1
     print(f"[OpportunityMatcher] Loaded {len(events)} events from {events_path}")
 
+    # --------------------------------------------------
+    # HARD DEDUPE BY event_id (pre-batching integrity)
+    # --------------------------------------------------
+
+    unique_map = {}
+    for e in events:
+        key = (e.event_id or "").strip().lower()
+        if key and key not in unique_map:
+            unique_map[key] = e
+
+    events = list(unique_map.values())
+
+    print(f"[OpportunityMatcher] After event_id dedupe: {len(events)} events")
+
     # Load categories from category_master.json; fall back to DB categories if file missing/empty
-    categories = load_categories_map(str(CATEGORY_MASTER_JSON_PATH))
-    if categories:
-        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from {CATEGORY_MASTER_JSON_PATH}")
+    categories_map, category_definitions, category_names = load_categories_map(str(CATEGORY_MASTER_JSON_PATH))
+    if categories_map:
+        print(f"[OpportunityMatcher] Loaded {len(categories_map)} category aliases from {CATEGORY_MASTER_JSON_PATH}")
     else:
-        categories = db.get_categories()
-        print(f"[OpportunityMatcher] Loaded {len(categories)} categories from DB")
+        # DB returns {category_text_id: category_name}; build a compatible aliases map
+        db_cats = db.get_categories()
+        categories_map = {}
+        category_names = {}
+        category_definitions = {}
+        for text_id, name in (db_cats or {}).items():
+            text_id = str(text_id or "").strip()
+            name = str(name or "").strip()
+            if not text_id:
+                continue
+            categories_map[text_id] = text_id
+            if name:
+                categories_map[name] = text_id
+                category_names[text_id] = name
+        print(f"[OpportunityMatcher] Loaded {len(categories_map)} category aliases from DB (no definitions)")
+
+    # Build catalog for prompts: list of {category_text_id, category_name, definition}
+    # Only include canonical ids (keys from category_names or category_definitions or self-mapped ids)
+    canonical_ids = set()
+    canonical_ids.update(category_names.keys())
+    canonical_ids.update(category_definitions.keys())
+    for k, v in (categories_map or {}).items():
+        if k == v:
+            canonical_ids.add(v)
+
+    category_catalog = []
+    for cid in sorted(canonical_ids):
+        category_catalog.append({
+            "category_text_id": cid,
+            "category_name": category_names.get(cid, ""),
+            "definition": category_definitions.get(cid, ""),
+        })
+
+    # --------------------------------------------------
+    # Load Filter Master (startup configuration)
+    # --------------------------------------------------
+
+    print("[OpportunityMatcher] Loading filter master configuration...")
+
+    chains_map, sectors_map, seeking_map = load_filter_master(str(FILTER_MASTER_JSON_PATH))
+
+    print( f"[OpportunityMatcher] Filter Master Ready | "
+        f"chains={len(chains_map)} | "
+        f"sectors={len(sectors_map)} | "
+        f"seeking={len(seeking_map)}"
+    )
 
     total = process_events_batch(
         db=db,
@@ -2386,7 +2995,12 @@ def main() -> int:
         critic_model=args.critic_model,
         refiner_model=args.refiner_model,
         events=events,
-        categories=categories,
+        categories_map=categories_map,
+        category_definitions=category_definitions,
+        category_catalog=category_catalog,
+        chains_map=chains_map,
+        sectors_map=sectors_map,
+        seeking_map=seeking_map,
         max_events_per_batch=args.max_events_per_batch,
         max_output_tokens=args.max_output_tokens,
         min_confidence=args.min_confidence,

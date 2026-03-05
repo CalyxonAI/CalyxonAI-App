@@ -52,23 +52,90 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import feedparser
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# ---------------- HTTP Headers (To Fix 406 errors - 40+ sources have this Error) ----------------
+
+def configure_session(session: requests.Session) -> None:
+    """Configure a requests Session with retries."""
+    retry = Retry(
+        total=3,
+        connect=3,
+        read=3,
+        backoff_factor=0.8,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset(["GET", "HEAD"]),
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
 
 
-# ---------------- Configuration ----------------
+def _make_referer(url: str) -> str:
+    try:
+        p = urllib.parse.urlparse(url)
+        if p.scheme and p.netloc:
+            return f"{p.scheme}://{p.netloc}/"
+    except Exception:
+        pass
+    return ""
 
-# Source type to ignore when collecting RSS feeds.
-# Set to a string like "media" to skip all sources with that source_type.
-# Leave blank ("") to collect from all enabled sources.
-IGNORE_SOURCE_TYPE = ""
 
+def request_with_403_fallback(
+    session: requests.Session,
+    url: str,
+    *,
+    timeout: int,
+    headers: Dict[str, str],
+) -> requests.Response:
+    """GET a URL; if blocked with 403, retry once with more browser-like headers."""
+    resp = session.get(url, timeout=timeout, headers=headers)
+    if resp.status_code != 403:
+        return resp
+
+    referer = _make_referer(url)
+    alt_headers = dict(headers)
+    alt_headers.update(
+        {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": alt_headers.get("Accept-Language", "en-US,en;q=0.9"),
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+            "Upgrade-Insecure-Requests": "1",
+        }
+    )
+    if referer:
+        alt_headers["Referer"] = referer
+
+    alt_headers["User-Agent"] = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:123.0) "
+        "Gecko/20100101 Firefox/123.0"
+    )
+
+    return session.get(url, timeout=timeout, headers=alt_headers)
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Connection": "keep-alive",
+}
 
 # ---------------- Paths ----------------
 
@@ -77,6 +144,7 @@ DATA_DIR = BASE_DIR / "Data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 CONFIG_PATH = BASE_DIR / "Web3_rss_sources.json"   # keep existing name to avoid breaking setup
+GITHUB_API_SOURCES_PATH = BASE_DIR / "github_api_sources.json"
 EVENTS_JSON_PATH = DATA_DIR / "events.json"
 EVENTS_JSONL_PATH = DATA_DIR / "events.jsonl"
 
@@ -166,7 +234,8 @@ def fetch_article_title_and_excerpt(session: requests.Session, url: str, timeout
     if not url:
         return "", ""
     try:
-        resp = session.get(url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        #resp = session.get(url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        resp = request_with_403_fallback(session, url, timeout=timeout, headers=HEADERS)   ## To fix 406 Error
         if resp.status_code >= 400:
             return "", ""
         soup = BeautifulSoup(resp.text, "lxml")
@@ -276,6 +345,128 @@ def load_rss_sources(config_path: Path) -> List[Dict[str, Any]]:
         return []
 
 
+def load_github_api_sources(path: Path) -> list[dict]:
+    """Load GitHub API sources from github_api_sources.json.
+
+    Supported formats:
+    - list[dict]
+    - {"sources": list[dict]}
+
+    Each source dict should include:
+    - source_name (or name)
+    - api_url (or url)  # GitHub REST API endpoint returning JSON list
+    Optional:
+    - enabled (default True)
+    """
+    if not path.exists():
+        return []
+
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if isinstance(data, dict) and isinstance(data.get("sources"), list):
+        items = data["sources"]
+    elif isinstance(data, list):
+        items = data
+    else:
+        raise ValueError(f"Unexpected github_api_sources.json structure at {path}")
+
+    out: list[dict] = []
+    for s in items:
+        if not isinstance(s, dict):
+            continue
+        if s.get("enabled", True) is False:
+            continue
+
+        source_name = (s.get("source_name") or s.get("name") or "").strip()
+        api_url = (s.get("api_url") or s.get("url") or "").strip()
+        if not source_name or not api_url:
+            continue
+
+        out.append({**s, "source_name": source_name, "api_url": api_url})
+    return out
+
+
+def fetch_github_api_json(
+    session: requests.Session,
+    api_url: str,
+    *,
+    token: str | None = None,
+    timeout: int = 30,
+):
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "rss-event-collector",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    resp = session.get(api_url, headers=headers, timeout=timeout)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def github_item_to_event(
+    *,
+    source_name: str,
+    api_url: str,
+    item: dict,
+    fetch_html: bool,
+    session: requests.Session,
+    body_max_chars: int,
+) -> dict:
+    """Convert a GitHub API item (release/issue/pr) into our canonical event dict."""
+
+    title = (item.get("name") or item.get("title") or item.get("tag_name") or "").strip()
+    link = (item.get("html_url") or "").strip()
+    guid = str(item.get("id") or item.get("node_id") or link or title)
+
+    published_at = (
+        item.get("published_at")
+        or item.get("created_at")
+        or item.get("updated_at")
+        or ""
+    )
+
+    page_title = ""
+    page_excerpt = ""
+    body_text_raw = ""
+    if fetch_html and link:
+        page_title, page_excerpt = fetch_article_title_and_excerpt(session, link)
+        body_text_raw = fetch_article_full_body(session, link, max_chars=body_max_chars)
+
+    description_raw = (item.get("body") or item.get("description") or "").strip()
+
+    event_id = stable_event_id(
+        source_name=source_name,
+        guid=guid,
+        link=link or api_url,
+        published_at=published_at,
+        title=title,
+    )
+
+    return {
+        "event_id": event_id,
+        "source_name": source_name,
+        "feed_url": api_url,
+        "link": link,
+        "guid": guid,
+        "published_at": published_at,
+        "published_at_source": "github_api",
+        "title_raw": title,
+        "description_raw": description_raw,
+        "content_raw": "",
+        "page_title_raw": page_title,
+        "page_excerpt_raw": page_excerpt,
+        "body_text_raw": body_text_raw,
+        "created_at": datetime.now(UTC).isoformat(),
+        "raw_entry": {
+            "title": title,
+            "link": link,
+            "id": guid,
+            "published": published_at,
+        }
+    }
+
 def entry_content_raw(entry: dict) -> str:
     """
     Extract HTML-ish content from a feedparser entry.
@@ -323,7 +514,8 @@ def collect_feed_events(
     logger.info(f"{progress_str}Processing RSS feed: {source_name} ({feed_url})")
     try:
         # Fetch feed with timeout to prevent hanging on unresponsive servers
-        resp = session.get(feed_url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        #resp = session.get(feed_url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
+        resp = request_with_403_fallback(session, feed_url, timeout=timeout, headers=HEADERS)   ## To fix 406 Error
         resp.raise_for_status()
         feed = feedparser.parse(resp.content)
     except requests.exceptions.Timeout:
@@ -454,6 +646,11 @@ def main() -> None:
     ap.add_argument("--fetch-1000", action="store_true", help="Fetch article body but limit to 1,000 chars (default: 15,000 chars)")
     ap.add_argument("--feed-timeout", type=int, default=30, help="Feed fetch timeout in seconds (default: 30)")
     ap.add_argument("--min-published-date", type=str, default=None, help="Only include items with published_at >= this date (YYYY-MM-DD). Default: 30 days ago (UTC).")
+
+    ap.add_argument("--github-api-sources", type=str, default=str(GITHUB_API_SOURCES_PATH),
+                    help="Path to github_api_sources.json (GitHub REST API endpoints). If missing, GitHub API ingestion is skipped.")
+    ap.add_argument("--github-token", type=str, default=os.getenv("GITHUB_TOKEN", ""),
+                    help="Optional GitHub token (or set env var GITHUB_TOKEN) to avoid rate limits.")
     args = ap.parse_args()
 
     # Determine published-date cutoff (UTC). Default is 30 days ago at 00:00:00.
@@ -475,27 +672,23 @@ def main() -> None:
 
     all_events: List[Dict[str, Any]] = []
     with requests.Session() as session:
-        # Filter sources based on enabled status and ignore list
-        filtered_sources = []
-        for s in sources:
-            if not bool(s.get("enabled", True)):
-                continue
-            source_type = str(s.get("source_type") or "")
-            if IGNORE_SOURCE_TYPE and source_type == IGNORE_SOURCE_TYPE:
-                continue
-            filtered_sources.append(s)
+        configure_session(session)
+        total_sources = len([s for s in sources if bool(s.get("enabled", True))])
         
-        total_sources = len(filtered_sources)
-        current_index = 0
-        
-        for src in filtered_sources:
-            name = str(src.get("name") or "")
-            url = str(src.get("url") or "")
-            source_type = str(src.get("source_type") or "")
+        # --- Parallel RSS Processing (max_workers=5) ---
+        enabled_sources = [
+            (
+                str(src.get("name") or ""),
+                str(src.get("url") or ""),
+                str(src.get("source_type") or "")
+            )
+            for src in sources
+            if bool(src.get("enabled", True))
+        ]
 
-            current_index += 1
-
-            all_events.extend(collect_feed_events(
+        def _process_wrapper(args_tuple):
+            name, url, source_type = args_tuple
+            return collect_feed_events(
                 session=session,
                 source_name=name,
                 feed_url=url,
@@ -505,9 +698,78 @@ def main() -> None:
                 min_published_dt=min_published_dt,
                 timeout=args.feed_timeout,
                 body_max_chars=1000 if args.fetch_1000 else 15000,
-                progress_index=current_index,
-                progress_total=total_sources,
-            ))
+                progress_index=0,
+                progress_total=0,
+            )
+
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            futures = [executor.submit(_process_wrapper, src) for src in enabled_sources]
+
+            for future in as_completed(futures):
+                try:
+                    result = future.result()
+                    if result:
+                        all_events.extend(result)
+                except Exception as e:
+                    logger.warning(f"Error in threaded feed processing: {e}")
+
+    # -----
+    # GitHub API sources (JSON) ingestion
+    # -----
+    github_api_path = Path(args.github_api_sources)
+    github_token = args.github_token.strip() or None
+
+    github_sources = []
+    try:
+        github_sources = load_github_api_sources(github_api_path)
+    except Exception as e:
+        logger.warning(f"Failed to load GitHub API sources from {github_api_path}: {e}")
+
+    if github_sources:
+        logger.info(f"Processing GitHub API sources: {len(github_sources)}")
+        for i, s in enumerate(github_sources, start=1):
+            source_name = s.get("source_name", "")
+            api_url = s.get("api_url", "")
+            if not source_name or not api_url:
+                continue
+
+            logger.info(f"[GITHUB {i}/{len(github_sources)}] {source_name} ({api_url})")
+            try:
+                data = fetch_github_api_json(session, api_url, token=github_token, timeout=args.feed_timeout)
+                if isinstance(data, dict) and isinstance(data.get("items"), list):
+                    items = data["items"]
+                elif isinstance(data, list):
+                    items = data
+                else:
+                    logger.warning(f"Unexpected GitHub API response shape for {source_name}: {type(data)}")
+                    continue
+
+                new_count = 0
+                old_count = 0
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    published_at = (item.get("published_at") or item.get("created_at") or item.get("updated_at") or "")
+                    dt = parse_dt_utc(published_at) if published_at else None
+                    if dt and dt < min_published_dt:
+                        old_count += 1
+                        continue
+
+                    all_events.append(
+                        github_item_to_event(
+                            source_name=source_name,
+                            api_url=api_url,
+                            item=item,
+                            fetch_html=args.fetch_html,
+                            session=session,
+                            body_max_chars=1000 if args.fetch_1000 else 15000,
+                        )
+                    )
+                    new_count += 1
+
+                logger.info(f"Collected {new_count} items from {source_name} (skipped {old_count} older than min date)")
+            except Exception as e:
+                logger.warning(f"GitHub API request error for {source_name}: {e}")
 
     if args.dedupe:
         all_events = dedupe_events(all_events)
