@@ -59,9 +59,9 @@
           "target_company": "target_company",
           "sources": "sources",
           "event_ids": "event_ids",
-	  "filter_chain": "filter_chain",
-	  "filter_sector": "filter_sector",
-	  "filter_seeking": "filter_seeking"
+          "filter_chain": "filter_chain",
+          "filter_sector": "filter_sector",
+          "filter_seeking": "filter_seeking"
         }
       },
       "filters": {
@@ -101,8 +101,8 @@
     "Frontend": {
       "homePage": "/home/webmain/htdocs/staging.calyxonai.com/index.html",
       "homePageDir": "/home/webmain/htdocs/staging.calyxonai.com/Home",
-      "authPage": "/home/webmain/htdocs/staging.calyxonai.com/auth.html",
-      "authPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Auth",
+      "pricingPage": "/home/webmain/htdocs/staging.calyxonai.com/pricing.html",
+      "pricingPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Pricing",
       "dashboardPage": "/home/webmain/htdocs/staging.calyxonai.com/dashboard.html",
       "dashboardPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Dashboard"
     }

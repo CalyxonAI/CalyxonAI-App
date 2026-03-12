@@ -11,34 +11,34 @@ const htmlReplace = {
   script: fs.readFileSync(path.join(homePageComponents, "script.js")),
   // Components
   navbar: fs.readFileSync(
-    path.join(homePageComponents, "Components/navbar.html")
+    path.join(homePageComponents, "Components/navbar.html"),
   ),
   hero_section: fs.readFileSync(
-    path.join(homePageComponents, "Components/hero.html")
+    path.join(homePageComponents, "Components/hero.html"),
   ),
   features_section: fs.readFileSync(
-    path.join(homePageComponents, "Components/features.html")
+    path.join(homePageComponents, "Components/features.html"),
   ),
   how_it_works_section: fs.readFileSync(
-    path.join(homePageComponents, "Components/how-it-works.html")
+    path.join(homePageComponents, "Components/how-it-works.html"),
   ),
-  sample_opportunities_sections: fs.readFileSync(
-    path.join(homePageComponents, "Components/sample-opportunities.html")
+  from_where_opps_section: fs.readFileSync(
+    path.join(homePageComponents, "Components/from-where-opps.html"),
   ),
-  pricing_section: fs.readFileSync(
-    path.join(homePageComponents, "Components/pricing.html")
+  start_searching_section: fs.readFileSync(
+    path.join(homePageComponents, "Components/start-searching.html"),
   ),
   footer: fs.readFileSync(
-    path.join(homePageComponents, "Components/footer.html")
+    path.join(homePageComponents, "Components/footer.html"),
   ),
   "signup-modal": fs.readFileSync(
-    path.join(homePageComponents, "Components/signup-modal.html")
+    path.join(homePageComponents, "Components/signup-modal.html"),
   ),
   "login-modal": fs.readFileSync(
-    path.join(homePageComponents, "Components/login-modal.html")
+    path.join(homePageComponents, "Components/login-modal.html"),
   ),
   "t&c-modal": fs.readFileSync(
-    path.join(homePageComponents, "Components/t&c-modal.html")
+    path.join(homePageComponents, "Components/t&c-modal.html"),
   ),
   // Constants
   getAvailCategoriesEndpoint: conf.apiEndpoints.other.getAvailiableCategories,
@@ -92,7 +92,7 @@ function renderHomePage() {
   //   )
   // );
   // html = html.replace(
-  //   "[[sample_opportunities_sections]]",
+  //   "[[from_where_opps_section]]",
   //   fs.readFileSync(
   //     fs.readFileSync(path.join(homePageComponents, "Components/sample-opportunities.html")),
   //     "utf8"
