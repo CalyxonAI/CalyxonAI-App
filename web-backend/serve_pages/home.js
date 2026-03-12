@@ -23,7 +23,7 @@ const htmlReplace = {
     path.join(homePageComponents, "Components/how-it-works.html"),
   ),
   from_where_opps_section: fs.readFileSync(
-    path.join(homePageComponents, "Components/from-where-opps.html"),
+    path.join(homePageComponents, "Components/where-from-opps.html"),
   ),
   start_searching_section: fs.readFileSync(
     path.join(homePageComponents, "Components/start-searching.html"),
