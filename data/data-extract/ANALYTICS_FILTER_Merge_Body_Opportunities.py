@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 ANALYTICS_Merge_Fields_Oppor.py
 
@@ -91,20 +91,17 @@ def load_events_body_text(events_file_path: Path) -> Dict[str, str]:
                 try:
                     event = json.loads(line)
                     event_id = str(event.get("event_id") or "").strip()
-                    page_excerpt = str(event.get("page_excerpt_raw") or "").strip()
-                    if not page_excerpt:
-                        for key in (
-                            "body_text_raw",
-                            "body_text",
-                            "rss_summary_text",
-                            "description_raw",
-                            "content_raw",
-                            "summary_html",
-                        ):
-                            candidate = str(event.get(key) or "").strip()
-                            if candidate:
-                                page_excerpt = candidate
-                                break
+                    page_excerpt = ""
+                    for key in (
+                        "body_text",
+                        "content_raw",
+                        "description_raw",
+                        "page_excerpt_raw",
+                    ):
+                        candidate = str(event.get(key) or "").strip()
+                        if candidate:
+                            page_excerpt = candidate
+                            break
                     if event_id and page_excerpt:
                         body_text_map[event_id] = page_excerpt
                 except json.JSONDecodeError:
@@ -469,3 +466,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+

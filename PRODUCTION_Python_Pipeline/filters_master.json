@@ -29,7 +29,7 @@
       "id": 4,
       "filter_type": "chain",
       "name": "Cosmos",
- 	  "filter_text_id": "chain-cos",
+ 	  "filter_text_id": "chain-cosmos",
 	  "enabled": true,
       "definition": "Opportunity within Cosmos ecosystem, IBC, appchains, IBC-connected chains, or Cosmos SDK-based projects"
     },
@@ -37,7 +37,7 @@
       "id": 5,
       "filter_type": "chain",
       "name": "Bitcoin",
-	  "filter_text_id": "chain-bit",
+	  "filter_text_id": "chain-BTC",
       "enabled": true,
       "definition": "Opportunity related to Bitcoin, Lightning, Ordinals, or L1 or Bitcoin-native L2s"
     },
@@ -53,7 +53,7 @@
       "id": 7,
       "filter_type": "chain",
       "name": "Other",
-	  "filter_text_id": "chain-oth",
+	  "filter_text_id": "chain-other",
       "enabled": true,
       "definition": "Any chain or ecosystem, e.g. Cardano, XRP, Aptos, Sui, Tezos, NEAR, Algorand, TON, Flow that are not covered in already defined chain filters"
     },
@@ -110,7 +110,7 @@
       "id": 14,
       "filter_type": "sector",
       "name": "Other",
-	  "filter_text_id": "sect-oth",	  
+	  "filter_text_id": "sect-other",	  
       "enabled": true,
       "definition": "An opportunity that does not fit any already defined sector filters."
     },
@@ -166,7 +166,7 @@
     {
       "id": 21,
       "filter_type": "seeking",
-      "name": "AI / Data Infra",
+      "name": "AI",
 	  "filter_text_id": "seek-ai",	
       "enabled": true,
       "definition": "Target is seeking AI models, AI infrastructure providers, or machine learning data services"
@@ -207,7 +207,7 @@
       "id": 26,
       "filter_type": "seeking",
       "name": "Other",
-	  "filter_text_id": "seek-oth",	
+	  "filter_text_id": "seek-other",	
       "enabled": true,
       "definition": "Opportunity seeking a service or partner type but does not fit any already defined seeking filters."
     }

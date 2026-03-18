@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Preprocess_AI.py
 
@@ -13,7 +13,7 @@ Context / current usage
 - Opportunity qualification & categorization are handled by a separate multi-agent program ("Opportunity Matcher").
 - This script therefore does NOT attempt to decide opportunity vs non-opportunity, and does NOT categorize.
 - It enriches *all* events with:
-    - ai_summary (2–3 sentence summary)
+    - ai_summary (2â€“3 sentence summary)
     - ai_enrichment (event_type, entities, key_points, why_it_matters, contact_leads, etc.)
 
 Defaults (no CLI required)
@@ -207,7 +207,7 @@ def safe_truncate(text: str, max_chars: int) -> str:
         return ""
     if len(text) <= max_chars:
         return text
-    return text[: max_chars - 1] + "…"
+    return text[: max_chars - 1] + "â€¦"
 
 
 def smart_truncate(text: str, max_chars: int) -> str:
@@ -224,15 +224,15 @@ def smart_truncate(text: str, max_chars: int) -> str:
         cut = cut[: m.start()]
     cut = cut.rstrip()
     if not cut:
-        return text[: max_chars - 1] + "…"
-    return cut + "…"
+        return text[: max_chars - 1] + "â€¦"
+    return cut + "â€¦"
 
 
 _SENT_SPLIT_RE = re.compile(r"(?<=[\.!\?])\s+")
 
 
 def finalize_ai_summary(raw_summary: str, enrichment: Dict[str, Any], max_chars: int) -> str:
-    """Ensure 2–3 sentences and length cap; fallback if missing."""
+    """Ensure 2â€“3 sentences and length cap; fallback if missing."""
     raw = (raw_summary or "").strip()
     if not raw:
         return "No AI Response"
@@ -491,6 +491,7 @@ def extract_fields(item: Dict[str, Any]) -> Dict[str, Any]:
         or ""
     )
     content_raw = item.get("content_raw") or item.get("content") or item.get("content:encoded") or ""
+    body_text_raw = item.get("body_text_raw") or ""
 
     published_any = (
         item.get("published_at")
@@ -508,6 +509,7 @@ def extract_fields(item: Dict[str, Any]) -> Dict[str, Any]:
         "title_raw": title_raw,
         "description_raw": description_raw,
         "content_raw": content_raw,
+        "body_text_raw": body_text_raw,
         "published_any": published_any,
         "source": source,
         "link": link,
@@ -625,6 +627,7 @@ def clean_one_item(
     title_raw = str(fields["title_raw"] or "")
     description_raw = str(fields["description_raw"] or "")
     content_raw = str(fields["content_raw"] or "")
+    body_text_raw = str(fields["body_text_raw"] or "")
     source = str(fields["source"] or "")
     link = str(fields["link"] or "")
     guid = str(fields["guid"] or "")
@@ -637,12 +640,20 @@ def clean_one_item(
     title_text = normalize_text(html_to_text(title_raw), max_chars=400)
     summary_text = normalize_text(html_to_text(description_raw), max_chars=1200)
 
-    body_text = normalize_text(html_to_text(content_raw), max_chars=max_body_chars)
+    content_body_text = normalize_text(html_to_text(content_raw), max_chars=max_body_chars)
+    body_text_raw_clean = normalize_text(html_to_text(body_text_raw), max_chars=max_body_chars)
+    description_body_text = normalize_text(html_to_text(description_raw), max_chars=max_body_chars)
+
+    body_text = content_body_text
+    if len(content_body_text) < 400:
+        fallback_candidates = [body_text_raw_clean, description_body_text]
+        if all(len(candidate) >= 400 for candidate in fallback_candidates):
+            body_text = max(fallback_candidates, key=len)
+        elif not content_body_text and any(fallback_candidates):
+            body_text = max(fallback_candidates, key=len)
+
     if len(body_text) > max_body_chars:
         body_text = body_text[:max_body_chars]
-
-    if not body_text and summary_text and len(summary_text) > 600:
-        body_text = summary_text
 
     categorization_text = build_categorization_text(
         title_text=title_text,
@@ -1695,3 +1706,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+

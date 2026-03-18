@@ -290,8 +290,7 @@ def confidence_html(conf) -> str:
         return "<span>Confidence: —</span>"
 
     pct_val = round(v * 100)
-    color = "#44BD85" if pct_val >= 80 else "#DF983B"
-    return f"<span style='font-weight:700;color:{color};'>Confidence: {pct_val}%</span>"
+    return f"<span style='font-weight:700;color:#28B890;'>Confidence: {pct_val}%</span>"
 
 
 
@@ -300,20 +299,20 @@ def confidence_html(conf) -> str:
 # -----------------------
 # Email styling constants
 # -----------------------
-PURPLE = "#9900FF"
-ORANGE = "#FF9900"
+PURPLE = "#28B890"
+ORANGE = "#38BDF8"
 CYAN = "#00FFFF"
 TEXT = "#111827"
 MUTED = "#6B7280"
 BORDER = "#E5E7EB"
-BG = "#FFFFFF"
+BG = "#f3f3f3"
 
 
 # -----------------------
 # HTML renderer (single column)
 # -----------------------
 def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
-    subject = f"Calyxon AI - Your Web3 Opportunity Report - {report_dt.isoformat()}"
+    subject = f"CalyxonAI - Your Web3 Opportunity Report - {report_dt.isoformat()}"
 
     parts = []
     parts.append(f"""\
@@ -328,7 +327,7 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
             <tr>
               <td style="padding:0 0 10px 0;">
                 <div style="font-size:26px;font-weight:700;line-height:1.2;">
-                  {esc("Calyxon AI - Your Web3 Opportunity Report")}
+                  {esc("CalyxonAI - Your Web3 Opportunity Report")}
                 </div>
                 <div style="margin-top:8px;font-size:14px;color:{MUTED};">
                   Report date: {esc(report_dt.isoformat())}
@@ -340,13 +339,13 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
               <td style="padding:18px 0 0 0;font-size:16px;line-height:1.6;">
                 <div>Dear {esc(first_name)},</div>
                 <div style="margin-top:10px;">
-                  Here is your latest Calyxon AI opportunity report based on your selected information categories.
+                  Here is your latest CalyxonAI opportunity report based on your selected information categories.
                 </div>
                 <div style="margin-top:10px;">
                   Below you’ll find the most relevant partnership, integration, and other opportunities identified across the Web3 ecosystem.
                 </div>
                 <div style="margin-top:10px;">
-                  Each opportunity links to full context and source material inside your Calyxon AI dashboard.
+                  Each opportunity links to full context and source material inside your CalyxonAI dashboard.
                 </div>
               </td>
             </tr>
@@ -494,11 +493,11 @@ def build_email_html(report_dt: date, first_name: str, categories, rows_by_cat):
                 </div>
                 <div style="margin-top:10px;font-size:14px;line-height:1.6;">
                   <a href="{esc(DASHBOARD_URL)}" style="color:{ORANGE};font-weight:700;text-decoration:none;">
-                    Go to your Calyxon AI Dashboard
+                    Go to your CalyxonAI Dashboard
                   </a>
                 </div>
                 <div style="margin-top:14px;font-size:12px;color:{MUTED};line-height:1.5;">
-                  © {report_dt.year} Calyxon AI — Opportunity Intelligence for Web3 Teams
+                  © {report_dt.year} CalyxonAI — Actionable Partnership Leads for Web3 Teams
                 </div>
               </td>
             </tr>
@@ -545,9 +544,9 @@ class SmtpSession:
         msg["Subject"] = subject
 
         text_fallback = (
-            "Calyxon AI - Your Web3 Opportunity Report\n\n"
+            "CalyxonAI - Your Web3 Opportunity Report\n\n"
             "Your email client does not support HTML.\n"
-            f"Please view this report in the Calyxon AI dashboard: {DASHBOARD_URL}"
+            f"Please view this report in the CalyxonAI dashboard: {DASHBOARD_URL}"
         )
         msg.attach(MIMEText(text_fallback, "plain", "utf-8"))
         msg.attach(MIMEText(html_body, "html", "utf-8"))
@@ -668,4 +667,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

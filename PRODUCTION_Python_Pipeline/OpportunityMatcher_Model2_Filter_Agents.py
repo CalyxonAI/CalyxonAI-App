@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """OpportunityMatcher_EventCentric_UPDATED.py
 
 Purpose
@@ -560,9 +560,9 @@ def enforce_verbatim_snippet(snippet: Optional[str], max_words: int = 20) -> Opt
 
 
 
-def slice_body_for_gatekeeper(desc: Optional[str], head: int = 3500, tail: int = 1500) -> str:
+def slice_body_for_gatekeeper(desc: Optional[str], head: int = 4000, tail: int = 2000) -> str:
     """Return first `head` + last `tail` characters of desc for Gatekeeper grounding.
-    Total default size = 5,000 chars (3,500 head + 1,500 tail), preserving top context and bottom intake/contact lines.
+    Total default size = 6,000 chars (4,000 head + 2,000 tail), preserving top context and bottom intake/contact lines.
     If desc is shorter than head+tail, return as-is.
     """
     s = (desc or "")
@@ -705,7 +705,7 @@ DEFAULT_MIN_CONFIDENCE = 0.60
 
 # Time horizon (weeks) used across ALL agent prompts; overridden by CLI flag --time-horizon-weeks
 TIME_HORIZON_WEEKS = 12
-TIME_HORIZON_STR = "1–12 weeks"
+TIME_HORIZON_STR = "1â€“12 weeks"
 MAX_OPENAI_RETRIES = 3
 OPENAI_RETRY_BACKOFF = 3.0
 
@@ -1391,7 +1391,7 @@ MINIMUM EVIDENCE TO PASS (must have >=1 and include a verbatim snippet):
 - support_added_with_bd_action: new support/feature added AND an explicit BD action surface (partners/integrators/vendors encouraged)
 
 IMPORTANT DISAMBIGUATION (reduce 'grant' inflation):
-- Venture funding rounds, fund closes, M&A rumors, “raises $X”, “Series A/B”, “launches fund” are NOT grants/RFP.
+- Venture funding rounds, fund closes, M&A rumors, â€œraises $Xâ€, â€œSeries A/Bâ€, â€œlaunches fundâ€ are NOT grants/RFP.
   These should be hard_exclusion=true unless the text includes an explicit external program/RFP/intake.
 
 For each event:
@@ -1476,7 +1476,7 @@ NON-NEGOTIABLE RULES:
 1) You are ONLY given events that already passed Gatekeeper.
 2) Your output MUST follow the required schema fields.
 3) evidence_snippet MUST be verbatim (use the provided gate.evidence_snippet; do not invent).
-   - Keep evidence_snippet SHORT (≈10–20 words) and directly supportive of the claim.
+   - Keep evidence_snippet SHORT (â‰ˆ10â€“20 words) and directly supportive of the claim.
 
 3.5) evidence_type MUST match gate.evidence_type for the supporting event(s); do not invent new evidence types.
 4) recommended_action is ONLY allowed when is_opportunity=true and must be grounded in evidence_snippet.
@@ -1577,8 +1577,8 @@ def call_critic(
 
 Your job is to enforce the client rules:
                 %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s
-- If the item looks like hard exclusion content (price moves / macro / opinion / market recap) → DISCARD.
-- If is_opportunity=true but the minimal evidence type is not genuinely present → DISCARD.
+- If the item looks like hard exclusion content (price moves / macro / opinion / market recap) â†’ DISCARD.
+- If is_opportunity=true but the minimal evidence type is not genuinely present â†’ DISCARD.
 
 For each opportunity:
 - status: keep | reframe | discard
@@ -1590,11 +1590,11 @@ Be strict: prefer DISCARD over weak REFRAME.
 
 REALISM / REACHABILITY HARD RULE (PILOT-CRITICAL):
 - If you cannot plausibly imagine this opportunity receiving a reply from a
-  partnerships / business development inbox within ~{TIME_HORIZON_WEEKS} weeks → DISCARD.
+  partnerships / business development inbox within ~{TIME_HORIZON_WEEKS} weeks â†’ DISCARD.
 
 TIME HORIZON (NON-NEGOTIABLE):
 - The opportunity must be actionable within {TIME_HORIZON_STR}.
-- If the best realistic next step is likely >{TIME_HORIZON_WEEKS} weeks away, or timing is speculative/unclear → DISCARD.
+- If the best realistic next step is likely >{TIME_HORIZON_WEEKS} weeks away, or timing is speculative/unclear â†’ DISCARD.
 
 This includes (must discard):
 - Pitching mega-institutions or regulators without an explicit partner intake,
@@ -1603,12 +1603,12 @@ This includes (must discard):
 - PR announcements that do not expose a concrete integration, vendor, or partner motion.
 - SECONDARY INFERENCE opportunities: items inferred from a deal, expansion, funding,
   or partnership between other parties that do NOT themselves expose a new external
-  action surface for the target company (e.g., “Company A expands after AMD deal”).
+  action surface for the target company (e.g., â€œCompany A expands after AMD dealâ€).
 
 FINAL GROUNDING REQUIREMENT (NON-NEGOTIABLE):
 - The recommended_action MUST be explicitly justified by a specific phrase or sentence
   in the evidence_snippet. If you cannot point to the exact words in the snippet that
-  justify the outreach → DISCARD.
+  justify the outreach â†’ DISCARD.
 
 This rule OVERRIDES phrasing quality, novelty, confidence, and sub-scores.
 
@@ -2067,9 +2067,9 @@ def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
     """Deduplicate opportunities.
 
     Client feedback: duplicates erode pilot credibility. We dedupe more aggressively and later (post-structuring):
-    1) Exact/near-exact duplicates by overlapping event_ids (any overlap) → keep highest confidence.
-    2) Fallback key by (target_company + normalized title) → keep highest confidence.
-    3) Strong key by (target_company + primary category + evidence_type + normalized action) → keep highest confidence.
+    1) Exact/near-exact duplicates by overlapping event_ids (any overlap) â†’ keep highest confidence.
+    2) Fallback key by (target_company + normalized title) â†’ keep highest confidence.
+    3) Strong key by (target_company + primary category + evidence_type + normalized action) â†’ keep highest confidence.
     """
     if not opps:
         return []
@@ -2112,7 +2112,7 @@ def dedupe_opportunities(opps: List[Opportunity]) -> List[Opportunity]:
 
 
 # ---------------------------
-# Finalizer (post-processing) — keep 5-agent logic intact
+# Finalizer (post-processing) â€” keep 5-agent logic intact
 # ---------------------------
 
 def _tokenize_simple(text: str) -> List[str]:
@@ -2590,7 +2590,7 @@ def process_events_batch(
                     o["confidence"] = conf
                     refined_keep.append(o)
                 final_items = refined_keep
-                print(f"→ {len(final_items)}")
+                print(f"-> {len(final_items)}")
             except Exception as e:
                 print(f"FAILED ({e})")
 
@@ -2685,7 +2685,7 @@ def process_events_batch(
                 who_to_contact=ro.get("who_to_contact"),
                 suggested_outreach_angle=recommended_action,
                 categories=validated_categories,
-                # 👇 Set deterministic fallback here
+                # ðŸ‘‡ Set deterministic fallback here
                 filter_chain="chain-oth",
                 filter_sector="sect-oth",
                 filter_seeking="seek-oth",
@@ -2845,8 +2845,8 @@ def main() -> int:
         "--time-horizon-weeks",
         type=int,
         default=12,
-        choices=[10, 12, 20, 25, 30],
-        help="Time horizon (in weeks) enforced across ALL agent prompts (1–N weeks). Allowed: 10, 12, 20, 25, 30.",
+        choices=[2, 4, 10, 12, 20, 25, 30],
+        help="Time horizon (in weeks) enforced across ALL agent prompts (1â€“N weeks). Allowed: 2, 4, 10, 12, 20, 25, 30.",
     )
     parser.add_argument(
         "--candidate-mode",
@@ -2861,7 +2861,7 @@ def main() -> int:
     horizon_weeks = int(args.time_horizon_weeks)
     global TIME_HORIZON_WEEKS, TIME_HORIZON_STR
     TIME_HORIZON_WEEKS = horizon_weeks
-    TIME_HORIZON_STR = f"1–{horizon_weeks} weeks"
+    TIME_HORIZON_STR = f"1â€“{horizon_weeks} weeks"
 
     # Candidate mode tuning
     if args.candidate_mode == "expanded":
@@ -3008,7 +3008,7 @@ def main() -> int:
     )
 
     elapsed = time.time() - script_start_time
-    print(f"\n[OpportunityMatcher] COMPLETE — Total opportunities saved: {total}")
+    print(f"\n[OpportunityMatcher] COMPLETE Total opportunities saved: {total}")
     print(f"[OpportunityMatcher] Execution time: {elapsed:.2f}s ({elapsed/60:.2f} minutes)")
 
     tracker.print_summary()
@@ -3018,3 +3018,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
