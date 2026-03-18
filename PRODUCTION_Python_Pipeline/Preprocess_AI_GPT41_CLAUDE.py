@@ -839,7 +839,7 @@ def build_categorization_text(title_text: str, summary_text: str, body_text: str
 def iter_items_from_file(path: Path) -> Iterable[Dict[str, Any]]:
     suffix = path.suffix.lower()
     if suffix == ".jsonl":
-        with path.open("r", encoding="utf-8") as f:
+        with path.open("r", encoding="utf-8-sig") as f:
             for line in f:
                 s = line.strip()
                 if not s:
@@ -848,7 +848,7 @@ def iter_items_from_file(path: Path) -> Iterable[Dict[str, Any]]:
                 if isinstance(obj, dict):
                     yield obj
     elif suffix == ".json":
-        with path.open("r", encoding="utf-8") as f:
+        with path.open("r", encoding="utf-8-sig") as f:
             data = json.load(f)
         if isinstance(data, list):
             for obj in data:

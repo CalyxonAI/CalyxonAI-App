@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-Deduplicate opportunities by Event ID (pipe-delimited) and write winners to opportunities_unique.
+Deduplicate opportunities by Event ID (pipe-delimited) and write winners to opportunities_unique_filter.
 
 UPDATED RULE (per your latest requirement)
 ------------------------------------------
 - Dedupe key is the COMPLETE SET of event IDs found in event_ids (pipe-delimited).
 - If the complete set repeats with different opportunities, keep ONE best one:
   1) higher confidence
-  2) newer time_found
-  3) lexicographically smaller opportunity_id (UUID string)
+  2) lower bd_weeks (more immediate horizon)
+  3) newer time_found
+  4) lexicographically smaller opportunity_id (UUID string)
 
 Notes
 -----
@@ -23,7 +24,7 @@ The CSV must have columns: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_S
 
 Optional CLI
 ------------
---truncate-target   : TRUNCATE opportunities_unique before writing
+--truncate-target   : TRUNCATE opportunities_unique_filter before writing
 --dry-run           : do not write; only print counts
 """
 
@@ -280,6 +281,7 @@ def llm_company_level_dedupe(
                 "event_id": str(o.get("event_id") or ""),
                 "target_company": str(o.get("target_company") or ""),
                 "confidence": float(o.get("confidence") or 0),
+                "bd_weeks": int(o.get("bd_weeks") or 0),
                 "opportunity_title": str(o.get("opportunity_title") or o.get("title") or ""),
                 "opportunity_description": str(o.get("opportunity_description") or o.get("description") or ""),
                 "source": str(o.get("source") or o.get("event_source") or ""),
@@ -288,15 +290,55 @@ def llm_company_level_dedupe(
         )
 
     system = (
-        "You are a Web3 business-development analyst performing final de-duplication of BD opportunities. "
-        "Within a single target_company, decide whether multiple items are actually the same actionable opportunity "
-        "(same program / RFP / partnership onboarding / grant round / integration call-to-action), even if they come "
-        "from different sources or different event_ids.\n\n"
-        "Rules:\n"
-        "1) Only mark as duplicates if a BD person would take the same outreach/action for both items.\n"
-        "2) If they are different initiatives (different programs, products, grants, timelines, regions, or ask), keep both.\n"
-        "3) When duplicates exist, keep the one with the highest confidence score; if tie, keep the one with clearer title/description.\n"
-        "4) Output must be valid JSON (return only JSON)."
+        "You are a Web3 BD analyst performing final deduplication of business development opportunities.\n\n"
+
+        "Your job is to identify opportunities that represent the SAME ACTIONABLE BD MOTION and keep only the best version.\n\n"
+
+        "PRIMARY USE CASE � Cross-horizon duplicates:\n"
+        "The same opportunity may have been generated multiple times across different BD horizon passes "
+        "(e.g. 1-10 weeks, 1-20 weeks, 1-30 weeks) with slightly different titles or framing. "
+        "These are duplicates if a BD person would send the same outreach email for both.\n\n"
+
+        "SECONDARY USE CASE � Cross-source duplicates:\n"
+        "The same real-world event may have been scraped from two different sources, generating two opportunities "
+        "with different titles, event_ids, or source references. These are duplicates if the underlying "
+        "action surface is identical.\n\n"
+
+        "SAME ACTION TEST � mark as duplicate if ALL of the following are true:\n"
+        "1) Same target_company (or same DAO / ecosystem entity, even if named slightly differently).\n"
+        "2) Same action surface: the BD team would send the same outreach email, apply to the same program, "
+        "or contact the same team about the same opportunity.\n"
+        "3) Same time window: both opportunities are actionable in the same general period "
+        "(do not deduplicate a 10-week and a 30-week opportunity if the earlier one has a genuine deadline "
+        "and the later one is a different phase of the same program).\n\n"
+
+        "DIFFERENT INITIATIVE � keep both if ANY of the following are true:\n"
+        "- Different programs, products, grant rounds, or RFPs (even at the same company).\n"
+        "- Different regions, timelines, or eligibility criteria.\n"
+        "- A BD person would write different outreach emails for each.\n\n"
+
+        "WINNER SELECTION � when duplicates are identified, keep the version that is:\n"
+        "1) Highest confidence score (primary criterion).\n"
+        "2) Clearest, most specific title and description (secondary criterion).\n"
+        "3) Shortest BD horizon / most immediately actionable (tertiary criterion � prefer 10w over 20w over 30w if tied).\n\n"
+
+        "OUTPUT RULES:\n"
+        "- Return valid JSON only. No explanations outside the JSON.\n"
+        "- For each duplicate group, output one decision object.\n"
+        "- If no duplicates are found, return an empty decisions array.\n"
+        "- Do not mark opportunities as duplicates speculatively. If in doubt, keep both.\n\n"
+
+        "OUTPUT SCHEMA:\n"
+        "{\n"
+        "  \"decisions\": [\n"
+        "    {\n"
+        "      \"duplicate_ids\": [\"id_to_discard_1\", \"id_to_discard_2\"],\n"
+        "      \"keep_id\": \"id_to_keep\",\n"
+        "      \"reason\": \"one sentence explaining why these are duplicates and why this version was kept\",\n"
+        "      \"confidence\": 0.0-1.0\n"
+        "    }\n"
+        "  ]\n"
+        "}"
     )
 
     user = (
@@ -363,6 +405,9 @@ class DatabaseManager:
                 who_to_contact,
                 suggested_outreach_angle,
                 categories,
+                filter_chain,
+                filter_sector,
+                filter_seeking,
                 time_found,
                 confidence,
                 tags,
@@ -371,19 +416,20 @@ class DatabaseManager:
                 event_ids,
                 event_titles,
                 event_url,
-                bd_weeks
-            FROM {self.schema}.opportunities_events_centric
+                bd_weeks,
+                opportunity_details
+            FROM {self.schema}.opportunities_filter
         """
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(q)
             return cur.fetchall()
 
-    def truncate_unique(self, target_table: str = "opportunities_unique") -> None:
+    def truncate_unique(self, target_table: str = "opportunities_unique_filter") -> None:
         q = f"TRUNCATE TABLE {self.schema}.{target_table}"
         with self.conn.cursor() as cur:
             cur.execute(q)
 
-    def upsert_unique(self, rows: List[Dict[str, Any]], target_table: str = "opportunities_unique") -> int:
+    def upsert_unique(self, rows: List[Dict[str, Any]], target_table: str = "opportunities_unique_filter") -> int:
         if not rows:
             return 0
 
@@ -396,6 +442,9 @@ class DatabaseManager:
                 who_to_contact,
                 suggested_outreach_angle,
                 categories,
+                filter_chain,
+                filter_sector,
+                filter_seeking,
                 time_found,
                 confidence,
                 tags,
@@ -404,7 +453,8 @@ class DatabaseManager:
                 event_ids,
                 event_titles,
                 event_url,
-                bd_weeks
+                bd_weeks,
+                opportunity_details
             )
             VALUES %s
             ON CONFLICT (opportunity_id) DO UPDATE SET
@@ -414,6 +464,9 @@ class DatabaseManager:
                 who_to_contact = EXCLUDED.who_to_contact,
                 suggested_outreach_angle = EXCLUDED.suggested_outreach_angle,
                 categories = EXCLUDED.categories,
+                filter_chain = EXCLUDED.filter_chain,
+                filter_sector = EXCLUDED.filter_sector,
+                filter_seeking = EXCLUDED.filter_seeking,
                 time_found = EXCLUDED.time_found,
                 confidence = EXCLUDED.confidence,
                 tags = EXCLUDED.tags,
@@ -422,7 +475,8 @@ class DatabaseManager:
                 event_ids = EXCLUDED.event_ids,
                 event_titles = EXCLUDED.event_titles,
                 event_url = EXCLUDED.event_url,
-                bd_weeks = EXCLUDED.bd_weeks
+                bd_weeks = EXCLUDED.bd_weeks,
+                opportunity_details = EXCLUDED.opportunity_details
         """
 
         values = [
@@ -434,6 +488,9 @@ class DatabaseManager:
                 r.get("who_to_contact"),
                 r.get("suggested_outreach_angle"),
                 r.get("categories"),
+                r.get("filter_chain"),
+                r.get("filter_sector"),
+                r.get("filter_seeking"),
                 r.get("time_found"),
                 r.get("confidence"),
                 r.get("tags"),
@@ -443,6 +500,7 @@ class DatabaseManager:
                 r.get("event_titles"),
                 r.get("event_url"),
                 r.get("bd_weeks"),
+                r.get("opportunity_details"),
             )
             for r in rows
         ]
@@ -476,6 +534,7 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
     for r in rows:
         opp_id = str(r["opportunity_id"])
         conf = float(r.get("confidence") or 0.0)
+        bd_weeks = int(r.get("bd_weeks") or 999999)
         tf = _parse_time_found(r.get("time_found"))
 
         key = _normalize_event_ids_set(r.get("event_ids"))
@@ -490,6 +549,7 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
             continue
 
         cur_conf = float(cur.get("confidence") or 0.0)
+        cur_bd_weeks = int(cur.get("bd_weeks") or 999999)
         cur_tf = _parse_time_found(cur.get("time_found"))
         cur_opp = str(cur["opportunity_id"])
 
@@ -497,11 +557,14 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
         if conf > cur_conf:
             better = True
         elif conf == cur_conf:
-            if tf > cur_tf:
+            if bd_weeks < cur_bd_weeks:
                 better = True
-            elif tf == cur_tf:
-                if opp_id < cur_opp:
+            elif bd_weeks == cur_bd_weeks:
+                if tf > cur_tf:
                     better = True
+                elif tf == cur_tf:
+                    if opp_id < cur_opp:
+                        better = True
 
         if better:
             winners[key] = r
@@ -512,6 +575,7 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
     unique_rows.sort(
         key=lambda x: (
             -(float(x.get("confidence") or 0.0)),
+            int(x.get("bd_weeks") or 999999),
             _parse_time_found(x.get("time_found")),
             str(x["opportunity_id"]),
         ),
@@ -526,7 +590,7 @@ def main() -> int:
     print("[Deduper] Starting dedupe job...")
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target-table", default="opportunities_unique", help="Target table for final unique opportunities (default: opportunities_unique)")
+    ap.add_argument("--target-table", default="opportunities_unique_filter", help="Target table for final unique opportunities (default: opportunities_unique_filter)")
     ap.add_argument("--truncate-target", action="store_true", help="TRUNCATE target table before insert")
     ap.add_argument("--dry-run", action="store_true", help="Do not write to DB; only print counts")
     ap.add_argument("--llm-dedupe", action="store_true", default=True, help="Enable LLM company-level dedupe (default: ON)")
@@ -557,7 +621,7 @@ def main() -> int:
     print(f"[Deduper] Connected to DB: host={host} port={port} db={dbname} schema={schema} user={user}")
 
     try:
-        print(f"[Deduper] Fetching opportunities from {schema}.opportunities_events_centric ...")
+        print(f"[Deduper] Fetching opportunities from {schema}.opportunities_filter ...")
         rows = db.fetch_all_opportunities()
         print(f"[Deduper] Fetched opportunities: {len(rows)}")
 
@@ -619,7 +683,7 @@ def main() -> int:
 
             tracker.print_summary()
 
-        print(f"[Deduper] Read rows: {len(rows)} from {schema}.opportunities_events_centric")
+        print(f"[Deduper] Read rows: {len(rows)} from {schema}.opportunities_filter")
         print(f"[Deduper] Unique winners: {len(unique_rows)} candidates for {schema}.{args.target_table}")
         print(f"[Deduper] Distinct event-id SET keys with winners: {len(set_map)}")
 
@@ -654,3 +718,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
