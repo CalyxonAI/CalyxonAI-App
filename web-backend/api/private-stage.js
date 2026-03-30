@@ -2,6 +2,7 @@
 common = require("../common/common.js");
 userSystem = require("./userSystem");
 getAvailOppors = require("./getAvailiableOpportunities");
+billing = require("./billing");
 
 const app = common.createApp();
 const conf = common.loadConf();
@@ -113,6 +114,33 @@ app.get(conf.apiEndpoints.other.getFilters, async (req, res) => {
     conf.database.tables.filters.columns,
     req.requestId,
   ]);
+});
+
+// Billing (Stripe Checkout)
+app.post(conf.apiEndpoints.billing.createCheckoutSession, async (req, res) => {
+  common.apiFunc(billing.createCheckoutSession, res, [
+    req.body,
+    req.cookies.session,
+    conf.other.sessionSecret,
+    pgPool,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
+    conf.stripe,
+    req.requestId,
+  ]);
+});
+
+app.post(conf.apiEndpoints.billing.stripeWebhook, async (req, res) => {
+  const signature = req.headers["stripe-signature"];
+  const response = await billing.handleStripeWebhook(
+    req.rawBody,
+    signature,
+    conf.stripe,
+    pgPool,
+    req.requestId,
+  );
+
+  res.status(response.status).json(response.body);
 });
 
 const PORT = conf.ports.apiPrivate || 4000;

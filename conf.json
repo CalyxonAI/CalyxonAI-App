@@ -90,6 +90,10 @@
       "getUser": "/api/private/user/getUser",
       "editUser": "/api/private/user/editUser"
     },
+    "billing": {
+      "createCheckoutSession": "/api/private/billing/createCheckoutSession",
+      "stripeWebhook": "/api/private/billing/stripeWebhook"
+    },
     "other": {
       "getOpportunities": "/api/private/getOpportunities",
       "getAvailiableCategories": "/api/private/getAvailiableCategories",
@@ -129,6 +133,16 @@
     "domain": "calyxonai.eu.auth0.com",
     "clientID": ".env/auth0_clientid",
     "clientSecret": ".env/auth0_clientSecret"
+  },
+  "stripe": {
+    "secretKey": ".env/stripe_secret_key",
+    "webhookSecret": ".env/stripe_webhook_secret",
+    "prices": {
+      "monthly": "price_1TFZoWHyZUEjrN5SPcnivpuz",
+      "annual": "price_1TGkqNHyZUEjrN5SX06BYE5h"
+    },
+    "successUrl": "https://staging.calyxonai.com/pricing?after=success",
+    "cancelUrl": "https://staging.calyxonai.com/pricing?after=error"
   },
   "other": {
     "sessionSecret": ".env/sessionSecret"
