@@ -31,7 +31,9 @@
           "name": "name",
           "company_name": "company_name",
           "website_url": "website_url",
-          "categories": "categories"
+          "categories": "categories",
+          "subscription": "subscription",
+          "subscriptionEndData": "subscription_end_date"
         }
       },
       "availiableCategories": {

@@ -148,6 +148,8 @@ app.post(conf.apiEndpoints.billing.stripeWebhook, async (req, res) => {
     signature,
     conf.stripe,
     pgPool,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
     req.requestId,
   );
 

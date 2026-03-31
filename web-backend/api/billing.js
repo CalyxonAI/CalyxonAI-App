@@ -5,6 +5,7 @@ const common = require("../common/common.js");
 const STRIPE_API_VERSION = "2026-02-25.clover";
 
 let stripeTablesReady = false;
+const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
 
 function appendSessionId(url) {
   if (!url) return url;
@@ -151,6 +152,64 @@ async function upsertStripeSubscription(pgPool, lookupField, lookupValue, data) 
   );
 }
 
+function normalizePlanInterval(interval) {
+  if (!interval) return null;
+  if (interval === "month") return "monthly";
+  if (interval === "year") return "annual";
+  return interval;
+}
+
+async function updateUserSubscription(
+  pgPool,
+  usersTableName,
+  usersTableCols,
+  auth0Id,
+  subscriptionValue,
+  subscriptionEndDate,
+) {
+  if (!auth0Id) return;
+
+  await common.runQuery(
+    pgPool,
+    `
+    UPDATE ${usersTableName}
+    SET ${usersTableCols.subscription} = $1,
+        ${usersTableCols.subscriptionEndData} = $2
+    WHERE ${usersTableCols.auth0_id} = $3
+    `,
+    [subscriptionValue, subscriptionEndDate, auth0Id],
+  );
+}
+
+async function lookupAuth0IdBySubscription(pgPool, subscriptionId) {
+  if (!subscriptionId) return null;
+  const rows = await common.runQuery(
+    pgPool,
+    `
+    SELECT auth0_id
+    FROM stripe_subscriptions
+    WHERE stripe_subscription_id = $1
+    LIMIT 1
+    `,
+    [subscriptionId],
+  );
+  return rows.length ? rows[0].auth0_id : null;
+}
+
+async function resolveAuth0IdFromInvoice(pgPool, invoice) {
+  const metadataAuth0 =
+    invoice?.subscription_details?.metadata?.auth0_id ||
+    invoice?.metadata?.auth0_id;
+  if (metadataAuth0) return metadataAuth0;
+  return lookupAuth0IdBySubscription(pgPool, invoice?.subscription);
+}
+
+async function resolveAuth0IdFromSubscription(pgPool, subscription) {
+  const metadataAuth0 = subscription?.metadata?.auth0_id;
+  if (metadataAuth0) return metadataAuth0;
+  return lookupAuth0IdBySubscription(pgPool, subscription?.id);
+}
+
 function verifyStripeSignature(rawBody, signatureHeader, webhookSecret) {
   if (!signatureHeader) return false;
 
@@ -293,41 +352,19 @@ async function getSubscriptionStatus(
     return common.handleError("auth", "NOT_AUTHENTICATED", reqID);
   }
 
-  await ensureStripeTables(pgPool);
-
-  const rows = await common.runQuery(
-    pgPool,
-    `
-    SELECT *
-    FROM stripe_subscriptions
-    WHERE auth0_id = $1
-    ORDER BY updated_at DESC
-    LIMIT 1
-    `,
-    [user[usersTableCols.auth0_id]],
-  );
-
-  if (!rows.length) {
-    return {
-      status: 200,
-      body: {
-        success: true,
-        body: {
-          subscribed: false,
-          status: null,
-          plan_interval: null,
-          price_id: null,
-          current_period_end: null,
-        },
-      },
-    };
-  }
-
-  const subscription = rows[0];
-  const status = (subscription.status || "").toLowerCase();
-  const subscribed = ["active", "trialing", "checkout_completed"].includes(
-    status,
-  );
+  const subscriptionValue = user[usersTableCols.subscription];
+  const subscriptionEndDate = user[usersTableCols.subscriptionEndData];
+  const hasSubscription =
+    subscriptionValue !== null &&
+    subscriptionValue !== undefined &&
+    `${subscriptionValue}`.trim() !== "";
+  const endDate =
+    subscriptionEndDate && !Number.isNaN(new Date(subscriptionEndDate).getTime())
+      ? new Date(subscriptionEndDate)
+      : null;
+  const subscribed =
+    hasSubscription &&
+    (!endDate || endDate.getTime() >= new Date().getTime());
 
   return {
     status: 200,
@@ -335,10 +372,10 @@ async function getSubscriptionStatus(
       success: true,
       body: {
         subscribed,
-        status: subscription.status,
-        plan_interval: subscription.plan_interval,
-        price_id: subscription.price_id,
-        current_period_end: subscription.current_period_end,
+        status: subscribed ? "active" : null,
+        plan_interval: subscriptionValue || null,
+        price_id: null,
+        current_period_end: endDate,
       },
     },
   };
@@ -349,6 +386,8 @@ async function handleStripeWebhook(
   signatureHeader,
   stripeConfig,
   pgPool,
+  usersTableName,
+  usersTableCols,
   reqID,
 ) {
   if (!stripeConfig?.webhookSecret) {
@@ -404,6 +443,11 @@ async function handleStripeWebhook(
         const periodEnd = lineItem?.period?.end
           ? new Date(lineItem.period.end * 1000)
           : undefined;
+        const planInterval = normalizePlanInterval(
+          lineItem?.price?.recurring?.interval,
+        );
+        const auth0Id = await resolveAuth0IdFromInvoice(pgPool, invoice);
+
         await upsertStripeSubscription(
           pgPool,
           "stripe_subscription_id",
@@ -415,10 +459,20 @@ async function handleStripeWebhook(
             current_period_end: periodEnd,
           },
         );
+
+        await updateUserSubscription(
+          pgPool,
+          usersTableName,
+          usersTableCols,
+          auth0Id,
+          planInterval || "active",
+          periodEnd || null,
+        );
         break;
       }
       case "invoice.payment_failed": {
         const invoice = event.data.object;
+        const auth0Id = await resolveAuth0IdFromInvoice(pgPool, invoice);
         await upsertStripeSubscription(
           pgPool,
           "stripe_subscription_id",
@@ -428,6 +482,15 @@ async function handleStripeWebhook(
             status: "payment_failed",
           },
         );
+
+        await updateUserSubscription(
+          pgPool,
+          usersTableName,
+          usersTableCols,
+          auth0Id,
+          null,
+          null,
+        );
         break;
       }
       case "customer.subscription.updated": {
@@ -436,6 +499,10 @@ async function handleStripeWebhook(
         const periodEnd = subscription.current_period_end
           ? new Date(subscription.current_period_end * 1000)
           : undefined;
+        const planInterval = normalizePlanInterval(
+          subscription.items?.data?.[0]?.price?.recurring?.interval,
+        );
+        const auth0Id = await resolveAuth0IdFromSubscription(pgPool, subscription);
         await upsertStripeSubscription(
           pgPool,
           "stripe_subscription_id",
@@ -447,6 +514,30 @@ async function handleStripeWebhook(
             current_period_end: periodEnd,
           },
         );
+
+        if (ACTIVE_SUBSCRIPTION_STATUSES.has(subscription.status)) {
+          await updateUserSubscription(
+            pgPool,
+            usersTableName,
+            usersTableCols,
+            auth0Id,
+            planInterval || "active",
+            periodEnd || null,
+          );
+        } else if (
+          ["canceled", "unpaid", "incomplete_expired"].includes(
+            subscription.status,
+          )
+        ) {
+          await updateUserSubscription(
+            pgPool,
+            usersTableName,
+            usersTableCols,
+            auth0Id,
+            null,
+            null,
+          );
+        }
         break;
       }
       default:
