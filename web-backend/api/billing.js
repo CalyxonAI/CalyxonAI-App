@@ -164,21 +164,36 @@ async function updateUserSubscription(
   usersTableName,
   usersTableCols,
   auth0Id,
+  email,
   subscriptionValue,
   subscriptionEndDate,
 ) {
-  if (!auth0Id) return;
+  if (auth0Id) {
+    await common.runQuery(
+      pgPool,
+      `
+      UPDATE ${usersTableName}
+      SET ${usersTableCols.subscription} = $1,
+          ${usersTableCols.subscriptionEndData} = $2
+      WHERE ${usersTableCols.auth0_id} = $3
+      `,
+      [subscriptionValue, subscriptionEndDate, auth0Id],
+    );
+    return;
+  }
 
-  await common.runQuery(
-    pgPool,
-    `
-    UPDATE ${usersTableName}
-    SET ${usersTableCols.subscription} = $1,
-        ${usersTableCols.subscriptionEndData} = $2
-    WHERE ${usersTableCols.auth0_id} = $3
-    `,
-    [subscriptionValue, subscriptionEndDate, auth0Id],
-  );
+  if (email) {
+    await common.runQuery(
+      pgPool,
+      `
+      UPDATE ${usersTableName}
+      SET ${usersTableCols.subscription} = $1,
+          ${usersTableCols.subscriptionEndData} = $2
+      WHERE LOWER(${usersTableCols.email}) = LOWER($3)
+      `,
+      [subscriptionValue, subscriptionEndDate, email],
+    );
+  }
 }
 
 async function lookupAuth0IdBySubscription(pgPool, subscriptionId) {
@@ -421,6 +436,11 @@ async function handleStripeWebhook(
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object;
+        const planInterval = normalizePlanInterval(session.metadata?.plan);
+        const auth0Id =
+          session.client_reference_id || session.metadata?.auth0_id || null;
+        const email =
+          session.customer_details?.email || session.metadata?.email || null;
         await upsertStripeSubscription(
           pgPool,
           "stripe_checkout_session_id",
@@ -435,6 +455,16 @@ async function handleStripeWebhook(
             plan_interval: session.metadata?.plan,
           },
         );
+
+        await updateUserSubscription(
+          pgPool,
+          usersTableName,
+          usersTableCols,
+          auth0Id,
+          email,
+          planInterval || "active",
+          null,
+        );
         break;
       }
       case "invoice.paid": {
@@ -447,6 +477,11 @@ async function handleStripeWebhook(
           lineItem?.price?.recurring?.interval,
         );
         const auth0Id = await resolveAuth0IdFromInvoice(pgPool, invoice);
+        const email =
+          invoice.customer_email ||
+          invoice.customer_details?.email ||
+          invoice?.metadata?.email ||
+          null;
 
         await upsertStripeSubscription(
           pgPool,
@@ -465,6 +500,7 @@ async function handleStripeWebhook(
           usersTableName,
           usersTableCols,
           auth0Id,
+          email,
           planInterval || "active",
           periodEnd || null,
         );
@@ -473,6 +509,11 @@ async function handleStripeWebhook(
       case "invoice.payment_failed": {
         const invoice = event.data.object;
         const auth0Id = await resolveAuth0IdFromInvoice(pgPool, invoice);
+        const email =
+          invoice.customer_email ||
+          invoice.customer_details?.email ||
+          invoice?.metadata?.email ||
+          null;
         await upsertStripeSubscription(
           pgPool,
           "stripe_subscription_id",
@@ -488,6 +529,7 @@ async function handleStripeWebhook(
           usersTableName,
           usersTableCols,
           auth0Id,
+          email,
           null,
           null,
         );
@@ -503,6 +545,7 @@ async function handleStripeWebhook(
           subscription.items?.data?.[0]?.price?.recurring?.interval,
         );
         const auth0Id = await resolveAuth0IdFromSubscription(pgPool, subscription);
+        const email = subscription.metadata?.email || null;
         await upsertStripeSubscription(
           pgPool,
           "stripe_subscription_id",
@@ -521,6 +564,7 @@ async function handleStripeWebhook(
             usersTableName,
             usersTableCols,
             auth0Id,
+            email,
             planInterval || "active",
             periodEnd || null,
           );
@@ -534,6 +578,7 @@ async function handleStripeWebhook(
             usersTableName,
             usersTableCols,
             auth0Id,
+            email,
             null,
             null,
           );
