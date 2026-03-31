@@ -85,10 +85,19 @@ async function ensureStripeTables(pgPool) {
       status TEXT,
       price_id TEXT,
       plan_interval TEXT,
+      plan_name TEXT,
       current_period_end TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
+    `,
+  );
+
+  await common.runQuery(
+    pgPool,
+    `
+    ALTER TABLE stripe_subscriptions
+    ADD COLUMN IF NOT EXISTS plan_name TEXT
     `,
   );
 
@@ -272,6 +281,7 @@ async function createCheckoutSession(
   reqID,
 ) {
   const plan = reqBody?.plan;
+  const planName = reqBody?.planName || "Growth";
   if (!["monthly", "annual"].includes(plan)) {
     return {
       status: 400,
@@ -324,6 +334,7 @@ async function createCheckoutSession(
         auth0_id: user[usersTableCols.auth0_id],
         email: user[usersTableCols.email],
         plan,
+        plan_name: planName,
         price_id: priceId,
       },
       subscription_data: {
@@ -331,11 +342,13 @@ async function createCheckoutSession(
           auth0_id: user[usersTableCols.auth0_id],
           email: user[usersTableCols.email],
           plan,
+          plan_name: planName,
           price_id: priceId,
         },
       },
     });
 
+    const estimatedEndDate = calculateEndDateFromPlan(plan);
     await upsertStripeSubscription(
       pgPool,
       "stripe_checkout_session_id",
@@ -346,6 +359,8 @@ async function createCheckoutSession(
         status: "pending",
         price_id: priceId,
         plan_interval: plan,
+        plan_name: planName,
+        current_period_end: estimatedEndDate,
       },
     );
 
@@ -381,19 +396,42 @@ async function getSubscriptionStatus(
     return common.handleError("auth", "NOT_AUTHENTICATED", reqID);
   }
 
-  const subscriptionValue = user[usersTableCols.subscription];
-  const subscriptionEndDate = user[usersTableCols.subscriptionEndData];
-  const hasSubscription =
-    subscriptionValue !== null &&
-    subscriptionValue !== undefined &&
-    `${subscriptionValue}`.trim() !== "";
-  const endDate =
-    subscriptionEndDate && !Number.isNaN(new Date(subscriptionEndDate).getTime())
-      ? new Date(subscriptionEndDate)
-      : null;
-  const subscribed =
-    hasSubscription &&
-    (!endDate || endDate.getTime() >= new Date().getTime());
+  await ensureStripeTables(pgPool);
+
+  const rows = await common.runQuery(
+    pgPool,
+    `
+    SELECT *
+    FROM stripe_subscriptions
+    WHERE auth0_id = $1
+    ORDER BY updated_at DESC
+    LIMIT 1
+    `,
+    [user[usersTableCols.auth0_id]],
+  );
+
+  if (!rows.length) {
+    return {
+      status: 200,
+      body: {
+        success: true,
+        body: {
+          subscribed: false,
+          status: null,
+          plan_interval: null,
+          plan_name: null,
+          price_id: null,
+          current_period_end: null,
+        },
+      },
+    };
+  }
+
+  const subscription = rows[0];
+  const status = (subscription.status || "").toLowerCase();
+  const subscribed = ["active", "trialing", "checkout_completed"].includes(
+    status,
+  );
 
   return {
     status: 200,
@@ -401,10 +439,11 @@ async function getSubscriptionStatus(
       success: true,
       body: {
         subscribed,
-        status: subscribed ? "active" : null,
-        plan_interval: subscriptionValue || null,
-        price_id: null,
-        current_period_end: endDate,
+        status: subscription.status,
+        plan_interval: subscription.plan_interval,
+        plan_name: subscription.plan_name,
+        price_id: subscription.price_id,
+        current_period_end: subscription.current_period_end,
       },
     },
   };
@@ -456,6 +495,7 @@ async function handleStripeWebhook(
         const email =
           session.customer_details?.email || session.metadata?.email || null;
         const estimatedEndDate = calculateEndDateFromPlan(planInterval);
+        const planName = session.metadata?.plan_name || "Growth";
         await upsertStripeSubscription(
           pgPool,
           "stripe_checkout_session_id",
@@ -468,6 +508,8 @@ async function handleStripeWebhook(
             status: "checkout_completed",
             price_id: session.metadata?.price_id,
             plan_interval: session.metadata?.plan,
+            plan_name: planName,
+            current_period_end: estimatedEndDate,
           },
         );
 
@@ -497,6 +539,10 @@ async function handleStripeWebhook(
           invoice.customer_details?.email ||
           invoice?.metadata?.email ||
           null;
+        const planName =
+          invoice?.metadata?.plan_name ||
+          invoice?.subscription_details?.metadata?.plan_name ||
+          "Growth";
 
         await upsertStripeSubscription(
           pgPool,
@@ -506,7 +552,10 @@ async function handleStripeWebhook(
             stripe_customer_id: invoice.customer,
             status: "active",
             price_id: lineItem?.price?.id,
-            current_period_end: periodEnd,
+            plan_interval: planInterval,
+            plan_name: planName,
+            current_period_end:
+              periodEnd || calculateEndDateFromPlan(planInterval),
           },
         );
 
@@ -564,6 +613,7 @@ async function handleStripeWebhook(
         );
         const auth0Id = await resolveAuth0IdFromSubscription(pgPool, subscription);
         const email = subscription.metadata?.email || null;
+        const planName = subscription.metadata?.plan_name || "Growth";
         await upsertStripeSubscription(
           pgPool,
           "stripe_subscription_id",
@@ -572,7 +622,10 @@ async function handleStripeWebhook(
             stripe_customer_id: subscription.customer,
             status: subscription.status,
             price_id: priceId,
-            current_period_end: periodEnd,
+            plan_interval: planInterval,
+            plan_name: planName,
+            current_period_end:
+              periodEnd || calculateEndDateFromPlan(planInterval),
           },
         );
 
