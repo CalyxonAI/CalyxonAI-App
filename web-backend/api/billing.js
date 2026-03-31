@@ -86,6 +86,7 @@ async function ensureStripeTables(pgPool) {
       price_id TEXT,
       plan_interval TEXT,
       plan_name TEXT,
+      subscription_start_date TIMESTAMPTZ,
       current_period_end TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -98,6 +99,14 @@ async function ensureStripeTables(pgPool) {
     `
     ALTER TABLE stripe_subscriptions
     ADD COLUMN IF NOT EXISTS plan_name TEXT
+    `,
+  );
+
+  await common.runQuery(
+    pgPool,
+    `
+    ALTER TABLE stripe_subscriptions
+    ADD COLUMN IF NOT EXISTS subscription_start_date TIMESTAMPTZ
     `,
   );
 
@@ -360,6 +369,7 @@ async function createCheckoutSession(
         price_id: priceId,
         plan_interval: plan,
         plan_name: planName,
+        subscription_start_date: new Date(),
         current_period_end: estimatedEndDate,
       },
     );
@@ -410,7 +420,24 @@ async function getSubscriptionStatus(
     [user[usersTableCols.auth0_id]],
   );
 
-  if (!rows.length) {
+  let subscriptionRow = rows.length ? rows[0] : null;
+
+  if (!subscriptionRow) {
+    const emailRows = await common.runQuery(
+      pgPool,
+      `
+      SELECT *
+      FROM stripe_subscriptions
+      WHERE LOWER(email) = LOWER($1)
+      ORDER BY updated_at DESC
+      LIMIT 1
+      `,
+      [user[usersTableCols.email]],
+    );
+    subscriptionRow = emailRows.length ? emailRows[0] : null;
+  }
+
+  if (!subscriptionRow) {
     return {
       status: 200,
       body: {
@@ -421,17 +448,25 @@ async function getSubscriptionStatus(
           plan_interval: null,
           plan_name: null,
           price_id: null,
+          subscription_start_date: null,
           current_period_end: null,
         },
       },
     };
   }
 
-  const subscription = rows[0];
+  const subscription = subscriptionRow;
   const status = (subscription.status || "").toLowerCase();
-  const subscribed = ["active", "trialing", "checkout_completed"].includes(
-    status,
-  );
+  const endDate = subscription.current_period_end
+    ? new Date(subscription.current_period_end)
+    : null;
+  const subscribed =
+    ["active", "trialing", "checkout_completed"].includes(status) ||
+    (endDate && !Number.isNaN(endDate.getTime())
+      ? endDate.getTime() >= new Date().getTime()
+      : false);
+  const planName =
+    subscription.plan_name || (subscribed ? "Growth" : null);
 
   return {
     status: 200,
@@ -441,8 +476,9 @@ async function getSubscriptionStatus(
         subscribed,
         status: subscription.status,
         plan_interval: subscription.plan_interval,
-        plan_name: subscription.plan_name,
+        plan_name: planName,
         price_id: subscription.price_id,
+        subscription_start_date: subscription.subscription_start_date,
         current_period_end: subscription.current_period_end,
       },
     },
@@ -509,6 +545,7 @@ async function handleStripeWebhook(
             price_id: session.metadata?.price_id,
             plan_interval: session.metadata?.plan,
             plan_name: planName,
+            subscription_start_date: new Date(),
             current_period_end: estimatedEndDate,
           },
         );
@@ -529,6 +566,9 @@ async function handleStripeWebhook(
         const lineItem = invoice.lines?.data?.[0];
         const periodEnd = lineItem?.period?.end
           ? new Date(lineItem.period.end * 1000)
+          : undefined;
+        const periodStart = lineItem?.period?.start
+          ? new Date(lineItem.period.start * 1000)
           : undefined;
         const planInterval = normalizePlanInterval(
           lineItem?.price?.recurring?.interval,
@@ -554,6 +594,7 @@ async function handleStripeWebhook(
             price_id: lineItem?.price?.id,
             plan_interval: planInterval,
             plan_name: planName,
+            subscription_start_date: periodStart || new Date(),
             current_period_end:
               periodEnd || calculateEndDateFromPlan(planInterval),
           },
@@ -608,6 +649,9 @@ async function handleStripeWebhook(
         const periodEnd = subscription.current_period_end
           ? new Date(subscription.current_period_end * 1000)
           : undefined;
+        const periodStart = subscription.current_period_start
+          ? new Date(subscription.current_period_start * 1000)
+          : undefined;
         const planInterval = normalizePlanInterval(
           subscription.items?.data?.[0]?.price?.recurring?.interval,
         );
@@ -624,6 +668,7 @@ async function handleStripeWebhook(
             price_id: priceId,
             plan_interval: planInterval,
             plan_name: planName,
+            subscription_start_date: periodStart || new Date(),
             current_period_end:
               periodEnd || calculateEndDateFromPlan(planInterval),
           },
