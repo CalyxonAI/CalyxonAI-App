@@ -159,6 +159,20 @@ function normalizePlanInterval(interval) {
   return interval;
 }
 
+function calculateEndDateFromPlan(planInterval, baseDate = new Date()) {
+  if (!planInterval) return null;
+  const date = new Date(baseDate);
+  if (planInterval === "monthly") {
+    date.setMonth(date.getMonth() + 1);
+    return date;
+  }
+  if (planInterval === "annual") {
+    date.setFullYear(date.getFullYear() + 1);
+    return date;
+  }
+  return null;
+}
+
 async function updateUserSubscription(
   pgPool,
   usersTableName,
@@ -441,6 +455,7 @@ async function handleStripeWebhook(
           session.client_reference_id || session.metadata?.auth0_id || null;
         const email =
           session.customer_details?.email || session.metadata?.email || null;
+        const estimatedEndDate = calculateEndDateFromPlan(planInterval);
         await upsertStripeSubscription(
           pgPool,
           "stripe_checkout_session_id",
@@ -463,7 +478,7 @@ async function handleStripeWebhook(
           auth0Id,
           email,
           planInterval || "active",
-          null,
+          estimatedEndDate,
         );
         break;
       }
@@ -495,6 +510,9 @@ async function handleStripeWebhook(
           },
         );
 
+        const finalEndDate =
+          periodEnd || calculateEndDateFromPlan(planInterval);
+
         await updateUserSubscription(
           pgPool,
           usersTableName,
@@ -502,7 +520,7 @@ async function handleStripeWebhook(
           auth0Id,
           email,
           planInterval || "active",
-          periodEnd || null,
+          finalEndDate,
         );
         break;
       }
@@ -559,6 +577,8 @@ async function handleStripeWebhook(
         );
 
         if (ACTIVE_SUBSCRIPTION_STATUSES.has(subscription.status)) {
+          const finalEndDate =
+            periodEnd || calculateEndDateFromPlan(planInterval);
           await updateUserSubscription(
             pgPool,
             usersTableName,
@@ -566,7 +586,7 @@ async function handleStripeWebhook(
             auth0Id,
             email,
             planInterval || "active",
-            periodEnd || null,
+            finalEndDate,
           );
         } else if (
           ["canceled", "unpaid", "incomplete_expired"].includes(
