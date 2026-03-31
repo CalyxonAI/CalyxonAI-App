@@ -92,6 +92,7 @@
     },
     "billing": {
       "createCheckoutSession": "/api/private/billing/createCheckoutSession",
+      "getSubscriptionStatus": "/api/private/billing/getSubscriptionStatus",
       "stripeWebhook": "/api/private/billing/stripeWebhook"
     },
     "other": {

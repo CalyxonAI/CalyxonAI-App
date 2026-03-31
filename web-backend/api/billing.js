@@ -273,6 +273,77 @@ async function createCheckoutSession(
   }
 }
 
+async function getSubscriptionStatus(
+  sessionToken,
+  sessionSecret,
+  pgPool,
+  usersTableName,
+  usersTableCols,
+  reqID,
+) {
+  const user = await getAuthenticatedUser(
+    sessionToken,
+    sessionSecret,
+    pgPool,
+    usersTableName,
+    usersTableCols,
+  );
+
+  if (!user) {
+    return common.handleError("auth", "NOT_AUTHENTICATED", reqID);
+  }
+
+  await ensureStripeTables(pgPool);
+
+  const rows = await common.runQuery(
+    pgPool,
+    `
+    SELECT *
+    FROM stripe_subscriptions
+    WHERE auth0_id = $1
+    ORDER BY updated_at DESC
+    LIMIT 1
+    `,
+    [user[usersTableCols.auth0_id]],
+  );
+
+  if (!rows.length) {
+    return {
+      status: 200,
+      body: {
+        success: true,
+        body: {
+          subscribed: false,
+          status: null,
+          plan_interval: null,
+          price_id: null,
+          current_period_end: null,
+        },
+      },
+    };
+  }
+
+  const subscription = rows[0];
+  const status = (subscription.status || "").toLowerCase();
+  const subscribed = ["active", "trialing", "checkout_completed"].includes(
+    status,
+  );
+
+  return {
+    status: 200,
+    body: {
+      success: true,
+      body: {
+        subscribed,
+        status: subscription.status,
+        plan_interval: subscription.plan_interval,
+        price_id: subscription.price_id,
+        current_period_end: subscription.current_period_end,
+      },
+    },
+  };
+}
+
 async function handleStripeWebhook(
   rawBody,
   signatureHeader,
@@ -390,5 +461,6 @@ async function handleStripeWebhook(
 
 module.exports = {
   createCheckoutSession,
+  getSubscriptionStatus,
   handleStripeWebhook,
 };

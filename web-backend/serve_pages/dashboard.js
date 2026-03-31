@@ -26,6 +26,7 @@ const htmlReplace = {
   logoutEndpoint: conf.apiEndpoints.user.logoutUser,
   getUserEndpoint: conf.apiEndpoints.user.getUser,
   editUserEndpoint: conf.apiEndpoints.user.editUser,
+  getSubscriptionStatusEndpoint: conf.apiEndpoints.billing.getSubscriptionStatus,
   homeURL: conf.urls.homePage,
 };
 

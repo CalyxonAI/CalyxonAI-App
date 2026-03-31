@@ -130,6 +130,17 @@ app.post(conf.apiEndpoints.billing.createCheckoutSession, async (req, res) => {
   ]);
 });
 
+app.get(conf.apiEndpoints.billing.getSubscriptionStatus, async (req, res) => {
+  common.apiFunc(billing.getSubscriptionStatus, res, [
+    req.cookies.session,
+    conf.other.sessionSecret,
+    pgPool,
+    conf.database.tables.users.name,
+    conf.database.tables.users.columns,
+    req.requestId,
+  ]);
+});
+
 app.post(conf.apiEndpoints.billing.stripeWebhook, async (req, res) => {
   const signature = req.headers["stripe-signature"];
   const response = await billing.handleStripeWebhook(
