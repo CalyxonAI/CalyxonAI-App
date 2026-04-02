@@ -7,6 +7,11 @@ const app = common.createApp();
 const { renderHomePage } = require("./home");
 const { renderPricingPage } = require("./pricing");
 const { renderDashboardPage } = require("./dashboard");
+const {
+  renderTermsPage,
+  renderPrivacyPage,
+  renderCookiesPage,
+} = require("./legal");
 
 app.get("/", (req, res) => {
   const html = renderHomePage();
@@ -20,6 +25,21 @@ app.get("/dashboard", (req, res) => {
 
 app.get("/pricing", (req, res) => {
   const html = renderPricingPage();
+  res.send(html);
+});
+
+app.get("/terms", (req, res) => {
+  const html = renderTermsPage();
+  res.send(html);
+});
+
+app.get("/privacy", (req, res) => {
+  const html = renderPrivacyPage();
+  res.send(html);
+});
+
+app.get("/cookies", (req, res) => {
+  const html = renderCookiesPage();
   res.send(html);
 });
 
