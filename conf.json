@@ -111,7 +111,10 @@
       "pricingPage": "/home/webmain/htdocs/staging.calyxonai.com/pricing.html",
       "pricingPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Pricing",
       "dashboardPage": "/home/webmain/htdocs/staging.calyxonai.com/dashboard.html",
-      "dashboardPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Dashboard"
+      "dashboardPageDir": "/home/webmain/htdocs/staging.calyxonai.com/Dashboard",
+      "termsPage": "/home/webmain/htdocs/staging.calyxonai.com/legal/terms.html",
+      "privacyPage": "/home/webmain/htdocs/staging.calyxonai.com/legal/privacy.html",
+      "cookiesPage": "/home/webmain/htdocs/staging.calyxonai.com/legal/cookies.html"
     }
   },
   "urls": {
