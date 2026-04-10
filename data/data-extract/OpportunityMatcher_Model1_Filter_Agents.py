@@ -957,7 +957,7 @@ class DatabaseManager:
             return 0
 
         query = f"""
-            INSERT INTO {self.schema}.opportunities_filter_1 (
+            INSERT INTO {self.schema}.opportunities_filter (
                 opportunity_id,
                 title,
                 summary,
@@ -3008,7 +3008,7 @@ def main() -> int:
     )
 
     elapsed = time.time() - script_start_time
-    print(f"\n[OpportunityMatcher] COMPLETE â€” Total opportunities saved: {total}")
+    print(f"\n[OpportunityMatcher] COMPLETE Total opportunities saved: {total}")
     print(f"[OpportunityMatcher] Execution time: {elapsed:.2f}s ({elapsed/60:.2f} minutes)")
 
     tracker.print_summary()

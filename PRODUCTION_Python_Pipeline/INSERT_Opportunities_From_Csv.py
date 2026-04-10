@@ -255,7 +255,7 @@ def main() -> int:
     schema = config["DB_SCHEMA"]
     
     # Path to opportunities CSV file
-    csv_file = os.path.join(script_dir, "Unique_Opportunities_11Mar_Publish.csv")
+    csv_file = os.path.join(script_dir, "Unique_Opportunities_18Mar_Publish.csv")
 
     print(f"[CSV Inserter] Looking for CSV file at: {csv_file}")
     print(f"[CSV Inserter] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")

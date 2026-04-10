@@ -765,7 +765,8 @@
     {
         "name":  "Gitcoin Blog – RSS",
         "url":  "https://gitcoin.co/blog/feed",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "governance_grants"
     },
     {
@@ -1227,7 +1228,8 @@
     {
         "name":  "Chain – Grants",
         "url":  "https://chain.link/community/grants",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "governance_grants"
     },
     {
@@ -1239,7 +1241,8 @@
     {
         "name":  "Avax – Grants",
         "url":  "https://www.avax.network/grants",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "governance_grants"
     },
     {
@@ -1275,7 +1278,8 @@
     {
         "name":  "Near – Grants",
         "url":  "https://near.foundation/grants",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "governance_grants"
     },
     {
@@ -1287,13 +1291,15 @@
     {
         "name":  "Scroll – Grants",
         "url":  "https://www.scroll.io/ecosystem/grants",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "governance_grants"
     },
     {
         "name":  "Chain – Build Program",
         "url":  "https://chain.link/community/build-program",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "partner_blog"
     },
     {
@@ -1323,13 +1329,15 @@
     {
         "name":  "Tally – Grants",
         "url":  "https://www.tally.xyz/explore/grants",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "partner_blog"
     },
     {
         "name":  "Gitcoin – Grants",
         "url":  "https://www.gitcoin.co/grants",
-        "enabled":  true,
+        "enabled":  false,
+        "notes":  "Disabled on 2026-03-25 after collector log showed repeated HTTP 404.",
         "source_type":  "partner_blog"
     },
     {
