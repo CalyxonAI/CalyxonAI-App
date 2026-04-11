@@ -12,7 +12,7 @@ Process
 1. Read database configuration from Database_Connection.csv
 2. Connect to PostgreSQL database
 3. Load RSS sources from Web3_rss_sources.json
-4. Load events body text from Data/events_ai_enriched.jsonl
+4. Load events body text from Data/Final_events.jsonl
 5. Fetch all opportunities from opportunities_unique table
 6. Enrich records with RSS_source_name, RSS_source_type, RSS_event_body, and RSS_event_body2 columns
 7. Write enriched data to CSV file in 0_TEMP folder
@@ -56,7 +56,7 @@ CONFIG_PATH = BASE_DIR / "Web3_rss_sources.json"
 SCRIPT_DIR = Path(__file__).resolve().parent
 FIXED_OUTPUT_DIR = Path(r"C:\Sukhendu\UPWORK-WORK\Fiverr-CAM-Python\0_TEMP")
 OUTPUT_DIR = FIXED_OUTPUT_DIR if FIXED_OUTPUT_DIR.exists() else SCRIPT_DIR
-EVENTS_FILE_PATH = BASE_DIR / "Data" / "events_ai_enriched.jsonl"
+EVENTS_FILE_PATH = BASE_DIR / "Data" / "Final_events.jsonl"
 
 
 # ========== Logging Setup ==========
@@ -71,12 +71,15 @@ logger = logging.getLogger("ANALYTICS_Merge_Fields")
 # ========== Events and JSON Loading ==========
 
 def load_events_body_text(events_file_path: Path) -> Dict[str, str]:
-    """Load event excerpt text from JSONL file.
-    
-    Creates a mapping of event_id to their page_excerpt_raw content.
-    Returns a dictionary: event_id -> page_excerpt_raw
+    """Load event body/excerpt text and bd_signal from JSONL file.
+    Returns a dictionary:
+        event_id -> {
+            "body_text_raw": ...,
+            "page_excerpt_raw": ...,
+            "bd_signal": ...
+        }
     """
-    body_text_map: Dict[str, str] = {}
+    body_text_map: Dict[str, Dict[str, str]] = {}
     
     if not events_file_path.exists():
         logger.warning(f"Events file not found: {events_file_path}")
@@ -91,11 +94,23 @@ def load_events_body_text(events_file_path: Path) -> Dict[str, str]:
                 try:
                     event = json.loads(line)
                     event_id = str(event.get("event_id") or "").strip()
-                    page_excerpt = str(event.get("page_excerpt_raw") or "").strip()
-                    if not page_excerpt:
+                    body_text = str(event.get("body_text") or "").strip()
+                    if not body_text:
                         for key in (
                             "body_text_raw",
                             "body_text",
+                            "content_raw",
+                            "description_raw",
+                            "summary_html",
+                        ):
+                            candidate = str(event.get(key) or "").strip()
+                            if candidate:
+                                body_text = candidate
+                                break
+
+                    page_excerpt = str(event.get("page_excerpt_raw") or "").strip()
+                    if not page_excerpt:
+                        for key in (
                             "rss_summary_text",
                             "description_raw",
                             "content_raw",
@@ -105,11 +120,39 @@ def load_events_body_text(events_file_path: Path) -> Dict[str, str]:
                             if candidate:
                                 page_excerpt = candidate
                                 break
-                    if event_id and page_excerpt:
-                        body_text_map[event_id] = page_excerpt
+                    # In Final_events.jsonl bd_signal is available top-level.
+                    # Fall back to nested ai_enrichment.bd_signal only if needed.
+                    bd_signal_obj = event.get("bd_signal")
+                    if not bd_signal_obj:
+                        ai_enrichment = event.get("ai_enrichment") or {}
+                        bd_signal_obj = ai_enrichment.get("bd_signal") or {}
+                    # Convert bd_signal dict to a readable string representation (like reason field)
+                    # Keep double quotes around keys, remove curly brackets
+                    if isinstance(bd_signal_obj, dict) and bd_signal_obj:
+                        bd_signal_parts = []
+                        for key, val in bd_signal_obj.items():
+                            # Convert value to string (handle booleans, None, etc.)
+                            if val is None:
+                                val_str = "null"
+                            elif isinstance(val, bool):
+                                val_str = "true" if val else "false"
+                            elif isinstance(val, str):
+                                val_str = f'"{val}"'
+                            else:
+                                val_str = str(val)
+                            bd_signal_parts.append(f'"{key}": {val_str}')
+                        bd_signal = ", ".join(bd_signal_parts)
+                    else:
+                        bd_signal = str(bd_signal_obj or "").strip()
+                    if event_id:
+                        body_text_map[event_id] = {
+                            "body_text_raw": body_text,
+                            "page_excerpt_raw": page_excerpt,
+                            "bd_signal": bd_signal
+                        }
                 except json.JSONDecodeError:
                     continue
-        logger.info(f"Loaded {len(body_text_map)} event excerpts from {events_file_path}")
+        logger.info(f"Loaded {len(body_text_map)} event bodies/excerpts from {events_file_path}")
     except Exception as e:
         logger.exception(f"Failed to load events file: {e}")
     
@@ -137,7 +180,7 @@ def load_rss_sources(config_path: Path) -> List[Dict[str, Any]]:
         logger.error(f"RSS sources config not found: {config_path}")
         return []
     try:
-        with config_path.open("r", encoding="utf-8") as f:
+        with config_path.open("r", encoding="utf-8-sig") as f:
             data = json.load(f)
         if not isinstance(data, list):
             logger.error("RSS sources config must be a JSON array.")
@@ -177,13 +220,13 @@ def add_rss_source_columns(records: List[Dict[str, Any]], rss_sources: List[Dict
     Add five new columns to each record:
     - RSS_source_name: extracted from 'sources' column (split by ':')
     - RSS_source_type: looked up from Web3_rss_sources.json by matching name
-    - RSS_event_body: excerpt from first event (matched by event_id)
-    - RSS_event_body2: excerpt from second event (if exists), else empty
+    - RSS_event_body: body_text_raw from first event if available, else excerpt
+    - RSS_event_body2: body_text_raw from second event if available, else excerpt
     
     Args:
         records: List of opportunity dictionaries
         rss_sources: List of RSS source dictionaries from Web3_rss_sources.json
-        body_text_map: Dictionary mapping event_id to page_excerpt_raw content
+        body_text_map: Dictionary mapping event_id to event body/excerpt content
     
     Returns:
         Enriched records with the new columns populated.
@@ -225,42 +268,35 @@ def add_rss_source_columns(records: List[Dict[str, Any]], rss_sources: List[Dict
     
     enriched = []
     for record in records:
-        # Create a copy to avoid modifying the original
         enriched_record = dict(record)
-        
-        # Extract RSS_source_name from 'sources' field by splitting on ':'
         sources_field = str(record.get("sources") or "").strip()
         rss_source_name = ""
         if sources_field and ":" in sources_field:
-            # Split by ':' and take the first part
             rss_source_name = sources_field.split(":", 1)[0].strip()
         rss_source_name = _normalize_source_name(rss_source_name)
-        
-        # Look up RSS_source_type from the JSON map
         rss_source_type = source_type_map.get(rss_source_name, "")
-        
-        # Extract event IDs from 'event_ids' field and get body text for up to 2 events
         event_ids_field = str(record.get("event_ids") or "").strip()
         rss_event_body = ""
         rss_event_body2 = ""
-        
+        bd_signal = ""
         if event_ids_field:
             event_id_list = _parse_event_ids(event_ids_field)
-
             if len(event_id_list) > 0:
-                rss_event_body = body_text_map.get(event_id_list[0], "")
-
+                event_data = body_text_map.get(event_id_list[0], {})
+                rss_event_body = event_data.get("body_text_raw", "") or event_data.get("page_excerpt_raw", "")
+                bd_signal = event_data.get("bd_signal", "")
             if len(event_id_list) > 1:
-                rss_event_body2 = body_text_map.get(event_id_list[1], "")
-        
-        # Add the populated columns
+                event_data2 = body_text_map.get(event_id_list[1], {})
+                rss_event_body2 = event_data2.get("body_text_raw", "") or event_data2.get("page_excerpt_raw", "")
+        # If bd_signal is still blank, try to get from record itself (fallback)
+        if not bd_signal:
+            bd_signal = str(record.get("bd_signal") or "")
+        enriched_record["bd_signal"] = bd_signal
         enriched_record["RSS_source_name"] = rss_source_name
         enriched_record["RSS_source_type"] = rss_source_type
         enriched_record["RSS_event_body"] = rss_event_body
         enriched_record["RSS_event_body2"] = rss_event_body2
-        
         enriched.append(enriched_record)
-    
     return enriched
 
 
@@ -284,31 +320,25 @@ def write_opportunities_to_csv(records: List[Dict[str, Any]], output_dir: Path =
     csv_path = output_dir / csv_filename
     
     try:
-        # Get all fieldnames from the first record, maintaining order
         fieldnames = list(records[0].keys())
-        
-        # Ensure RSS columns are at the end: RSS_source_name, RSS_source_type, RSS_event_body, RSS_event_body2
-        if "RSS_source_name" in fieldnames:
-            fieldnames.remove("RSS_source_name")
-        if "RSS_source_type" in fieldnames:
-            fieldnames.remove("RSS_source_type")
-        if "RSS_event_body" in fieldnames:
-            fieldnames.remove("RSS_event_body")
-        if "RSS_event_body2" in fieldnames:
-            fieldnames.remove("RSS_event_body2")
-        fieldnames.append("RSS_source_name")
-        fieldnames.append("RSS_source_type")
-        fieldnames.append("RSS_event_body")
-        fieldnames.append("RSS_event_body2")
-        
+        # Remove bd_signal if already present
+        if "bd_signal" in fieldnames:
+            fieldnames.remove("bd_signal")
+        # Insert bd_signal between summary and reason
+        if "summary" in fieldnames and "reason" in fieldnames:
+            idx = fieldnames.index("summary") + 1
+            fieldnames.insert(idx, "bd_signal")
+        # Ensure RSS columns are at the end
+        for col in ["RSS_source_name", "RSS_source_type", "RSS_event_body", "RSS_event_body2"]:
+            if col in fieldnames:
+                fieldnames.remove(col)
+        fieldnames.extend(["RSS_source_name", "RSS_source_type", "RSS_event_body", "RSS_event_body2"])
         with open(csv_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames, restval="")
             writer.writeheader()
             writer.writerows(records)
-        
         logger.info(f"Wrote {len(records)} records to: {csv_path}")
         return str(csv_path)
-    
     except Exception as e:
         logger.exception(f"Failed to write CSV to {csv_path}: {e}")
         return ""
@@ -392,7 +422,8 @@ class DatabaseManager:
                 event_ids,
                 event_titles,
                 event_url,
-                bd_weeks
+                bd_weeks,
+                opportunity_details
             FROM {self.schema}.opportunities_unique_filter
         """
 
@@ -436,10 +467,11 @@ def main() -> int:
         rss_sources = load_rss_sources(CONFIG_PATH)
         print(f"[Analytics] Loaded {len(rss_sources)} RSS sources")
 
-        # Load events excerpts (matched by event_id)
-        print(f"[Analytics] Loading event excerpts from {EVENTS_FILE_PATH} ...")
+        # Load event bodies/excerpts (matched by event_id)
+        print(f"[Analytics] Reading event bodies from file: {EVENTS_FILE_PATH}")
+        print(f"[Analytics] Loading event bodies/excerpts from {EVENTS_FILE_PATH} ...")
         body_text_map = load_events_body_text(EVENTS_FILE_PATH)
-        print(f"[Analytics] Loaded {len(body_text_map)} event excerpts")
+        print(f"[Analytics] Loaded {len(body_text_map)} event bodies/excerpts")
 
         # Fetch opportunities from database
         print(f"[Analytics] Fetching opportunities from {schema}.opportunities_unique_filter ...")

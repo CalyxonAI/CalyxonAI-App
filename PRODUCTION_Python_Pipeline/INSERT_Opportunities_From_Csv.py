@@ -18,6 +18,7 @@ import os
 import sys
 from typing import Any, Dict, List, Optional
 import ast
+import uuid
 
 try:
     import psycopg2
@@ -89,8 +90,20 @@ def _read_csv_file(filepath: str) -> List[Dict[str, Any]]:
                 if reader.fieldnames is None:
                     raise ValueError("CSV file is empty or has no headers")
 
+                valid_fieldnames = [
+                    field.strip()
+                    for field in reader.fieldnames
+                    if field is not None and field.strip() != ""
+                ]
+
+                if not valid_fieldnames:
+                    raise ValueError("CSV file has no valid headers")
+
                 for row_dict in reader:
-                    rows.append(row_dict)
+                    cleaned_row: Dict[str, Any] = {}
+                    for field in valid_fieldnames:
+                        cleaned_row[field] = row_dict.get(field)
+                    rows.append(cleaned_row)
 
             return rows
         except UnicodeDecodeError:
@@ -139,6 +152,46 @@ def _normalize_pg_text_array_value(value: Any) -> Optional[List[str]]:
         return cleaned if cleaned else None
 
 
+def _normalize_uuid_value(value: Any, row: Dict[str, Any]) -> str:
+    """
+    Ensure the value is a valid UUID string.
+
+    If the CSV contains a malformed or missing opportunity_id, generate a deterministic
+    UUID from the best available row identity so imports remain stable across reruns.
+    """
+    value_str = "" if value is None else str(value).strip()
+    if value_str:
+        try:
+            return str(uuid.UUID(value_str))
+        except Exception:
+            pass
+
+    identity_parts = [
+        str(row.get("event_url") or "").strip(),
+        str(row.get("title") or "").strip(),
+        str(row.get("event_ids") or "").strip(),
+        str(row.get("time_found") or "").strip(),
+    ]
+    identity = " | ".join(part for part in identity_parts if part)
+    if not identity:
+        identity = value_str or str(uuid.uuid4())
+
+    normalized = str(uuid.uuid5(uuid.NAMESPACE_URL, identity))
+
+    if value_str and value_str != normalized:
+        print(
+            f"[CSV Inserter] Warning: invalid opportunity_id '{value_str}' "
+            f"normalized to '{normalized}' for title='{str(row.get('title') or '').strip()}'"
+        )
+    elif not value_str:
+        print(
+            f"[CSV Inserter] Warning: missing opportunity_id normalized to '{normalized}' "
+            f"for title='{str(row.get('title') or '').strip()}'"
+        )
+
+    return normalized
+
+
 class DatabaseManager:
     def __init__(self, host: str, port: int, user: str, password: str, database: str, schema: str = "public"):
         if psycopg2 is None:
@@ -164,7 +217,9 @@ class DatabaseManager:
             return 0
 
         # Get the column names from the first row
-        columns = list(rows[0].keys())
+        columns = [col for col in rows[0].keys() if col is not None and str(col).strip() != ""]
+        if not columns:
+            raise ValueError("No valid CSV columns found for insert")
         columns_str = ", ".join(columns)
         
         # Build the VALUES clause with proper placeholders
@@ -208,6 +263,8 @@ class DatabaseManager:
                                 val = parts if parts else None
                 elif col == "sources":
                     val = _normalize_pg_text_array_value(val)
+                elif col == "opportunity_id":
+                    val = _normalize_uuid_value(val, r)
                 row_values.append(val)
             values.append(tuple(row_values))
 
@@ -255,7 +312,7 @@ def main() -> int:
     schema = config["DB_SCHEMA"]
     
     # Path to opportunities CSV file
-    csv_file = os.path.join(script_dir, "Unique_Opportunities_18Mar_Publish.csv")
+    csv_file = os.path.join(script_dir, "Unique_Opportunities_8APR_Publish.csv")
 
     print(f"[CSV Inserter] Looking for CSV file at: {csv_file}")
     print(f"[CSV Inserter] Connecting to DB host={host} port={port} db={dbname} schema={schema} user={user} ...")

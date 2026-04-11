@@ -13,13 +13,13 @@ Context / current usage
 - Opportunity qualification & categorization are handled by a separate multi-agent program ("Opportunity Matcher").
 - This script therefore does NOT attempt to decide opportunity vs non-opportunity, and does NOT categorize.
 - It enriches *all* events with:
-    - ai_summary (3-4 sentence summary)
+    - ai_summary (3-5 sentence summary)
     - ai_enrichment (event_type, entities, key_points, why_it_matters, contact_leads, etc.)
 
 Defaults (no CLI required)
 -------------------------
 Input : ./Data/events.json
-Output: ./Data/events_ai_enriched.jsonl
+Output: ./Data/Final_events.jsonl
 
 Key behaviors (kept consistent with current pipeline)
 ----------------------------------------------------
@@ -91,6 +91,7 @@ DATA_DIR = SCRIPT_DIR / "Data"
 
 DEFAULT_INPUT = DATA_DIR / "events.json"
 DEFAULT_CLEAN_OUTPUT = DATA_DIR / "events_clean.jsonl"
+# Legacy intermediate output (no longer written; kept for backward-compat CLI args)
 DEFAULT_OUTPUT = DATA_DIR / "events_ai_enriched.jsonl"
 DEFAULT_FILTERED_OUTPUT = DATA_DIR / "events_filtered.jsonl"
 DEFAULT_FINAL_OUTPUT = DATA_DIR / "Final_events.jsonl"
@@ -104,14 +105,14 @@ DEFAULT_MAX_AGE_DAYS = 7
 DEFAULT_MAX_BODY_CHARS = 15000
 
 # AI request text cap (controls OpenAI cost). Uses title/summary/body + contact hints.
-DEFAULT_AI_MAX_EVENT_CHARS = 5000
+DEFAULT_AI_MAX_EVENT_CHARS = 6000
 
 #DEFAULT_MODEL = "gpt-4.1-mini"    # OLD Model
-DEFAULT_MODEL = "gpt-5.2"
+DEFAULT_MODEL = "gpt-5.1"
 DEFAULT_MAX_OUTPUT_TOKENS_AI = 800
 
-# AI summary max chars (configurable; default 600)
-DEFAULT_AI_SUMMARY_MAX_CHARS = 600
+# AI summary max chars (configurable; default 500)
+DEFAULT_AI_SUMMARY_MAX_CHARS = 500
 DEFAULT_AI_BATCH_SIZE = 40
 DEFAULT_AI_MAX_WORKERS = 3
 
@@ -135,6 +136,7 @@ class TokenTracker:
         pricing = {
             "gpt-4o": (2.5, 10.0),
             "gpt-4o-mini": (0.15, 0.6),
+            "gpt-4.1": (2.5, 10.0),
             "gpt-4.1-mini": (0.15, 0.6),
             "o3": (2.0, 8.0),
             "o3-mini": (1.1, 4.4),
@@ -254,6 +256,10 @@ def _now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+def _now_hms_utc() -> str:
+    return time.strftime("T%H:%M:%SZ", time.gmtime())
+
+
 def log_info(message: str) -> None:
     print(f"{_now_iso()} {message}")
 
@@ -297,7 +303,7 @@ _SENT_SPLIT_RE = re.compile(r"(?<=[\.!\?])\s+")
 
 
 def finalize_ai_summary(raw_summary: str, enrichment: Dict[str, Any], max_chars: int) -> str:
-    """Ensure a 3-4 sentence summary with minimum detail and length cap."""
+    """Ensure a 3-5 sentence summary with minimum detail and length cap."""
     raw = (raw_summary or "").strip()
     if not raw:
         return "No AI Response"
@@ -334,7 +340,7 @@ def finalize_ai_summary(raw_summary: str, enrichment: Dict[str, Any], max_chars:
         extras.append(recommended_action)
 
     for extra in extras:
-        if len(sentences) >= 4:
+        if len(sentences) >= 5:
             break
         if extra not in sentences:
             sentences.append(extra)
@@ -344,8 +350,8 @@ def finalize_ai_summary(raw_summary: str, enrichment: Dict[str, Any], max_chars:
         if extra not in sentences:
             sentences.append(extra)
 
-    # Keep at most 4 sentences
-    sentences = sentences[:4]
+    # Keep at most 5 sentences
+    sentences = sentences[:5]
 
     # Re-join
     out = " ".join(sentences).strip()
@@ -356,8 +362,8 @@ def finalize_ai_summary(raw_summary: str, enrichment: Dict[str, Any], max_chars:
         out = smart_truncate(out, max_chars)
 
     trimmed_sentences = [s.strip() for s in _SENT_SPLIT_RE.split(out) if s.strip()]
-    if len(trimmed_sentences) > 4:
-        trimmed_sentences = trimmed_sentences[:4]
+    if len(trimmed_sentences) > 5:
+        trimmed_sentences = trimmed_sentences[:5]
         out = " ".join(trimmed_sentences).strip()
         out = _WS_RE.sub(" ", out).strip()
 
@@ -368,7 +374,7 @@ def finalize_ai_summary(raw_summary: str, enrichment: Dict[str, Any], max_chars:
             candidate = _WS_RE.sub(" ", candidate).strip()
             if max_chars and len(candidate) > max_chars:
                 continue
-            trimmed_sentences = candidate_sentences[:4]
+            trimmed_sentences = candidate_sentences[:5]
             out = candidate
             if _word_count(trimmed_sentences) >= 35:
                 break
@@ -454,7 +460,7 @@ def _infer_bd_surface_type(event_text: str, recommended_action: str = "") -> str
 def _extract_best_bd_action_detail(event_text: str, fallback: Optional[str] = None, max_chars: int = 260) -> Optional[str]:
     text = _WS_RE.sub(" ", str(event_text or "")).strip()
     if not text:
-        return fallback
+        return smart_truncate(str(fallback).strip(), max_chars) if fallback else None
 
     candidates = [seg.strip() for seg in re.split(r"(?<=[\.\!\?])\s+|\n+", text) if seg and seg.strip()]
     best_sent = ""
@@ -508,6 +514,8 @@ def reconcile_preprocess_enrichment(event_text: str, data: Dict[str, Any]) -> Di
         return data
 
     recommended_action = str(data.get("recommended_action", "") or "").strip()
+    if recommended_action:
+        recommended_action = smart_truncate(recommended_action, 240)
     bd_signal = data.get("bd_signal") if isinstance(data.get("bd_signal"), dict) else {}
 
     surface_type = str(bd_signal.get("surface_type", "") or "").strip()
@@ -531,6 +539,8 @@ def reconcile_preprocess_enrichment(event_text: str, data: Dict[str, Any]) -> Di
         action_type = "none"
 
     action_detail = _extract_best_bd_action_detail(event_text, bd_signal.get("action_detail"))
+    if action_detail:
+        action_detail = smart_truncate(str(action_detail).strip(), 260)
     has_action_surface = bool(bd_signal.get("has_action_surface", False))
 
     if surface_type != "none":
@@ -544,7 +554,7 @@ def reconcile_preprocess_enrichment(event_text: str, data: Dict[str, Any]) -> Di
         if urgency not in {"immediate", "near_term", "speculative", "none"}:
             urgency = "none"
 
-    data["recommended_action"] = recommended_action or "Monitor - no immediate action surface identified."
+    data["recommended_action"] = (smart_truncate(recommended_action, 240) if recommended_action else "") or "Monitor - no immediate action surface identified."
     data["bd_signal"] = {
         "has_action_surface": has_action_surface if surface_type != "none" else bool(bd_signal.get("has_action_surface", False)),
         "action_type": action_type if surface_type != "none" else (action_type or "none"),
@@ -1531,7 +1541,7 @@ def call_openai_summary_and_enrichment(
         f"Your job is NOT to summarise news. Your job is to enrich each event so that a downstream AI model "
         f"can determine whether a Web3 company has a concrete, actionable business development opportunity. "
         f"For every event: "
-        f"1) Write a 2-4 sentence summary (minimum 18 words, <= {summary_max_chars} characters) that explains what happened, "
+        f"1) Write a 3-5 sentence summary (minimum 18 words, <= {summary_max_chars} characters) that explains what happened, "
         f"identifies any external action surface (open program, RFP, partner intake, integration announced, vendor search), "
         f"and flags who a BD team could approach. If no action surface exists, say so plainly. "
         f"2) Extract structured enrichment data. "
@@ -1543,11 +1553,12 @@ def call_openai_summary_and_enrichment(
     user = (
         f"Event text:\n{event_text}\n\n"
         "Rules:\n"
-        f"- summary: 2-4 sentences, minimum 18 words (<= {summary_max_chars} chars).\n"
+        f"- summary: 3-5 sentences, minimum 18 words (<= {summary_max_chars} chars).\n"
         "  Sentence 1: what happened (factual).\n"
         "  Sentence 2: whether an external action surface exists and what it is (open program / RFP / partner intake / integration / vendor search). If none, state \"No external action surface identified.\"\n"
         "  Sentence 3: who a BD team could approach, if determinable from the text.\n"
         "  Sentence 4: why it matters for BD or the most concrete next step, if supported by the text.\n"
+        "  Sentence 5 (optional): additional context if clearly supported by the text.\n"
         "\n"
         "- event_type: must be one of the enum values below.\n"
         "  NOTE: \"funding\" = venture raise only. \"grant_or_program\" = open external program with applications.\n"
@@ -1782,12 +1793,12 @@ def event_to_final_events_row(ev: Dict[str, Any]) -> Dict[str, Any]:
     return row
 
 
-def write_final_events_from_ai_enriched(ai_enriched_path: Path, final_out_path: Path) -> int:
-    """Create Final_events JSONL by remapping all rows from events_ai_enriched JSONL."""
+def write_final_events_from_rows(rows: Iterable[Dict[str, Any]], final_out_path: Path) -> int:
+    """Create Final_events JSONL by remapping AI-enriched rows in memory."""
     final_out_path.parent.mkdir(parents=True, exist_ok=True)
     written = 0
     with final_out_path.open("w", encoding="utf-8") as fout:
-        for ev in iter_items_from_file(ai_enriched_path):
+        for ev in rows:
             row = event_to_final_events_row(ev)
             write_jsonl_line(fout, row)
             written += 1
@@ -1823,7 +1834,7 @@ def load_existing_event_ids(out_path: Path) -> Set[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="CalyxonAI: preprocess + contact extraction + AI summary/enrichment.")
     ap.add_argument("--input", default=str(DEFAULT_INPUT), help=f"Input events (.json or .jsonl). Default: {DEFAULT_INPUT}")
-    ap.add_argument("--output", default=str(DEFAULT_OUTPUT), help=f"Final AI-enriched JSONL. Default: {DEFAULT_OUTPUT}")
+    ap.add_argument("--output", default=str(DEFAULT_OUTPUT), help=f"Legacy AI-enriched JSONL (not written; cache only). Default: {DEFAULT_OUTPUT}")
     ap.add_argument("--filtered-output", default=str(DEFAULT_FILTERED_OUTPUT), help=f"Filtered events JSONL (post date-range/noise). Default: {DEFAULT_FILTERED_OUTPUT}")
     ap.add_argument("--final-output", default=str(DEFAULT_FINAL_OUTPUT), help=f"Final events JSONL for core model input. Default: {DEFAULT_FINAL_OUTPUT}")
     ap.add_argument(
@@ -1866,7 +1877,7 @@ def main() -> int:
     ap.add_argument("--model", type=str, default=DEFAULT_MODEL, help=f"OpenAI model name (default {DEFAULT_MODEL}).")
     ap.add_argument("--ai-max-event-chars", type=int, default=DEFAULT_AI_MAX_EVENT_CHARS, help=f"Max chars sent to OpenAI per event (default {DEFAULT_AI_MAX_EVENT_CHARS}).")
     ap.add_argument("--ai-max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS_AI, help=f"Max OpenAI output tokens (default {DEFAULT_MAX_OUTPUT_TOKENS_AI}).")
-    ap.add_argument("--ai-summary-max-chars", type=int, default=DEFAULT_AI_SUMMARY_MAX_CHARS, help=f"Max characters for AI_summary_text; summaries target 3-4 sentences and at least 35 words (default {DEFAULT_AI_SUMMARY_MAX_CHARS}).")
+    ap.add_argument("--ai-summary-max-chars", type=int, default=DEFAULT_AI_SUMMARY_MAX_CHARS, help=f"Max characters for AI_summary_text; summaries target 3-5 sentences and at least 35 words (default {DEFAULT_AI_SUMMARY_MAX_CHARS}).")
     ap.add_argument("--ai-batch-size", type=int, default=DEFAULT_AI_BATCH_SIZE, help=f"Events per AI worker batch (default {DEFAULT_AI_BATCH_SIZE}).")
     ap.add_argument("--ai-max-workers", type=int, default=DEFAULT_AI_MAX_WORKERS, help=f"Parallel AI worker threads (default {DEFAULT_AI_MAX_WORKERS}).")
     ap.add_argument("--max-retries", type=int, default=3, help="Retries for OpenAI calls.")
@@ -1918,10 +1929,12 @@ def main() -> int:
     seen_urls: Set[str] = set()
     duplicate_url_count: int = 0
 
-    # Optional caching by output file
+    # Optional caching by final output file
     cached_ids: Set[str] = set()
     if not bool(args.no_cache):
-        cached_ids = load_existing_event_ids(out_path)
+        cached_ids = load_existing_event_ids(final_out_path)
+        if out_path.exists() and out_path != final_out_path:
+            cached_ids |= load_existing_event_ids(out_path)
 
     now_dt = _dt.datetime.now(tz=_dt.timezone.utc)
     now_iso = now_dt.isoformat()
@@ -2095,7 +2108,7 @@ def main() -> int:
     print(f"Rejected due to duplicate urls:{duplicate_event_url_count}")
     print("=" * 72)
 
-    # STAGE 2: AI enrichment from events_filtered.jsonl -> events_ai_enriched.jsonl
+    # STAGE 2: AI enrichment from events_filtered.jsonl -> in-memory rows
     ai_input_path = filtered_out_path
     if ai_input_path is None or not ai_input_path.exists():
         log_info("[Preprocess_AI] ERROR: filtered input not found for AI stage.")
@@ -2135,6 +2148,7 @@ def main() -> int:
         }
 
     def _process_ai_batch(batch_num: int, batch_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+        batch_started = time.time()
         local_rows: List[Dict[str, Any]] = []
         local_openai_calls = 0
         local_skipped_cached = 0
@@ -2202,12 +2216,17 @@ def main() -> int:
 
             local_rows.append(enriched)
 
+        batch_elapsed = time.time() - batch_started
+        batch_events = len(local_rows) + local_skipped_cached
+        batch_rate = (batch_events / batch_elapsed) if batch_elapsed > 0 else 0.0
+
         return {
             "batch_num": batch_num,
             "thread_name": thread_name,
             "rows": local_rows,
             "openai_calls": local_openai_calls,
             "skipped_cached": local_skipped_cached,
+            "batch_rate": batch_rate,
         }
 
     results_by_batch: Dict[int, Dict[str, Any]] = {}
@@ -2219,29 +2238,25 @@ def main() -> int:
         for fut in as_completed(futures):
             res = fut.result()
             results_by_batch[int(res["batch_num"])] = res
-            log_info(
-                f"[Preprocess_AI] Completed AI batch {res['batch_num']}/{len(ai_batches)} on {res['thread_name']} "
-                f"(written={len(res['rows'])}, cached_skipped={res['skipped_cached']}, openai_calls={res['openai_calls']})"
+            thread_label = str(res["thread_name"]).replace("_", "")
+            print(
+                f"{_now_hms_utc()} [Preprocess_AI] {thread_label}: Completed batch "
+                f"{res['batch_num']}/{len(ai_batches)} (written={len(res['rows'])}, "
+                f"cached_skipped={res['skipped_cached']}, openai_calls={res['openai_calls']}, "
+                f"time={float(res.get('batch_rate', 0.0)):.2f}ev/s)"
             )
 
-    with out_path.open("a", encoding="utf-8") as fout:
+    def _iter_rows_in_order() -> Iterable[Dict[str, Any]]:
+        nonlocal total_openai_calls, total_skipped_cached, total_written_ai
         for batch_num in sorted(results_by_batch.keys()):
             res = results_by_batch[batch_num]
             total_openai_calls += int(res.get("openai_calls", 0))
             total_skipped_cached += int(res.get("skipped_cached", 0))
             for enriched in res.get("rows", []):
-                write_jsonl_line(fout, enriched)
                 total_written_ai += 1
+                yield enriched
 
-                if total_written_ai > 0 and total_written_ai % 50 == 0:
-                    elapsed = time.time() - started
-                    rate = total_written_ai / elapsed if elapsed > 0 else 0.0
-                    log_info(
-                        f"[Preprocess_AI] written={total_written_ai} openai_calls={total_openai_calls} "
-                        f"cached_skipped={total_skipped_cached} rate={rate:.2f} ev/s"
-                    )
-
-    total_written_final = write_final_events_from_ai_enriched(out_path, final_out_path)
+    total_written_final = write_final_events_from_rows(_iter_rows_in_order(), final_out_path)
 
     log_info(f"[Preprocess_AI] Input:  {in_path}")
     if clean_out_path:
@@ -2250,7 +2265,7 @@ def main() -> int:
         log_info(f"[Preprocess_AI] Filtered output: {filtered_out_path}")
     if bool(args.keep_filtered) and filtered_debug_out_path:
         log_info(f"[Preprocess_AI] Filtered debug output: {filtered_debug_out_path}")
-    log_info(f"[Preprocess_AI] Output: {out_path}")
+    log_info("[Preprocess_AI] AI-enriched output: in-memory (events_ai_enriched.jsonl not written)")
     log_info(f"[Preprocess_AI] Final events output: {final_out_path}")
     log_info(f"[Preprocess_AI] Records read:        {total_read}")
     log_info(f"[Preprocess_AI] Records cleaned:     {total_cleaned}")

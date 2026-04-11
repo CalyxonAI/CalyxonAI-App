@@ -7,8 +7,9 @@ UPDATED RULE (per your latest requirement)
 - Dedupe key is the COMPLETE SET of event IDs found in event_ids (pipe-delimited).
 - If the complete set repeats with different opportunities, keep ONE best one:
   1) higher confidence
-  2) newer time_found
-  3) lexicographically smaller opportunity_id (UUID string)
+  2) lower bd_weeks (more immediate horizon)
+  3) newer time_found
+  4) lexicographically smaller opportunity_id (UUID string)
 
 Notes
 -----
@@ -249,8 +250,19 @@ LLM_DEDUPE_SCHEMA = {
                         "keep_id": {"type": "string"},
                         "reason": {"type": "string"},
                         "confidence": {"type": "number"},
+                        "merged_fields": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"type": "string"},
+                                "summary": {"type": "string"},
+                                "reason": {"type": "string"},
+                                "suggested_outreach_angle": {"type": "string"},
+                            },
+                            "required": ["title", "summary", "reason", "suggested_outreach_angle"],
+                            "additionalProperties": False,
+                        },
                     },
-                    "required": ["duplicate_ids", "keep_id", "reason", "confidence"],
+                    "required": ["duplicate_ids", "keep_id", "reason", "confidence", "merged_fields"],
                     "additionalProperties": False,
                 },
             }
@@ -280,6 +292,11 @@ def llm_company_level_dedupe(
                 "event_id": str(o.get("event_id") or ""),
                 "target_company": str(o.get("target_company") or ""),
                 "confidence": float(o.get("confidence") or 0),
+                "bd_weeks": int(o.get("bd_weeks") or 0),
+                "title": str(o.get("title") or o.get("opportunity_title") or ""),
+                "summary": str(o.get("summary") or ""),
+                "reason": str(o.get("reason") or ""),
+                "suggested_outreach_angle": str(o.get("suggested_outreach_angle") or ""),
                 "opportunity_title": str(o.get("opportunity_title") or o.get("title") or ""),
                 "opportunity_description": str(o.get("opportunity_description") or o.get("description") or ""),
                 "source": str(o.get("source") or o.get("event_source") or ""),
@@ -288,15 +305,78 @@ def llm_company_level_dedupe(
         )
 
     system = (
-        "You are a Web3 business-development analyst performing final de-duplication of BD opportunities. "
-        "Within a single target_company, decide whether multiple items are actually the same actionable opportunity "
-        "(same program / RFP / partnership onboarding / grant round / integration call-to-action), even if they come "
-        "from different sources or different event_ids.\n\n"
-        "Rules:\n"
-        "1) Only mark as duplicates if a BD person would take the same outreach/action for both items.\n"
-        "2) If they are different initiatives (different programs, products, grants, timelines, regions, or ask), keep both.\n"
-        "3) When duplicates exist, keep the one with the highest confidence score; if tie, keep the one with clearer title/description.\n"
-        "4) Output must be valid JSON (return only JSON)."
+        "You are a Web3 BD analyst performing final deduplication of business development opportunities.\n\n"
+
+        "Your job is to identify opportunities that represent the SAME ACTIONABLE BD MOTION and keep only the best version.\n\n"
+
+        "PRIMARY USE CASE � Cross-horizon duplicates:\n"
+        "The same opportunity may have been generated multiple times across different BD horizon passes "
+        "(e.g. 1-10 weeks, 1-20 weeks, 1-30 weeks) with slightly different titles or framing. "
+        "These are duplicates if a BD person would send the same outreach email for both.\n\n"
+
+        "SECONDARY USE CASE � Cross-source duplicates:\n"
+        "The same real-world event may have been scraped from two different sources, generating two opportunities "
+        "with different titles, event_ids, or source references. These are duplicates if the underlying "
+        "action surface is identical.\n\n"
+
+        "MATCHING RULE - use these 4 fields (moderate fuzzy match):\n"
+        "- title\n"
+        "- summary\n"
+        "- reason\n"
+        "- suggested_outreach_angle\n"
+        "Mark duplicates only when these four fields are the same or near-paraphrases of the same action.\n"
+        "If any field implies a different program, action, or audience, keep both.\n\n"
+
+        "SAME ACTION TEST � mark as duplicate if ALL of the following are true:\n"
+        "1) Same target_company (or same DAO / ecosystem entity, even if named slightly differently).\n"
+        "2) Same action surface: the BD team would send the same outreach email, apply to the same program, "
+        "or contact the same team about the same opportunity.\n"
+        "3) Same time window: both opportunities are actionable in the same general period "
+        "(do not deduplicate a 10-week and a 30-week opportunity if the earlier one has a genuine deadline "
+        "and the later one is a different phase of the same program).\n\n"
+
+        "DIFFERENT INITIATIVE � keep both if ANY of the following are true:\n"
+        "- Different programs, products, grant rounds, or RFPs (even at the same company).\n"
+        "- Different regions, timelines, or eligibility criteria.\n"
+        "- A BD person would write different outreach emails for each.\n\n"
+
+        "WINNER SELECTION � when duplicates are identified, keep the version that is:\n"
+        "1) Highest confidence score (primary criterion).\n"
+        "2) Clearest, most specific title and description (secondary criterion).\n"
+        "3) Shortest BD horizon / most immediately actionable (tertiary criterion � prefer 10w over 20w over 30w if tied).\n\n"
+
+        "WINNER ENFORCEMENT:\n"
+        "- The keep_id must be the highest confidence among the duplicates.\n\n"
+
+        "MERGE REPHRASE (PREFERRED):\n"
+        "- If duplicates are found, you should include merged_fields with improved phrasing of the four fields.\n"
+        "- Only use information already present across the duplicate items.\n"
+        "- Do NOT add new facts, claims, or action steps.\n"
+        "- If no safe merge is possible, omit merged_fields and explain why in the decision reason.\n\n"
+
+        "OUTPUT RULES:\n"
+        "- Return valid JSON only. No explanations outside the JSON.\n"
+        "- For each duplicate group, output one decision object.\n"
+        "- If no duplicates are found, return an empty decisions array.\n"
+        "- Do not mark opportunities as duplicates speculatively. If in doubt, keep both.\n\n"
+
+        "OUTPUT SCHEMA:\n"
+        "{\n"
+        "  \"decisions\": [\n"
+        "    {\n"
+        "      \"duplicate_ids\": [\"id_to_discard_1\", \"id_to_discard_2\"],\n"
+        "      \"keep_id\": \"id_to_keep\",\n"
+        "      \"reason\": \"one sentence explaining why these are duplicates and why this version was kept\",\n"
+        "      \"confidence\": 0.0-1.0,\n"
+        "      \"merged_fields\": {\n"
+        "        \"title\": \"optional\",\n"
+        "        \"summary\": \"optional\",\n"
+        "        \"reason\": \"optional\",\n"
+        "        \"suggested_outreach_angle\": \"optional\"\n"
+        "      }\n"
+        "    }\n"
+        "  ]\n"
+        "}"
     )
 
     user = (
@@ -374,7 +454,8 @@ class DatabaseManager:
                 event_ids,
                 event_titles,
                 event_url,
-                bd_weeks
+                bd_weeks,
+                opportunity_details
             FROM {self.schema}.opportunities_filter
         """
         with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
@@ -410,7 +491,8 @@ class DatabaseManager:
                 event_ids,
                 event_titles,
                 event_url,
-                bd_weeks
+                bd_weeks,
+                opportunity_details
             )
             VALUES %s
             ON CONFLICT (opportunity_id) DO UPDATE SET
@@ -431,7 +513,8 @@ class DatabaseManager:
                 event_ids = EXCLUDED.event_ids,
                 event_titles = EXCLUDED.event_titles,
                 event_url = EXCLUDED.event_url,
-                bd_weeks = EXCLUDED.bd_weeks
+                bd_weeks = EXCLUDED.bd_weeks,
+                opportunity_details = EXCLUDED.opportunity_details
         """
 
         values = [
@@ -455,6 +538,7 @@ class DatabaseManager:
                 r.get("event_titles"),
                 r.get("event_url"),
                 r.get("bd_weeks"),
+                r.get("opportunity_details"),
             )
             for r in rows
         ]
@@ -488,6 +572,7 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
     for r in rows:
         opp_id = str(r["opportunity_id"])
         conf = float(r.get("confidence") or 0.0)
+        bd_weeks = int(r.get("bd_weeks") or 999999)
         tf = _parse_time_found(r.get("time_found"))
 
         key = _normalize_event_ids_set(r.get("event_ids"))
@@ -502,6 +587,7 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
             continue
 
         cur_conf = float(cur.get("confidence") or 0.0)
+        cur_bd_weeks = int(cur.get("bd_weeks") or 999999)
         cur_tf = _parse_time_found(cur.get("time_found"))
         cur_opp = str(cur["opportunity_id"])
 
@@ -509,11 +595,14 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
         if conf > cur_conf:
             better = True
         elif conf == cur_conf:
-            if tf > cur_tf:
+            if bd_weeks < cur_bd_weeks:
                 better = True
-            elif tf == cur_tf:
-                if opp_id < cur_opp:
+            elif bd_weeks == cur_bd_weeks:
+                if tf > cur_tf:
                     better = True
+                elif tf == cur_tf:
+                    if opp_id < cur_opp:
+                        better = True
 
         if better:
             winners[key] = r
@@ -524,6 +613,7 @@ def dedupe_by_full_event_ids_set(rows: List[Dict[str, Any]]) -> Tuple[List[Dict[
     unique_rows.sort(
         key=lambda x: (
             -(float(x.get("confidence") or 0.0)),
+            int(x.get("bd_weeks") or 999999),
             _parse_time_found(x.get("time_found")),
             str(x["opportunity_id"]),
         ),
@@ -601,10 +691,17 @@ def main() -> int:
             print(f"[Deduper] Company-level LLM dedupe candidates (target_company appearing >1): {len(candidates)}")
 
             drop_ids = set()
+            merged_applied = 0
             for k, items in candidates.items():
                 # Optional safety cap
                 if args.llm_max_companies and len(items) > args.llm_max_companies:
                     items = sorted(items, key=lambda x: float(x.get('confidence') or 0), reverse=True)[: args.llm_max_companies]
+
+                id_to_row = {}
+                for it in items:
+                    oid = str(it.get("opportunity_id") or it.get("id") or "")
+                    if oid:
+                        id_to_row[oid] = it
 
                 decision_obj = llm_company_level_dedupe(
                     client=client,
@@ -619,8 +716,32 @@ def main() -> int:
                     keep_id = str(d.get('keep_id') or '')
                     if not dup_ids or not keep_id:
                         continue
-                    for oid in dup_ids:
-                        if oid != keep_id:
+
+                    candidate_ids = set(dup_ids + [keep_id])
+                    # Enforce highest confidence winner
+                    best_id = keep_id
+                    best_conf = -1.0
+                    for oid in candidate_ids:
+                        row = id_to_row.get(oid)
+                        if row is None:
+                            continue
+                        conf = float(row.get("confidence") or 0)
+                        if conf > best_conf:
+                            best_conf = conf
+                            best_id = oid
+
+                    merged = d.get("merged_fields") if isinstance(d, dict) else None
+                    if merged and isinstance(merged, dict):
+                        row = id_to_row.get(best_id)
+                        if row is not None:
+                            for field in ("title", "summary", "reason", "suggested_outreach_angle"):
+                                val = merged.get(field)
+                                if isinstance(val, str) and val.strip():
+                                    row[field] = val.strip()
+                            merged_applied += 1
+
+                    for oid in candidate_ids:
+                        if oid != best_id:
                             drop_ids.add(oid)
 
             if drop_ids:
@@ -628,6 +749,8 @@ def main() -> int:
                 unique_rows = [r for r in unique_rows if str(r.get('opportunity_id') or r.get('id') or '') not in drop_ids]
                 after = len(unique_rows)
                 print(f"[Deduper] Company-level LLM dedupe removed {before-after} opportunities (kept {after}).")
+            if merged_applied:
+                print(f"[Deduper] Company-level LLM dedupe merged fields on {merged_applied} winners.")
 
             tracker.print_summary()
 
@@ -666,3 +789,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
