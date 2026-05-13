@@ -63,11 +63,19 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import feedparser
 import requests
 from requests.adapters import HTTPAdapter
+import urllib3
 from urllib3.util.retry import Retry
+from urllib3.exceptions import InsecureRequestWarning
 from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 # ---------------- HTTP Headers (To Fix 406 errors - 40+ sources have this Error) ----------------
+
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/123.0.0.0 Safari/537.36"
+)
 
 def configure_session(session: requests.Session) -> None:
     """Configure a requests Session with retries."""
@@ -83,6 +91,23 @@ def configure_session(session: requests.Session) -> None:
     adapter = HTTPAdapter(max_retries=retry)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
+
+
+def session_get(
+    session: requests.Session,
+    url: str,
+    *,
+    timeout: int,
+    headers: Dict[str, str],
+    allow_insecure_ssl: bool,
+) -> requests.Response:
+    try:
+        return session.get(url, timeout=timeout, headers=headers)
+    except requests.exceptions.SSLError:
+        if not allow_insecure_ssl:
+            raise
+        logger.warning(f"SSL error for {url}; retrying with certificate verification disabled.")
+        return session.get(url, timeout=timeout, headers=headers, verify=False)
 
 
 def _make_referer(url: str) -> str:
@@ -117,11 +142,7 @@ def _build_targeted_forum_headers(url: str, headers: Dict[str, str], *, for_html
             "Sec-Fetch-Site": "same-origin",
             "Sec-Fetch-User": "?1",
             "Upgrade-Insecure-Requests": "1",
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/122.0.0.0 Safari/537.36"
-            ),
+            "User-Agent": DEFAULT_USER_AGENT,
         }
     )
     if parsed.scheme and parsed.netloc:
@@ -137,10 +158,11 @@ def request_with_403_fallback(
     *,
     timeout: int,
     headers: Dict[str, str],
+    allow_insecure_ssl: bool,
     for_html: bool = False,
 ) -> requests.Response:
     """GET a URL; if blocked with 403, retry once with more browser-like headers."""
-    resp = session.get(url, timeout=timeout, headers=headers)
+    resp = session_get(session, url, timeout=timeout, headers=headers, allow_insecure_ssl=allow_insecure_ssl)
     if resp.status_code != 403:
         return resp
 
@@ -148,7 +170,13 @@ def request_with_403_fallback(
     host = (parsed.netloc or "").lower()
     if _is_targeted_forum_host(host):
         targeted_headers = _build_targeted_forum_headers(url, headers, for_html=for_html)
-        targeted_resp = session.get(url, timeout=timeout, headers=targeted_headers)
+        targeted_resp = session_get(
+            session,
+            url,
+            timeout=timeout,
+            headers=targeted_headers,
+            allow_insecure_ssl=allow_insecure_ssl,
+        )
         if targeted_resp.status_code != 403:
             return targeted_resp
 
@@ -171,7 +199,7 @@ def request_with_403_fallback(
         "Gecko/20100101 Firefox/123.0"
     )
 
-    return session.get(url, timeout=timeout, headers=alt_headers)
+    return session_get(session, url, timeout=timeout, headers=alt_headers, allow_insecure_ssl=allow_insecure_ssl)
 
 
 def build_request_headers(url: str, *, for_html: bool = False) -> Dict[str, str]:
@@ -200,11 +228,19 @@ def fetch_with_fallbacks(
     url: str,
     *,
     timeout: int,
+    allow_insecure_ssl: bool,
     for_html: bool = False,
 ) -> requests.Response:
     """Fetch a URL with URL-aware headers and retries for 403/406 style rejections."""
     headers = build_request_headers(url, for_html=for_html)
-    resp = request_with_403_fallback(session, url, timeout=timeout, headers=headers, for_html=for_html)
+    resp = request_with_403_fallback(
+        session,
+        url,
+        timeout=timeout,
+        headers=headers,
+        allow_insecure_ssl=allow_insecure_ssl,
+        for_html=for_html,
+    )
     if resp.status_code not in (403, 406):
         return resp
 
@@ -222,20 +258,18 @@ def fetch_with_fallbacks(
         final_headers["Referer"] = referer
 
     final_headers["User-Agent"] = (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/122.0.0.0 Safari/537.36"
+        DEFAULT_USER_AGENT
     )
-    return session.get(url, timeout=timeout, headers=final_headers)
+    return session_get(session, url, timeout=timeout, headers=final_headers, allow_insecure_ssl=allow_insecure_ssl)
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/120.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": DEFAULT_USER_AGENT,
     "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": "gzip, deflate, br",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache",
+    "Upgrade-Insecure-Requests": "1",
     "Connection": "keep-alive",
 }
 
@@ -249,6 +283,7 @@ CONFIG_PATH = BASE_DIR / "Web3_rss_sources.json"   # keep existing name to avoid
 EVENTS_JSON_PATH = DATA_DIR / "events.json"
 EVENTS_JSONL_PATH = DATA_DIR / "events.jsonl"
 FEED_HEALTH_REPORT_PATH = DATA_DIR / "feed_health_report.json"
+FEED_DEBUG_SAMPLES_PATH = DATA_DIR / "feed_debug_samples.jsonl"
 
 
 # ---------------- Logging ----------------
@@ -265,6 +300,12 @@ GITHUB_API_STATE_LOCK = threading.Lock()
 GITHUB_API_DISABLED_REASON = ""
 FEED_HEALTH_LOCK = threading.Lock()
 FEED_HEALTH_RECORDS: List[Dict[str, Any]] = []
+FEED_DEBUG_LOCK = threading.Lock()
+FEED_DEBUG_SAMPLES: List[Dict[str, Any]] = []
+GITHUB_API_REPO_ALIASES: Dict[Tuple[str, str], Tuple[str, str]] = {
+    # Legacy GitHub path seen in the log; API fallback now lives on optimism.
+    ("ethereum-optimism", "op-stack"): ("ethereum-optimism", "optimism"),
+}
 
 
 # ---------------- Helpers ----------------
@@ -278,10 +319,11 @@ def _dt_from_parsed_tuple(t: Optional[Tuple]) -> Optional[datetime]:
         return None
 
 
-def parse_published_at(entry: dict) -> Tuple[str, str]:
+def parse_published_at(entry: dict) -> Tuple[Optional[str], str]:
     """
     Return (published_at_iso_utc, published_at_source).
-    Prefer feedparser parsed tuples. Fall back to parsing strings. Final fallback = now.
+    Prefer feedparser parsed tuples. Fall back to parsing strings.
+    If no publish/update date can be parsed, return (None, "unparsed").
     """
     dt = _dt_from_parsed_tuple(entry.get("published_parsed")) or _dt_from_parsed_tuple(entry.get("updated_parsed"))
     if dt:
@@ -302,7 +344,7 @@ def parse_published_at(entry: dict) -> Tuple[str, str]:
         except Exception:
             continue
 
-    return datetime.now(UTC).isoformat(), "fallback_now"
+    return None, "unparsed"
 
 
 def stable_event_id(source_name: str, guid: str, link: str, published_at: str, title: str) -> str:
@@ -339,6 +381,114 @@ def classify_request_error(exc: Exception) -> Tuple[str, str]:
     return "request_error", text
 
 
+def merge_error_detail(*parts: str) -> str:
+    cleaned = [str(part or "").strip() for part in parts if str(part or "").strip()]
+    return " | ".join(cleaned)
+
+
+def _truncate_text(value: Any, max_chars: int = 500) -> str:
+    text = str(value or "").strip()
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars].rstrip() + "..."
+
+
+def _redirect_chain(resp: Optional[requests.Response]) -> List[Dict[str, Any]]:
+    if resp is None:
+        return []
+    chain: List[Dict[str, Any]] = []
+    for item in list(getattr(resp, "history", []) or []) + [resp]:
+        chain.append(
+            {
+                "status_code": int(getattr(item, "status_code", 0) or 0),
+                "url": str(getattr(item, "url", "") or ""),
+            }
+        )
+    return chain
+
+
+def _response_preview(resp: Optional[requests.Response], max_chars: int = 500) -> str:
+    if resp is None:
+        return ""
+    try:
+        text = resp.text
+    except Exception:
+        try:
+            text = resp.content.decode("utf-8", errors="replace")
+        except Exception:
+            text = ""
+    return _truncate_text(" ".join(str(text or "").split()), max_chars=max_chars)
+
+
+def _diagnostic_flags(*, content_type: str, preview: str, final_url: str, feed_bozo: bool) -> List[str]:
+    flags: List[str] = []
+    ct = (content_type or "").lower()
+    preview_l = (preview or "").lower()
+    final_url_l = (final_url or "").lower()
+
+    if "html" in ct:
+        flags.append("content_type_html")
+    if any(tag in ct for tag in ("rss", "atom", "xml", "text/xml", "application/xml")):
+        flags.append("content_type_feedlike")
+    if "cloudflare" in preview_l or "cf-ray" in preview_l:
+        flags.append("cloudflare_marker")
+    if "captcha" in preview_l:
+        flags.append("captcha_marker")
+    if "enable javascript" in preview_l or "javascript is required" in preview_l:
+        flags.append("javascript_gate")
+    if "access denied" in preview_l or "forbidden" in preview_l:
+        flags.append("access_denied_text")
+    if "attention required" in preview_l:
+        flags.append("attention_required_text")
+    if feed_bozo:
+        flags.append("feed_bozo")
+    if final_url_l and final_url_l.endswith((".html", "/")) and "xml" not in final_url_l and "rss" not in final_url_l and "feed" not in final_url_l:
+        flags.append("redirected_non_feed_like_url")
+    return flags
+
+
+def classify_diagnostic_class(
+    *,
+    status: str,
+    content_type: str = "",
+    final_url: str = "",
+    entry_count: int = 0,
+    feed_bozo: bool = False,
+    response_preview: str = "",
+) -> str:
+    if status == "ok":
+        return "ok_rss"
+    if status == "old_only":
+        return "old_only_rss"
+    if status == "unparsed_only":
+        return "malformed_feed" if feed_bozo else "all_dates_unparsed"
+    if status != "ok_zero":
+        return status or "unknown"
+
+    ct = (content_type or "").lower()
+    preview_l = (response_preview or "").lower()
+    final_url_l = (final_url or "").lower()
+
+    if any(marker in preview_l for marker in ("captcha", "cloudflare", "attention required", "enable javascript", "access denied")):
+        return "bot_block_html"
+    if "html" in ct:
+        return "html_instead_of_rss"
+    if feed_bozo:
+        return "malformed_feed"
+    if entry_count == 0 and any(marker in ct for marker in ("rss", "atom", "xml", "text/xml", "application/xml")):
+        return "empty_rss"
+    if final_url_l and "xml" not in final_url_l and "rss" not in final_url_l and "feed" not in final_url_l and "html" in ct:
+        return "redirected_non_feed"
+    return "unknown_zero"
+
+
+def record_feed_debug_sample(sample: Dict[str, Any]) -> None:
+    if not sample:
+        return
+    with FEED_DEBUG_LOCK:
+        FEED_DEBUG_SAMPLES.append(sample)
+
+
 def record_feed_health(
     *,
     source_name: str,
@@ -347,7 +497,13 @@ def record_feed_health(
     status: str,
     collected_events: int,
     skipped_old: int,
+    skipped_unparsed: int = 0,
     detail: str = "",
+    content_type: str = "",
+    final_url: str = "",
+    entry_count: int = 0,
+    feed_bozo: bool = False,
+    diagnostic_class: str = "",
 ) -> None:
     with FEED_HEALTH_LOCK:
         FEED_HEALTH_RECORDS.append(
@@ -358,7 +514,13 @@ def record_feed_health(
                 "status": status,
                 "collected_events": collected_events,
                 "skipped_old": skipped_old,
+                "skipped_unparsed": skipped_unparsed,
                 "detail": detail,
+                "content_type": content_type,
+                "final_url": final_url,
+                "entry_count": entry_count,
+                "feed_bozo": feed_bozo,
+                "diagnostic_class": diagnostic_class,
             }
         )
 
@@ -392,6 +554,7 @@ def build_feed_health_report(*, total_enabled_feeds: int, total_events: int) -> 
         status = str(record.get("status") or "")
         collected_events = int(record.get("collected_events") or 0)
         skipped_old = int(record.get("skipped_old") or 0)
+        skipped_unparsed = int(record.get("skipped_unparsed") or 0)
         if status == "ok" and collected_events > 0:
             summary["healthy_feeds"] += 1
             continue
@@ -405,11 +568,14 @@ def build_feed_health_report(*, total_enabled_feeds: int, total_events: int) -> 
         ranked_record["note"] = (
             "No events and all matched items were older than the cutoff"
             if status == "old_only" else
+            "No events and all matched items had unparseable publish dates"
+            if status == "unparsed_only" else
             "No qualifying events collected"
             if status == "ok_zero" else
             str(record.get("detail") or "")
         )
         ranked_record["skipped_old"] = skipped_old
+        ranked_record["skipped_unparsed"] = skipped_unparsed
         ranked_records.append(ranked_record)
 
     ranked_records.sort(
@@ -417,6 +583,7 @@ def build_feed_health_report(*, total_enabled_feeds: int, total_events: int) -> 
             -int(r.get("rank_score") or 0),
             int(r.get("collected_events") or 0),
             -int(r.get("skipped_old") or 0),
+            -int(r.get("skipped_unparsed") or 0),
             str(r.get("source_name") or "").lower(),
         )
     )
@@ -437,6 +604,16 @@ def save_feed_health_report(report: Dict[str, Any], path: Path) -> None:
     logger.info(f"Saved feed health report to {path}")
 
 
+def save_feed_debug_samples(path: Path) -> None:
+    with FEED_DEBUG_LOCK:
+        samples = list(FEED_DEBUG_SAMPLES)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for sample in samples:
+            f.write(json.dumps(sample, ensure_ascii=False) + "\n")
+    logger.info(f"Saved {len(samples)} feed debug samples to {path}")
+
+
 def clean_html_like(html: str) -> str:
     """
     Lightweight HTML -> text cleanup for collector-level excerpting.
@@ -455,7 +632,14 @@ class GitHubApiUnavailable(Exception):
     pass
 
 
-def fetch_article_title_and_excerpt(session: requests.Session, url: str, timeout: int = 15, max_chars: int = 2000) -> Tuple[str, str]:
+def fetch_article_title_and_excerpt(
+    session: requests.Session,
+    url: str,
+    *,
+    timeout: int = 15,
+    max_chars: int = 2000,
+    allow_insecure_ssl: bool = False,
+) -> Tuple[str, str]:
     """
     Optional: fetch article page HTML and extract title + excerpt.
     Note: This is best-effort and can be disabled for speed.
@@ -463,8 +647,7 @@ def fetch_article_title_and_excerpt(session: requests.Session, url: str, timeout
     if not url:
         return "", ""
     try:
-        #resp = fetch_with_fallbacks(session, url, timeout=timeout, for_html=True)
-        resp = fetch_with_fallbacks(session, url, timeout=timeout, for_html=True)
+        resp = fetch_with_fallbacks(session, url, timeout=timeout, allow_insecure_ssl=allow_insecure_ssl, for_html=True)
         if resp.status_code >= 400:
             return "", ""
         soup = BeautifulSoup(resp.text, "lxml")
@@ -486,7 +669,14 @@ def fetch_article_title_and_excerpt(session: requests.Session, url: str, timeout
         return "", ""
 
 
-def fetch_article_full_body(session: requests.Session, url: str, timeout: int = 15, max_chars: int = 15000) -> str:
+def fetch_article_full_body(
+    session: requests.Session,
+    url: str,
+    *,
+    timeout: int = 15,
+    max_chars: int = 15000,
+    allow_insecure_ssl: bool = False,
+) -> str:
     """
     Fetch article page HTML and extract full body text up to max_chars (or whole body).
     Extracts paragraphs, headings, list items, and other text content.
@@ -495,7 +685,7 @@ def fetch_article_full_body(session: requests.Session, url: str, timeout: int = 
     if not url:
         return ""
     try:
-        resp = fetch_with_fallbacks(session, url, timeout=timeout, for_html=True)
+        resp = fetch_with_fallbacks(session, url, timeout=timeout, allow_insecure_ssl=allow_insecure_ssl, for_html=True)
         if resp.status_code >= 400:
             return ""
         soup = BeautifulSoup(resp.text, "lxml")
@@ -584,23 +774,30 @@ def github_atom_feed_to_api(feed_url: str) -> Optional[Dict[str, str]]:
         return None
 
     owner, repo, suffix = parts
-    owner = urllib.parse.quote(owner, safe="")
-    repo = urllib.parse.quote(repo, safe="")
+    api_owner, api_repo = GITHUB_API_REPO_ALIASES.get((owner, repo), (owner, repo))
+    quoted_owner = urllib.parse.quote(api_owner, safe="")
+    quoted_repo = urllib.parse.quote(api_repo, safe="")
+    source_repo = f"{owner}/{repo}"
+    resolved_repo = f"{api_owner}/{api_repo}"
 
     if suffix == "issues.atom":
         return {
             "kind": "issues",
-            "api_url": f"https://api.github.com/repos/{owner}/{repo}/issues?state=all&sort=updated&direction=desc&per_page=100",
+            "api_url": f"https://api.github.com/repos/{quoted_owner}/{quoted_repo}/issues?state=all&sort=updated&direction=desc&per_page=100",
+            "source_repo": source_repo,
+            "api_repo": resolved_repo,
         }
     if suffix == "pulls.atom":
         return {
             "kind": "pulls",
-            "api_url": f"https://api.github.com/repos/{owner}/{repo}/pulls?state=all&sort=updated&direction=desc&per_page=100",
+            "api_url": f"https://api.github.com/repos/{quoted_owner}/{quoted_repo}/pulls?state=all&sort=updated&direction=desc&per_page=100",
+            "source_repo": source_repo,
+            "api_repo": resolved_repo,
         }
     return None
 
 
-def parse_dt_utc(value: Any) -> datetime:
+def parse_dt_utc(value: Any) -> Optional[datetime]:
     if isinstance(value, datetime):
         dt = value
     else:
@@ -609,7 +806,7 @@ def parse_dt_utc(value: Any) -> datetime:
         except Exception:
             dt = None
     if dt is None:
-        return datetime.now(UTC)
+        return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=UTC)
     return dt.astimezone(UTC)
@@ -640,7 +837,8 @@ def fetch_github_api_json(
 
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "rss-event-collector",
+        "User-Agent": DEFAULT_USER_AGENT,
+        "X-GitHub-Api-Version": "2022-11-28",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -683,6 +881,7 @@ def github_item_to_event(
     fetch_html: bool,
     session: requests.Session,
     body_max_chars: int,
+    allow_insecure_ssl: bool,
 ) -> Dict[str, Any]:
     title = (item.get("name") or item.get("title") or item.get("tag_name") or "").strip()
     link = (item.get("html_url") or "").strip()
@@ -693,8 +892,17 @@ def github_item_to_event(
     page_excerpt = ""
     body_text_raw = ""
     if fetch_html and link:
-        page_title, page_excerpt = fetch_article_title_and_excerpt(session, link)
-        body_text_raw = fetch_article_full_body(session, link, max_chars=body_max_chars)
+        page_title, page_excerpt = fetch_article_title_and_excerpt(
+            session,
+            link,
+            allow_insecure_ssl=allow_insecure_ssl,
+        )
+        body_text_raw = fetch_article_full_body(
+            session,
+            link,
+            max_chars=body_max_chars,
+            allow_insecure_ssl=allow_insecure_ssl,
+        )
 
     return {
         "event_id": stable_event_id(
@@ -737,13 +945,16 @@ def collect_github_atom_events(
     timeout: int,
     body_max_chars: int,
     github_token: Optional[str],
-) -> Tuple[List[Dict[str, Any]], int]:
+    allow_insecure_ssl: bool,
+) -> Tuple[List[Dict[str, Any]], int, int]:
+    # Returns: (events, skipped_old, skipped_unparsed)
     mapping = github_atom_feed_to_api(feed_url)
     if not mapping:
-        return [], 0
+        return [], 0, 0
 
     events: List[Dict[str, Any]] = []
     skipped_old = 0
+    skipped_unparsed = 0
     page = 1
     while True:
         page_url = append_or_replace_query_param(mapping["api_url"], "page", page)
@@ -760,8 +971,13 @@ def collect_github_atom_events(
 
             published_at = resolve_github_item_timestamp(item)
             if not published_at:
+                skipped_unparsed += 1
                 continue
-            if parse_dt_utc(published_at) < min_published_dt:
+            published_dt = parse_dt_utc(published_at)
+            if published_dt is None:
+                skipped_unparsed += 1
+                continue
+            if published_dt < min_published_dt:
                 skipped_old += 1
                 continue
 
@@ -775,6 +991,7 @@ def collect_github_atom_events(
                     fetch_html=fetch_html,
                     session=session,
                     body_max_chars=body_max_chars,
+                    allow_insecure_ssl=allow_insecure_ssl,
                 )
             )
             if max_items > 0 and len(events) >= max_items:
@@ -789,7 +1006,9 @@ def collect_github_atom_events(
     logger.info(f"Collected {len(events)} items from {source_name} via GitHub API fallback")
     if skipped_old:
         logger.info(f"Skipped {skipped_old} items older than cutoff from {source_name}")
-    return events, skipped_old
+    if skipped_unparsed:
+        logger.info(f"Skipped {skipped_unparsed} items with unparseable publish date from {source_name}")
+    return events, skipped_old, skipped_unparsed
 
 
 def entry_content_raw(entry: dict) -> str:
@@ -832,9 +1051,13 @@ def collect_feed_events(
     progress_index: int = 0,
     progress_total: int = 0,
     github_token: Optional[str] = None,
+    allow_insecure_ssl: bool = False,
 ) -> List[Dict[str, Any]]:
     events: List[Dict[str, Any]] = []
     skipped_old = 0
+    skipped_unparsed = 0
+    github_fallback_detail = ""
+    resp: Optional[requests.Response] = None
 
     progress_str = f"[{progress_index}/{progress_total}] " if progress_total > 0 else ""
     logger.info(f"{progress_str}Processing RSS feed: {source_name} ({feed_url})")
@@ -842,7 +1065,12 @@ def collect_feed_events(
 
     if github_atom_mapping:
         try:
-            events, skipped_old = collect_github_atom_events(
+            if github_atom_mapping.get("api_repo") != github_atom_mapping.get("source_repo"):
+                logger.info(
+                    f"Using GitHub API repo override for {source_name}: "
+                    f"{github_atom_mapping.get('source_repo')} -> {github_atom_mapping.get('api_repo')}"
+                )
+            events, skipped_old, skipped_unparsed = collect_github_atom_events(
                 session,
                 source_name=source_name,
                 feed_url=feed_url,
@@ -852,59 +1080,46 @@ def collect_feed_events(
                 timeout=timeout,
                 body_max_chars=body_max_chars,
                 github_token=github_token,
+                allow_insecure_ssl=allow_insecure_ssl,
             )
             record_feed_health(
                 source_name=source_name,
                 feed_url=feed_url,
                 source_type=source_type,
-                status="ok" if events else ("old_only" if skipped_old else "ok_zero"),
+                status="ok" if events else ("old_only" if skipped_old else ("unparsed_only" if skipped_unparsed else "ok_zero")),
                 collected_events=len(events),
                 skipped_old=skipped_old,
+                skipped_unparsed=skipped_unparsed,
                 detail="GitHub API fallback",
             )
             return events
         except GitHubApiUnavailable as e:
             logger.warning(f"GitHub API fallback unavailable for {source_name}: {e}")
-            record_feed_health(
-                source_name=source_name,
-                feed_url=feed_url,
-                source_type=source_type,
-                status="github_api_unavailable",
-                collected_events=0,
-                skipped_old=0,
-                detail=str(e),
-            )
-            return events
+            github_fallback_detail = f"GitHub API fallback unavailable: {e}"
+            logger.info(f"Falling back to Atom feed for {source_name}")
         except requests.exceptions.Timeout:
             logger.warning(f"GitHub API fallback timeout for {source_name}: {feed_url} (timeout={timeout}s)")
-            record_feed_health(
-                source_name=source_name,
-                feed_url=feed_url,
-                source_type=source_type,
-                status="timeout",
-                collected_events=0,
-                skipped_old=0,
-                detail=f"GitHub API fallback timeout ({timeout}s)",
-            )
-            return events
+            github_fallback_detail = f"GitHub API fallback timeout ({timeout}s)"
+            logger.info(f"Falling back to Atom feed for {source_name}")
         except requests.exceptions.RequestException as e:
             logger.warning(f"GitHub API fallback failed for {source_name}: {e}")
             status, detail = classify_request_error(e)
-            record_feed_health(
-                source_name=source_name,
-                feed_url=feed_url,
-                source_type=source_type,
-                status="github_api_error" if status == "request_error" else status,
-                collected_events=0,
-                skipped_old=0,
-                detail=detail,
+            github_fallback_detail = (
+                f"GitHub API fallback {status}: {detail}"
+                if status != "request_error" else
+                f"GitHub API fallback failed: {detail}"
             )
-            return events
+            logger.info(f"Falling back to Atom feed for {source_name}")
 
     try:
         # Fetch feed with timeout to prevent hanging on unresponsive servers
         #resp = session.get(feed_url, timeout=timeout, headers={"User-Agent": "CalyxonAI-RSSCollector/1.0"})
-        resp = fetch_with_fallbacks(session, feed_url, timeout=timeout)
+        resp = fetch_with_fallbacks(
+            session,
+            feed_url,
+            timeout=timeout,
+            allow_insecure_ssl=allow_insecure_ssl,
+        )
         if resp.status_code == 404:
             logger.warning(f"Feed not found (404) for {source_name}: {feed_url}")
             record_feed_health(
@@ -914,7 +1129,8 @@ def collect_feed_events(
                 status="not_found",
                 collected_events=0,
                 skipped_old=0,
-                detail="HTTP 404",
+                skipped_unparsed=0,
+                detail=merge_error_detail(github_fallback_detail, "HTTP 404"),
             )
             return events
         resp.raise_for_status()
@@ -928,7 +1144,8 @@ def collect_feed_events(
             status="timeout",
             collected_events=0,
             skipped_old=0,
-            detail=f"Feed timeout ({timeout}s)",
+            skipped_unparsed=0,
+            detail=merge_error_detail(github_fallback_detail, f"Feed timeout ({timeout}s)"),
         )
         return events
     except requests.exceptions.RequestException as e:
@@ -946,7 +1163,8 @@ def collect_feed_events(
             status=status,
             collected_events=0,
             skipped_old=0,
-            detail=detail,
+            skipped_unparsed=0,
+            detail=merge_error_detail(github_fallback_detail, detail),
         )
         return events
     except Exception as e:
@@ -958,11 +1176,30 @@ def collect_feed_events(
             status="request_error",
             collected_events=0,
             skipped_old=0,
-            detail=f"Feed parse error: {e}",
+            skipped_unparsed=0,
+            detail=merge_error_detail(github_fallback_detail, f"Feed parse error: {e}"),
+            content_type=str(getattr(getattr(resp, "headers", {}), "get", lambda *_: "")("Content-Type") or ""),
+            final_url=str(getattr(resp, "url", "") or ""),
+            entry_count=0,
+            feed_bozo=False,
+            diagnostic_class="request_error",
         )
         return events
 
     entries = feed.entries or []
+    content_type = str(resp.headers.get("Content-Type") or "") if resp is not None else ""
+    final_url = str(getattr(resp, "url", "") or "")
+    entry_count = len(entries)
+    feed_bozo = bool(getattr(feed, "bozo", 0))
+    bozo_exception = _truncate_text(getattr(feed, "bozo_exception", "") or "", max_chars=500)
+    response_preview = _response_preview(resp, max_chars=500)
+    redirect_chain = _redirect_chain(resp)
+    suspicion_flags = _diagnostic_flags(
+        content_type=content_type,
+        preview=response_preview,
+        final_url=final_url,
+        feed_bozo=feed_bozo,
+    )
     if max_items > 0:
         entries = entries[:max_items]
 
@@ -972,6 +1209,9 @@ def collect_feed_events(
         guid = str(entry.get("id") or entry.get("guid") or "").strip()
 
         published_at, published_src = parse_published_at(entry)
+        if not published_at:
+            skipped_unparsed += 1
+            continue
 
         # Filter out older items early (saves HTML fetch time)
         try:
@@ -979,7 +1219,8 @@ def collect_feed_events(
             if pub_dt.tzinfo is None:
                 pub_dt = pub_dt.replace(tzinfo=UTC)
         except Exception:
-            pub_dt = datetime.now(UTC)
+            skipped_unparsed += 1
+            continue
 
         if pub_dt < min_published_dt:
             skipped_old += 1
@@ -994,8 +1235,17 @@ def collect_feed_events(
         page_excerpt = ""
         body_text_raw = ""
         if fetch_html and link:
-            page_title, page_excerpt = fetch_article_title_and_excerpt(session, link)
-            body_text_raw = fetch_article_full_body(session, link, max_chars=body_max_chars)
+            page_title, page_excerpt = fetch_article_title_and_excerpt(
+                session,
+                link,
+                allow_insecure_ssl=allow_insecure_ssl,
+            )
+            body_text_raw = fetch_article_full_body(
+                session,
+                link,
+                max_chars=body_max_chars,
+                allow_insecure_ssl=allow_insecure_ssl,
+            )
 
         event_id = stable_event_id(
             source_name=source_name,
@@ -1039,15 +1289,55 @@ def collect_feed_events(
     logger.info(f"Collected {len(events)} items from {source_name}")
     if skipped_old:
         logger.info(f"Skipped {skipped_old} items older than cutoff from {source_name}")
+    if skipped_unparsed:
+        logger.info(f"Skipped {skipped_unparsed} items with unparseable publish date from {source_name}")
+    status = "ok" if events else ("old_only" if skipped_old else ("unparsed_only" if skipped_unparsed else "ok_zero"))
+    diagnostic_class = classify_diagnostic_class(
+        status=status,
+        content_type=content_type,
+        final_url=final_url,
+        entry_count=entry_count,
+        feed_bozo=feed_bozo,
+        response_preview=response_preview,
+    )
     record_feed_health(
         source_name=source_name,
         feed_url=feed_url,
         source_type=source_type,
-        status="ok" if events else ("old_only" if skipped_old else "ok_zero"),
+        status=status,
         collected_events=len(events),
         skipped_old=skipped_old,
-        detail="",
+        skipped_unparsed=skipped_unparsed,
+        detail=github_fallback_detail,
+        content_type=content_type,
+        final_url=final_url,
+        entry_count=entry_count,
+        feed_bozo=feed_bozo,
+        diagnostic_class=diagnostic_class,
     )
+    if status in {"ok_zero", "unparsed_only"} or feed_bozo or "html" in content_type.lower():
+        record_feed_debug_sample(
+            {
+                "generated_at": datetime.now(UTC).isoformat(),
+                "source_name": source_name,
+                "feed_url": feed_url,
+                "source_type": source_type,
+                "status": status,
+                "diagnostic_class": diagnostic_class,
+                "content_type": content_type,
+                "final_url": final_url,
+                "entry_count": entry_count,
+                "collected_events": len(events),
+                "skipped_old": skipped_old,
+                "skipped_unparsed": skipped_unparsed,
+                "feed_bozo": feed_bozo,
+                "bozo_exception": bozo_exception,
+                "response_preview": response_preview,
+                "redirect_chain": redirect_chain,
+                "suspicion_flags": suspicion_flags,
+                "detail": github_fallback_detail,
+            }
+        )
     return events
 
 
@@ -1068,12 +1358,15 @@ def process_rss_batch(
     timeout: int,
     body_max_chars: int,
     github_token: Optional[str],
+    allow_insecure_ssl: bool,
 ) -> List[Dict[str, Any]]:
     events: List[Dict[str, Any]] = []
+    thread_name = threading.current_thread().name
     with requests.Session() as session:
         configure_session(session)
         logger.info(
-            f"[RSS-BATCH {batch_index}/{batch_total}] Starting batch with {len(batch_sources)} feeds"
+            f"[RSS-BATCH {batch_index}/{batch_total}] Starting batch on thread {thread_name} "
+            f"with {len(batch_sources)} feeds"
         )
         for local_index, src in enumerate(batch_sources, start=1):
             name = str(src.get("name") or "")
@@ -1093,10 +1386,12 @@ def process_rss_batch(
                     progress_index=local_index,
                     progress_total=len(batch_sources),
                     github_token=github_token,
+                    allow_insecure_ssl=allow_insecure_ssl,
                 )
             )
         logger.info(
-            f"[RSS-BATCH {batch_index}/{batch_total}] Finished batch with {len(events)} collected events"
+            f"[RSS-BATCH {batch_index}/{batch_total}] Finished batch on thread {thread_name} "
+            f"with {len(events)} collected events"
         )
     return events
 
@@ -1131,7 +1426,7 @@ def save_events_jsonl(events: List[Dict[str, Any]], path: Path) -> None:
 
 
 def main() -> None:
-    global GITHUB_API_DISABLED_REASON, FEED_HEALTH_RECORDS
+    global GITHUB_API_DISABLED_REASON, FEED_HEALTH_RECORDS, FEED_DEBUG_SAMPLES
 
     ap = argparse.ArgumentParser(description="Collect RSS items as events (one per entry).")
     ap.add_argument("--output-format", choices=["json", "jsonl"], default="json", help="Output file format")
@@ -1141,9 +1436,10 @@ def main() -> None:
     ap.add_argument("--fetch-1000", action="store_true", help="Fetch article body but limit to 1,000 chars (default: 15,000 chars)")
     ap.add_argument("--feed-timeout", type=int, default=30, help="Feed fetch timeout in seconds (default: 30)")
     ap.add_argument("--rss-batch-size", type=int, default=20, help="Number of RSS feed URLs per worker batch (default: 20)")
-    ap.add_argument("--worker-threads", type=int, default=4, help="Number of RSS worker threads (default: 4)")
+    ap.add_argument("--worker-threads", type=int, default=3, help="Number of RSS worker threads (default: 3)")
     ap.add_argument("--min-published-date", type=str, default=None, help="Only include items with published_at >= this date (YYYY-MM-DD). Default: 30 days ago (UTC).")
     ap.add_argument("--github-token", type=str, default=os.getenv("GITHUB_TOKEN", ""), help="Optional GitHub token to improve issue/PR fallback coverage.")
+    ap.add_argument("--allow-insecure-ssl", action="store_true", help="Retry SSL failures with certificate verification disabled (use with caution).")
     args = ap.parse_args()
 
     # Determine published-date cutoff (UTC). Default is 30 days ago at 00:00:00.
@@ -1161,6 +1457,8 @@ def main() -> None:
         GITHUB_API_DISABLED_REASON = ""
     with FEED_HEALTH_LOCK:
         FEED_HEALTH_RECORDS = []
+    with FEED_DEBUG_LOCK:
+        FEED_DEBUG_SAMPLES = []
 
     sources = load_rss_sources(CONFIG_PATH)
     if not sources:
@@ -1168,6 +1466,15 @@ def main() -> None:
         return
 
     github_token = args.github_token.strip() or None
+    logger.info(f"GitHub API key read: {'Yes' if github_token else 'No'}")
+    if github_token:
+        logger.info("Authenticated GitHub API fallback enabled.")
+    else:
+        logger.info("GitHub API fallback may rate limit. Set GITHUB_TOKEN or --github-token if needed.")
+
+    allow_insecure_ssl = bool(args.allow_insecure_ssl)
+    if allow_insecure_ssl:
+        urllib3.disable_warnings(InsecureRequestWarning)
     all_events: List[Dict[str, Any]] = []
 
     enabled_sources: List[Dict[str, Any]] = []
@@ -1203,6 +1510,7 @@ def main() -> None:
                     timeout=args.feed_timeout,
                     body_max_chars=body_max_chars,
                     github_token=github_token,
+                    allow_insecure_ssl=allow_insecure_ssl,
                 ): i
                 for i, batch in enumerate(rss_batches, start=1)
             }
@@ -1232,6 +1540,7 @@ def main() -> None:
         total_events=len(all_events),
     )
     save_feed_health_report(feed_health_report, FEED_HEALTH_REPORT_PATH)
+    save_feed_debug_samples(FEED_DEBUG_SAMPLES_PATH)
 
 if __name__ == "__main__":
     main()
